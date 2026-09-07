@@ -2,6 +2,8 @@
 import { useRef, useEffect, useCallback, useState } from 'react'
 import { m } from 'framer-motion'
 import LivePreviewFrame from '../../ui/LivePreviewFrame'
+import TechIcon from '../../ui/TechIcon'
+import AnimatedNumber from '../../ui/AnimatedNumber'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -14,6 +16,7 @@ const PROJECTS = [
     result: '₹0 → ₹10L MRR',
     url: 'lyptron.com/work/nexusflow',
     liveUrl: 'https://nexus-flow-sand.vercel.app/',
+    stack: ['Next.js', 'PostgreSQL', 'Supabase'],
   },
   {
     title: 'Stratum',
@@ -21,6 +24,7 @@ const PROJECTS = [
     result: 'Lighthouse 100',
     url: 'lyptron.com/work/stratum',
     liveUrl: 'https://stratum-one-gamma.vercel.app/',
+    stack: ['Next.js', 'Figma', 'SEO'],
   },
   {
     title: 'VoxAI',
@@ -29,6 +33,7 @@ const PROJECTS = [
     url: 'lyptron.com/work/voxai',
     liveUrl: 'https://vox-ai-henna.vercel.app/',
     preview: 'ai',
+    stack: ['OpenAI', 'Python', 'FastAPI'],
   },
 ]
 
@@ -41,32 +46,116 @@ const TRUST = [
 
 const LOGOS = [
   {
-    name: 'Vercel',
-    // Letterform paths are easy to get subtly wrong and render as garbled
-    // text — render the wordmark as real text next to the (simple,
-    // easy-to-verify) triangle glyph instead of hand-drawn letter paths.
+    name: 'Next.js',
     svg: (
-      <span className="flex items-center gap-1.5">
-        <svg width="13" height="12" viewBox="0 0 13 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-          <path d="M6.5 0L13 12H0L6.5 0Z" />
+      <span className="flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <mask id="hero_next" maskUnits="userSpaceOnUse" x="0" y="0" width="180" height="180" style={{ maskType: 'alpha' }}>
+            <circle cx="90" cy="90" r="90" fill="black" />
+          </mask>
+          <g mask="url(#hero_next)">
+            <circle cx="90" cy="90" r="90" fill="black" />
+            <path d="M149.508 157.438L69.1478 54H54V125.97H66.1136V69.3836L139.999 164.845C143.333 162.614 146.509 160.137 149.508 157.438Z" fill="url(#hero_next_grad)" />
+            <rect x="115" y="54" width="12" height="72" fill="url(#hero_next_grad2)" />
+          </g>
+          <defs>
+            <linearGradient id="hero_next_grad" x1="109" y1="116.5" x2="144.5" y2="160.5" gradientUnits="userSpaceOnUse">
+              <stop stopColor="white" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="hero_next_grad2" x1="121" y1="54" x2="120.799" y2="106.875" gradientUnits="userSpaceOnUse">
+              <stop stopColor="white" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+          </defs>
         </svg>
-        <span className="font-sans font-semibold text-[15px] tracking-tight leading-none">Vercel</span>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">Next.js</span>
       </span>
     )
   },
   {
-    name: 'Stripe',
+    name: 'React',
     svg: (
-      <span className="font-sans font-bold text-[15px] tracking-tight leading-none">Stripe</span>
+      <span className="flex items-center gap-2">
+        <svg width="18" height="16" viewBox="-11.5 -10.23174 23 20.46348" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="0" cy="0" r="2.05" fill="#58C4DC" />
+          <g stroke="#58C4DC" strokeWidth="1" fill="none">
+            <ellipse rx="11" ry="4.2" />
+            <ellipse rx="11" ry="4.2" transform="rotate(60)" />
+            <ellipse rx="11" ry="4.2" transform="rotate(120)" />
+          </g>
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">React</span>
+      </span>
+    )
+  },
+  {
+    name: 'TypeScript',
+    svg: (
+      <span className="flex items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="128" height="128" rx="18" fill="#3178C6" />
+          <path d="M78.5 73.5C78.5 69.5 81 67.5 86.5 67.5C90.5 67.5 94.5 69 98 71.5V59C94 57.5 89.5 57 85 57C72 57 64 64 64 74.5C64 85.5 71.5 90 81.5 94C89 97 91.5 99.5 91.5 103.5C91.5 108 87.5 110.5 82 110.5C76 110.5 70.5 108 66 104V117.5C71 120 77 121 82.5 121C96.5 121 106 113.5 106 102.5C106 91 98 86.5 88.5 82.5C81.5 79.5 78.5 77 78.5 73.5ZM43 47H18V58.5H30.5V120H45V58.5H57.5V47H43Z" fill="white" />
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">TypeScript</span>
+      </span>
+    )
+  },
+  {
+    name: 'Tailwind CSS',
+    svg: (
+      <span className="flex items-center gap-2">
+        <svg width="20" height="12" viewBox="0 0 54 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fillRule="evenodd" clipRule="evenodd" d="M27 0c-7.2 0-11.7 3.6-13.5 10.8 2.7-3.6 5.85-4.95 9.45-4.05 2.054.513 3.522 2.004 5.147 3.653C30.744 13.09 33.808 16.2 40.5 16.2c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C36.756 3.11 33.692 0 27 0zM13.5 16.2C6.3 16.2 1.8 19.8 0 27c2.7-3.6 5.85-4.95 9.45-4.05 2.054.514 3.522 2.004 5.147 3.653C17.244 29.29 20.308 32.4 27 32.4c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C23.256 19.31 20.192 16.2 13.5 16.2z" fill="#38BDF8" />
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">Tailwind CSS</span>
+      </span>
     )
   },
   {
     name: 'Supabase',
     svg: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12.1386 2.3838C12.3392 2.1158 12.7663 2.22272 12.8093 2.55171L14.2818 13.8213C14.3312 14.1998 13.9877 14.4984 13.6231 14.3941L4.85199 11.8841C4.52488 11.7905 4.41775 11.3636 4.68536 11.1629L12.1386 2.3838Z" fill="#3ECF8E"/>
-        <path d="M11.8614 21.6162C11.6608 21.8842 11.2337 21.7773 11.1907 21.4483L9.71822 10.1787C9.66879 9.80016 10.0123 9.50156 10.3769 9.60589L19.148 12.1159C19.4751 12.2095 19.5822 12.6364 19.3146 12.8371L11.8614 21.6162Z" fill="#3ECF8E"/>
-      </svg>
+      <span className="flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12.1386 2.3838C12.3392 2.1158 12.7663 2.22272 12.8093 2.55171L14.2818 13.8213C14.3312 14.1998 13.9877 14.4984 13.6231 14.3941L4.85199 11.8841C4.52488 11.7905 4.41775 11.3636 4.68536 11.1629L12.1386 2.3838Z" fill="#3ECF8E"/>
+          <path d="M11.8614 21.6162C11.6608 21.8842 11.2337 21.7773 11.1907 21.4483L9.71822 10.1787C9.66879 9.80016 10.0123 9.50156 10.3769 9.60589L19.148 12.1159C19.4751 12.2095 19.5822 12.6364 19.3146 12.8371L11.8614 21.6162Z" fill="#3ECF8E"/>
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">Supabase</span>
+      </span>
+    )
+  },
+  {
+    name: 'Three.js',
+    svg: (
+      <span className="flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3.24 18.51L12 3.34l8.76 15.17H3.24zm1.73-1h14.06L12 5.07 4.97 17.51z" fill="white"/>
+          <path d="M12 5.07v12.44M4.97 17.51L12 11.29l7.03 6.22" stroke="white" strokeWidth="0.9"/>
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">Three.js</span>
+      </span>
+    )
+  },
+  {
+    name: 'OpenAI',
+    svg: (
+      <span className="flex items-center gap-2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#10A37F" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.259 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7466-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.6668zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">OpenAI</span>
+      </span>
+    )
+  },
+  {
+    name: 'Vercel',
+    svg: (
+      <span className="flex items-center gap-2">
+        <svg width="15" height="13" viewBox="0 0 76 65" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" fill="white" />
+        </svg>
+        <span className="font-sans font-semibold text-[14px] tracking-tight leading-none text-white/80 group-hover/logo:text-white transition-colors">Vercel</span>
+      </span>
     )
   },
 ]
@@ -81,9 +170,12 @@ export default function Hero() {
   // it crossfades to the next. The real H1 is always in the DOM (just
   // visually masked by the teasers), so slowing the reveal doesn't affect
   // LCP crawling — it only paces the human-visible storytelling.
+  // Step 0 = "You have an ambitious vision." (lingers 2.8s before crossfade)
+  // Step 1 = "But scaling the right technology is hard." (lingers another 2.5s)
+  // Step 2 = main H1 fades in
   useEffect(() => {
-    const timer1 = setTimeout(() => setStoryStep(1), 1800)
-    const timer2 = setTimeout(() => setStoryStep(2), 3800)
+    const timer1 = setTimeout(() => setStoryStep(1), 2800)
+    const timer2 = setTimeout(() => setStoryStep(2), 5600)
     return () => { clearTimeout(timer1); clearTimeout(timer2) }
   }, [])
 
@@ -250,18 +342,12 @@ export default function Hero() {
                 teasers below sit visually in front via z-index but are
                 aria-hidden so they never replace the H1 semantically. */}
             <m.h1
-              initial={{ opacity: 0, scale: 0.98 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{
-                // After 6s storyStep flips to 2 and the H1 fades in. Before
-                // that the H1 is still in the DOM but visually masked by the
-                // teaser spans, so a crawler that doesn't execute the
-                // timeout still picks it up. Opacity + scale only — tweening
-                // filter:blur() on an 88px headline repaints a huge area
-                // every frame and makes early scrolling feel chunky.
                 opacity: storyStep === 2 ? 1 : 0,
-                scale: storyStep === 2 ? 1 : 0.98,
+                scale: storyStep === 2 ? 1 : 0.97,
               }}
-              transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
               className="relative font-display font-bold text-[clamp(28px,6.5vw,88px)] md:text-[88px] leading-[0.97] tracking-[-0.04em] z-10"
             >
               <span className="text-white/90">We design & build </span>
@@ -274,12 +360,12 @@ export default function Hero() {
             {/* Step 0 — tease line (visual only, not a heading) */}
             <m.span
               aria-hidden="true"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{
                 opacity: storyStep === 0 ? 1 : 0,
-                y: storyStep === 0 ? 0 : -6,
+                y: storyStep === 0 ? 0 : -8,
               }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 font-display font-medium text-[clamp(24px,4.5vw,58px)] md:text-[58px] text-white/50 tracking-[-0.02em] leading-tight flex items-center pointer-events-none z-20"
             >
               You have an ambitious vision.
@@ -288,12 +374,12 @@ export default function Hero() {
             {/* Step 1 — problem line (visual only, not a heading) */}
             <m.span
               aria-hidden="true"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{
                 opacity: storyStep === 1 ? 1 : 0,
-                y: storyStep === 1 ? 0 : storyStep < 1 ? 8 : -6,
+                y: storyStep === 1 ? 0 : storyStep < 1 ? 10 : -8,
               }}
-              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-0 font-display font-medium text-[clamp(24px,4.5vw,58px)] md:text-[58px] text-white/50 tracking-[-0.02em] leading-tight flex items-center pointer-events-none z-20"
             >
               But scaling the right technology is hard.
@@ -302,9 +388,9 @@ export default function Hero() {
 
           {/* Sub + CTAs — full width row */}
           <m.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: storyStep === 2 ? 1 : 0, y: storyStep === 2 ? 0 : 12 }}
-            transition={{ duration: 1.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: storyStep === 2 ? 1 : 0, y: storyStep === 2 ? 0 : 16 }}
+            transition={{ duration: 2.0, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-10 w-full pb-10 md:pb-20"
           >
             <p className="font-body text-[15px] md:text-[17px] text-white/30 leading-[1.7] max-w-130">
@@ -330,7 +416,7 @@ export default function Hero() {
           <m.div className="h-px w-full mb-0"
                       style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 85%, transparent)' }}
                       initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
-                      transition={{ duration: 1.4, delay: 0.6, ease: EASE }} />
+                      transition={{ duration: 1.8, delay: 1.6, ease: EASE }} />
         </div>
 
         <div className="w-full max-w-360 mx-auto px-6 md:px-12 lg:px-20 py-6 md:py-14">
@@ -350,9 +436,9 @@ export default function Hero() {
                   boxShadow: '0 2px 20px rgba(0,0,0,0.2)',
                   transition: 'border-color 0.4s ease, box-shadow 0.4s ease',
                 }}
-                initial={{ opacity: 0, y: 22 }}
+                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.7 + i * 0.12, ease: EASE }}
+                transition={{ duration: 1.2, delay: 1.8 + i * 0.2, ease: EASE }}
                 onMouseEnter={e => {
                   e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
                   e.currentTarget.style.boxShadow = '0 8px 40px rgba(0,0,0,0.3)'
@@ -412,7 +498,16 @@ export default function Hero() {
                 <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
                   <div>
                     <h4 className="font-display font-semibold text-[14px] text-white/80 tracking-tight leading-tight group-hover:text-white/90 transition-colors duration-300">{p.title}</h4>
-                    <span className="font-mono text-[10px] text-white/35 tracking-wider uppercase">{p.tag}</span>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="font-mono text-[10px] text-white/35 tracking-wider uppercase">{p.tag}</span>
+                      {p.stack && (
+                        <div className="flex items-center gap-1.5 ml-1.5 pl-1.5 border-l border-white/10">
+                          {p.stack.map(tech => (
+                            <TechIcon key={tech} name={tech} size={12} className="opacity-45 group-hover:opacity-85 transition-opacity duration-300" />
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <span className="font-mono text-[10px] text-white/50">{p.result}</span>
                 </div>
@@ -433,21 +528,21 @@ export default function Hero() {
           <m.div className="h-px w-full mb-10"
                       style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 85%, transparent)' }}
                       initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
-                      transition={{ duration: 1.2, delay: 1.0, ease: EASE }} />
+                      transition={{ duration: 1.6, delay: 2.4, ease: EASE }} />
 
           {/* Tech stack / social proof */}
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                      transition={{ duration: 0.8, delay: 1.1, ease: EASE }}
-                      className="flex flex-wrap items-center justify-start gap-4 sm:gap-8 mb-12">
-            <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/15 shrink-0">Built with</span>
-            <div className="flex flex-wrap items-center gap-7 sm:gap-10 md:gap-12">
+                      transition={{ duration: 1.2, delay: 2.6, ease: EASE }}
+                      className="flex flex-col sm:flex-row items-start sm:items-center justify-start gap-4 sm:gap-8 mb-12">
+            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/20 shrink-0 font-medium">Built with</span>
+            <div className="flex flex-wrap items-center gap-6 sm:gap-8 md:gap-10">
               {LOGOS.map(logo => (
                 <div
                   key={logo.name}
                   role="img"
                   aria-label={`${logo.name} logo`}
                   title={logo.name}
-                  className="text-white/70 hover:text-white opacity-80 hover:opacity-100 transition-all duration-300 [&_svg]:w-auto [&_svg]:h-5 sm:[&_svg]:h-6"
+                  className="group/logo text-white/60 hover:text-white opacity-85 hover:opacity-100 transition-all duration-300 hover:scale-[1.03] cursor-default [&_svg]:w-auto [&_svg]:h-4 sm:[&_svg]:h-5"
                 >
                   {logo.svg}
                 </div>
@@ -456,13 +551,15 @@ export default function Hero() {
           </m.div>
 
           {/* Stats */}
-          <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.8, delay: 1.15, ease: EASE }}>
+          <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 1.2, delay: 2.9, ease: EASE }}>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
               {TRUST.map((t, i) => (
                 <div key={i} className="relative text-left">
                   {i > 0 && <div className="hidden md:block absolute -left-6 top-1/2 -translate-y-1/2 w-px h-10 bg-white/4" />}
-                  <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-tight leading-none block">{t.value}</span>
+                  <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-tight leading-none block">
+                    <AnimatedNumber value={t.value} delay={0.2 + i * 0.15} duration={2.0} />
+                  </span>
                   <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/20 mt-1.5 block">{t.label}</span>
                 </div>
               ))}

@@ -8,7 +8,7 @@ export const projects: Project[] = [
     year: '2025',
     desc: 'Full-stack SaaS platform with billing, team permissions, and real-time analytical dashboards.',
     result: '₹0 → ₹10L MRR in 4 months',
-    tags: ['Next.js', 'Stripe', 'Supabase', 'Tailwind'],
+    tags: ['Next.js', 'PostgreSQL', 'Supabase', 'Tailwind'],
     size: 'large',
     accent: '#1d7ef5',
     accentGlow: 'rgba(29,126,245,0.15)',
@@ -34,7 +34,7 @@ export const projects: Project[] = [
         body: [
           "First week was mostly listening. We mapped the ten workflows that actually mattered to the business and used those as the acceptance test. Anything that didn't fit one of those ten got pushed to a v2 list nobody was allowed to look at until launch.",
           "The engine ended up being smaller than we thought. A little state machine over a Postgres job table, with idempotency keys on every step so retries don't do the same thing twice. Boring on paper, which is exactly what you want from the piece that runs every night at 3am.",
-          "The UI is a two-pane thing — graph on the left, form for whatever's selected on the right. That one abstraction handles triggers, transforms, and destinations, which meant we shipped fewer screens and got them right. Stripe metered billing, Supabase row-level security so tenants can't accidentally see each other's runs, per-workspace API tokens. That's the whole thing.",
+          "The UI is a two-pane thing — graph on the left, form for whatever's selected on the right. That one abstraction handles triggers, transforms, and destinations, which meant we shipped fewer screens and got them right. Metered billing engine, Supabase row-level security so tenants can't accidentally see each other's runs, per-workspace API tokens. That's the whole thing.",
         ],
         highlights: [
           "Idempotent step executor over Postgres — retries are safe by default, not a footgun",
@@ -55,7 +55,7 @@ export const projects: Project[] = [
           "14 waitlist customers on day one. ₹10L MRR by month four. The engineering team went from a three-day slog for each new integration to under six hours. The founder, for what it's worth, stopped opening PagerDuty on his phone before he'd had coffee.",
         ],
       },
-      stack: ['Next.js 15', 'React Server Components', 'Supabase (Postgres + RLS)', 'Stripe Billing', 'Tailwind v4', 'TypeScript', 'Vercel'],
+      stack: ['Next.js 15', 'React Server Components', 'Supabase (Postgres + RLS)', 'PostgreSQL', 'Tailwind v4', 'TypeScript', 'Vercel'],
     },
   },
   {

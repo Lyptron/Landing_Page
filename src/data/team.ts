@@ -24,6 +24,17 @@ export const team: TeamMember[] = [
     image: '/images/Arjun.png',
   },
   {
+    id: 'tr',
+    initials: 'TR',
+    name: 'Tarun',
+    role: 'Client Relations & Business Development Lead',
+    skills: ['Client Negotiations', 'Account Strategy', 'Deal Structuring'],
+    bio: 'Tarun leads client relationships and deal negotiations at Lyptron, translating business goals into scoped engagements. Drawing on his background in campaign strategy and media analytics, he structures deals that align client expectations with delivery reality from day one.',
+    expertise: ['Client Negotiations', 'Account Strategy', 'Deal Structuring', 'Cross-Channel Storytelling', 'Community Building'],
+    accent: '#ffffff',
+    image: '/images/Tarun.jpeg',
+  },
+  {
     id: 'lk',
     initials: 'LK',
     name: 'Lalith Kumar M R',
@@ -44,16 +55,5 @@ export const team: TeamMember[] = [
     expertise: ['Go-To-Market Strategy', 'Brand Positioning', 'Digital PR', 'Audience Growth'],
     accent: '#ffffff',
     image: '/images/Madhu.jpeg',
-  },
-  {
-    id: 'tr',
-    initials: 'TR',
-    name: 'Tarun',
-    role: 'Advertising & Media',
-    skills: ['Paid Media', 'Ad Operations', 'Creative Strategy'],
-    bio: 'Tarun leads advertising strategies and media buying operations. He crafts high-converting ad campaigns and navigates complex media landscapes to maximize ROI, driving targeted exposure for digital products.',
-    expertise: ['Programmatic Advertising', 'Campaign Scaling', 'A/B Testing', 'Media Analytics'],
-    accent: '#ffffff',
-    image: '/images/Tarun.jpeg',
   }
 ]

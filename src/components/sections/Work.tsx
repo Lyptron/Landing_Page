@@ -6,6 +6,7 @@ import { projects } from '@/data/projects'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
 import LivePreviewFrame from '../ui/LivePreviewFrame'
+import TechIcon from '../ui/TechIcon'
 
 const scrollToCTA = () => {
   const target = document.querySelector('#cta')
@@ -341,15 +342,16 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
           </m.div>
 
           {/* Tech tags — pop in */}
-          <div className="flex items-center gap-5 mb-7">
+          <div className="flex flex-wrap items-center gap-2.5 mb-7">
             {project.tags.map((tag, tIdx) => (
               <m.span
                 key={tag}
-                className="font-mono text-[11px] text-white/25 tracking-wide hover:text-white/50 transition-colors duration-300"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/45 tracking-wide hover:text-white/80 transition-colors duration-300 px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/14 hover:bg-white/4"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={infoInView ? { opacity: 1, scale: 1 } : {}}
                 transition={{ duration: 0.4, delay: 0.6 + tIdx * 0.06, ease: [0.34, 1.56, 0.64, 1] }}
               >
+                <TechIcon name={tag} size={13} className="shrink-0" />
                 {tag}
               </m.span>
             ))}

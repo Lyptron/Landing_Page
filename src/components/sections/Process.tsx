@@ -2,6 +2,8 @@
 import { useRef } from 'react'
 import { m, useInView, useScroll, useTransform } from 'framer-motion'
 import { processSteps } from '@/data/process'
+import TechIcon from '../ui/TechIcon'
+import AnimatedNumber from '../ui/AnimatedNumber'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -180,7 +182,7 @@ function PhaseRow({ step, meta }: {
 
           {/* Tool tags */}
           <m.div
-            className="flex flex-wrap gap-x-5 gap-y-2 mt-auto"
+            className="flex flex-wrap gap-2 mt-auto"
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : {}}
             transition={{ duration: 0.5, delay: 0.55, ease: EASE }}
@@ -188,9 +190,10 @@ function PhaseRow({ step, meta }: {
             {meta.tools.map((tool) => (
               <span
                 key={tool}
-                className="font-mono text-[9px] tracking-[0.16em] uppercase"
-                style={{ color: `${meta.color}50` }}
+                className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/12 transition-colors"
+                style={{ color: `${meta.color}90`, borderColor: `${meta.color}30` }}
               >
+                <TechIcon name={tool} size={11} className="shrink-0" />
                 {tool}
               </span>
             ))}
@@ -422,7 +425,7 @@ export default function Process() {
                   style={{ background: 'rgba(255,255,255,0.014)' }}
                 >
                   <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-[-0.03em] leading-none">
-                    {stat.value}
+                    <AnimatedNumber value={stat.value} delay={0.1} duration={1.6} />
                   </span>
                   <span className="font-mono text-[9px] text-white/26 tracking-[0.2em] uppercase">
                     {stat.label}

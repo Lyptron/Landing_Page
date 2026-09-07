@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { ArrowUpRight, ArrowRight, ArrowLeft } from 'lucide-react'
 import Footer from '../layout/Footer'
 import LivePreviewFrame from '../ui/LivePreviewFrame'
+import TechIcon from '../ui/TechIcon'
+import AnimatedNumber from '../ui/AnimatedNumber'
 import { Project } from '@/types'
 
 interface CaseStudyBodyProps {
@@ -189,13 +191,13 @@ export default function CaseStudyBody({ project, nextProject }: CaseStudyBodyPro
               </div>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-14 mb-12">
-              {cs.outcomes.metrics.map((m) => (
+              {cs.outcomes.metrics.map((m, idx) => (
                 <div key={m.label}>
                   <div
                     className="font-display font-bold text-[clamp(36px,5.5vw,72px)] tracking-[-0.03em] leading-[0.95] text-white/90 mb-3"
                     style={{ textWrap: 'balance' }}
                   >
-                    {m.value}
+                    <AnimatedNumber value={m.value} delay={0.1 + idx * 0.1} duration={1.8} />
                   </div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
                     {m.label}
@@ -220,8 +222,9 @@ export default function CaseStudyBody({ project, nextProject }: CaseStudyBodyPro
             {cs.stack.map((s) => (
               <span
                 key={s}
-                className="font-mono text-[11px] px-3.5 py-1.5 rounded-full text-white/65 border border-white/10 bg-white/2"
+                className="inline-flex items-center gap-2 font-mono text-[11px] px-3.5 py-1.5 rounded-full text-white/70 border border-white/10 bg-white/2 hover:border-white/20 hover:text-white transition-colors"
               >
+                <TechIcon name={s} size={14} className="shrink-0" />
                 {s}
               </span>
             ))}

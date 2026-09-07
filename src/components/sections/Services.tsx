@@ -5,6 +5,7 @@ import { services } from '@/data/services'
 import { Service } from '@/types'
 import ServiceCard from './ServiceCard'
 import ServiceDetail from './ServiceDetail'
+import AnimatedNumber from '../ui/AnimatedNumber'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -101,13 +102,15 @@ export default function Services() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 pt-8 border-t border-white/6">
           <div className="flex flex-wrap justify-center sm:justify-start gap-6 sm:gap-10 md:gap-16">
             {[
-              { label: 'Shipped', value: '50+' },
-              { label: 'Uptime', value: '99.99%' },
-              { label: 'Avg Delivery', value: '4 Weeks' },
-            ].map((s) => (
+              { label: 'Core Disciplines', value: '6' },
+              { label: 'Avg Sprint Delivery', value: '4 Weeks' },
+              { label: 'Founder Direct Access', value: '100%' },
+            ].map((s, i) => (
               <div key={s.label} className="flex flex-col gap-1 items-center md:items-start">
                 <span className="font-mono text-[10px] text-white/20 tracking-wider uppercase">{s.label}</span>
-                <span className="font-display font-bold text-2xl text-white/80">{s.value}</span>
+                <span className="font-display font-bold text-2xl text-white/80">
+                  <AnimatedNumber value={s.value} delay={0.1 + i * 0.1} />
+                </span>
               </div>
             ))}
           </div>

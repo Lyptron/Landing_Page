@@ -5,6 +5,8 @@ import { m, useInView, useScroll, useTransform } from 'framer-motion'
 import { Service } from '@/types'
 import { useCursor } from '../providers/CursorProvider'
 import { ArrowRight } from 'lucide-react'
+import ServiceIcon from '../ui/ServiceIcon'
+import TechIcon from '../ui/TechIcon'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -175,11 +177,14 @@ export default function ServiceCard({ service, index, onDetailClick }: ServiceCa
             {/* Left Column: Title & Intro */}
             <div className="lg:col-span-4 flex flex-col z-10">
               <m.div
-                className="flex items-center gap-4 mb-6"
+                className="flex items-center gap-3.5 mb-6"
                 initial={{ opacity: 0, x: -30 }}
                 animate={titleInView ? { opacity: 1, x: 0 } : {}}
                 transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
               >
+                <div className="w-8 h-8 rounded-lg border border-white/10 bg-white/3 flex items-center justify-center text-white/70 shrink-0">
+                  <ServiceIcon id={service.id} size={16} />
+                </div>
                 <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/55">
                   Phase {service.number}
                 </span>
@@ -203,13 +208,31 @@ export default function ServiceCard({ service, index, onDetailClick }: ServiceCa
               </m.div>
 
               <m.p
-                className="font-body text-[15px] md:text-[16px] text-white/45 leading-[1.7] mb-10 max-w-md"
+                className="font-body text-[15px] md:text-[16px] text-white/45 leading-[1.7] mb-6 max-w-md"
                 initial={{ opacity: 0, y: 20 }}
                 animate={titleInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.8, delay: 0.45, ease: EASE }}
               >
                 {service.tagline} {service.desc}
               </m.p>
+
+              {/* Tech stack row */}
+              <m.div
+                className="flex flex-wrap items-center gap-2 mb-8"
+                initial={{ opacity: 0, y: 10 }}
+                animate={titleInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
+              >
+                {service.stack.slice(0, 4).map((tech) => (
+                  <span
+                    key={tech}
+                    className="inline-flex items-center gap-1.5 font-mono text-[10px] text-white/40 uppercase tracking-wider px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/12 transition-colors"
+                  >
+                    <TechIcon name={tech} size={11} className="shrink-0" />
+                    {tech}
+                  </span>
+                ))}
+              </m.div>
 
               <m.div
                 className="mt-auto flex flex-wrap items-center gap-3"

@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { X, CheckCircle2 } from 'lucide-react'
 import { Service } from '@/types'
 import { useCursor } from '../providers/CursorProvider'
+import ServiceIcon from '../ui/ServiceIcon'
+import TechIcon from '../ui/TechIcon'
 
 const SERVICE_PAGE_SLUGS: Record<string, string> = {
   'web-dev': '/web-development',
@@ -63,47 +65,46 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
     <>
       {/* Backdrop */}
       <m.div
-        className="fixed inset-0 z-100 bg-black/70"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
+        className="fixed inset-0 bg-black/80 backdrop-blur-md z-999 cursor-none"
+        onMouseEnter={() => setCursorState('hover')}
+        onMouseLeave={() => setCursorState('default')}
         aria-hidden="true"
       />
 
-      {/* Modal */}
-      <div className="fixed inset-0 z-101 flex items-center justify-center p-4 md:p-6 overflow-hidden pointer-events-none">
+      {/* Modal Container */}
+      <div className="fixed inset-0 z-1000 flex items-center justify-center p-4 sm:p-6 md:p-10 pointer-events-none">
         <m.div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="w-full max-w-230 pointer-events-auto focus:outline-none"
-          initial={{ opacity: 0, scale: 0.95, y: 12, filter: 'blur(8px)' }}
-          animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, scale: 0.95, y: 12, filter: 'blur(8px)' }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full max-w-4xl max-h-[90vh] bg-[#0c0c0e] border border-white/10 rounded-2xl overflow-y-auto pointer-events-auto p-6 sm:p-10 shadow-2xl flex flex-col focus:outline-none"
+          style={{ scrollbarWidth: 'thin' }}
         >
-          <div
-            className="w-full max-h-[85vh] p-5 md:p-12 flex flex-col overflow-y-auto no-scrollbar rounded-[20px] relative"
-            style={{
-              background: 'linear-gradient(160deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              boxShadow: '0 48px 96px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)',
-              backdropFilter: 'blur(48px)',
-            }}
-          >
-            {/* Header */}
-            <div className="flex justify-between items-center mb-6">
-              <span className="font-mono text-[11px] text-white/30 tracking-[0.2em] uppercase">
+          {/* Ambient Glow */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
+
+          {/* Content */}
+          <div className="relative z-10">
+            {/* Header / Close */}
+            <div className="flex items-center justify-between pb-6 border-b border-white/6 mb-8">
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
                 {service.number} &bull; Capability Details
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close service details"
-                className="p-2.5 rounded-full border border-white/[0.07] hover:border-white/15 hover:bg-white/3 text-white/60 hover:text-white transition-all duration-300 cursor-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
+                className="p-2 rounded-full border border-white/10 hover:bg-white/5 text-white/60 hover:text-white transition-all cursor-none"
                 onMouseEnter={() => setCursorState('hover')}
                 onMouseLeave={() => setCursorState('default')}
               >
@@ -113,7 +114,9 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
 
             {/* Title */}
             <div className="flex items-center gap-4 mb-4">
-              <span className="text-4xl md:text-5xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" aria-hidden="true">{service.icon}</span>
+              <div className="w-12 h-12 rounded-xl border border-white/10 bg-white/3 flex items-center justify-center text-white/80 shrink-0">
+                <ServiceIcon id={service.id} size={24} />
+              </div>
               <h2 id={titleId} className="font-display font-bold text-3xl md:text-4xl lg:text-5xl text-white/90 tracking-[-0.03em]">
                 {service.name}
               </h2>
@@ -164,9 +167,9 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
                     {service.stack.map((item) => (
                       <span
                         key={item}
-                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/6 bg-white/2 font-mono text-[10px] text-white/40 tracking-wider uppercase"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/8 bg-white/2 font-mono text-[10px] text-white/50 tracking-wider uppercase hover:border-white/15 transition-colors"
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+                        <TechIcon name={item} size={13} className="shrink-0" />
                         {item}
                       </span>
                     ))}

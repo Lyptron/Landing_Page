@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { m, useScroll, useTransform, useInView } from 'framer-motion'
 import { useLowPerfMode } from '@/hooks/useLowPerfMode'
+import AnimatedNumber from '../ui/AnimatedNumber'
 
 // Three.js + R3F are ~600KB minified — only fetched and rendered on
 // desktops that can actually handle the wireframe globe. Skipped entirely
@@ -15,10 +16,10 @@ const WhoWeAreCanvas = dynamic(() => import('../canvas/WhoWeAreCanvas'), {
 const EASE = [0.22, 1, 0.36, 1] as const
 
 const STATS = [
-  { value: '50+', label: 'Projects Shipped' },
-  { value: '99.9%', label: 'Average SLA Uptime' },
   { value: '4+', label: 'Core Engineers' },
-  { value: '100', label: 'Lighthouse Score' },
+  { value: '99.9%', label: 'Average SLA Uptime' },
+  { value: '4–6', label: 'Weeks Avg. Sprint' },
+  { value: '0', label: 'Outsourced Roles' },
 ]
 
 const PRINCIPLES = [
@@ -52,7 +53,9 @@ function StatBlock({ stat, index }: { stat: typeof STATS[0]; index: number }) {
       transition={{ duration: 0.9, delay: 0.1 + index * 0.12, ease: EASE }}
     >
       {index > 0 && <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-px h-10 bg-white/4" />}
-      <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-tight leading-none block">{stat.value}</span>
+      <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-tight leading-none block">
+        <AnimatedNumber value={stat.value} delay={0.1 + index * 0.1} duration={1.6} />
+      </span>
       <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/20 mt-1.5 block">{stat.label}</span>
     </m.div>
   )

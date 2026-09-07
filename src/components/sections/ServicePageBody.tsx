@@ -5,6 +5,7 @@ import { m, useInView } from 'framer-motion'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Service } from '@/types'
 import Footer from '../layout/Footer'
+import TechIcon from '../ui/TechIcon'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -333,12 +334,13 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
             transition={{ duration: 0.6, ease: EASE }}
           >
             <span className="font-mono text-[10px] text-white/25 uppercase tracking-[0.2em] shrink-0">Stack</span>
-            <div className="flex flex-wrap gap-x-8 gap-y-2">
+            <div className="flex flex-wrap gap-2.5">
               {service.stack.map((item) => (
                 <span
                   key={item}
-                  className="font-mono text-[12px] text-white/40 uppercase tracking-[0.12em] hover:text-white/62 transition-colors duration-200 cursor-default"
+                  className="inline-flex items-center gap-2 font-mono text-[11px] text-white/55 hover:text-white/85 uppercase tracking-[0.12em] transition-colors duration-200 cursor-default px-3.5 py-1.5 rounded-full border border-white/8 bg-white/2 hover:border-white/16 hover:bg-white/4"
                 >
+                  <TechIcon name={item} size={14} className="shrink-0" />
                   {item}
                 </span>
               ))}

@@ -40,7 +40,7 @@ const PRICING_TIERS = [
       'Everything in Design & Prototyping',
       'Next.js + React Frontend Architecture',
       'Serverless APIs & PostgreSQL Database',
-      'Auth, Billing (Stripe) & Admin Panel',
+      'Auth, Billing & Admin Panel',
       'SEO-Optimized Semantic Markup',
       'Automated Testing & QA Suite',
       'Cloud Deployment & CI/CD Pipeline',
