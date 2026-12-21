@@ -1,67 +1,41 @@
 # Lyptron
 
-Marketing site, admin console, and client portal for Lyptron — built on Next.js 16, React 19, TypeScript, Tailwind v4, and Supabase.
+**Lyptron is a digital studio that designs and builds websites, web apps, mobile apps and custom software for growing businesses.**
 
-## Stack
+🌐 **[lyptron.com](https://lyptron.com)** · ✉️ [hello@lyptron.com](mailto:hello@lyptron.com)
 
-- **Next.js 16** (App Router) + React 19
-- **TypeScript**
-- **Tailwind v4** for styling
-- **Supabase** for auth, database, and RLS
-- **Framer Motion** + **GSAP** for motion
-- **react-three-fiber** for the hero canvas
-- **Recharts** for admin analytics
+This repository is the source of the Lyptron website. If you are a client or a prospective client, this page tells you who we are and what we do.
 
-## Getting started
+## What Lyptron does
 
-```bash
-npm install
-npm run dev
-# http://localhost:3000
-```
+- **Websites** – fast, search-friendly sites that turn visitors into enquiries
+- **Web Apps** – dashboards, portals and internal tools
+- **Mobile Apps** – Android and iOS apps
+- **Custom Software** – desktop and business software built around your workflow
+- **AI Integration** – automation and AI features added to your existing product
+- **UI/UX Design** – interfaces people can use without a manual
+- **3D Modelling** – product and device models
+- **Cloud & Infrastructure** – hosting, deployment and DevOps
+- **Marketing & Growth** – SEO, performance marketing, video and social media
 
-## Environment
+## Recent work
 
-Create `.env.local`:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-public-key>
-SUPABASE_SERVICE_ROLE_KEY=<service-role-secret>
-```
-
-`SUPABASE_SERVICE_ROLE_KEY` is server-only and required for `/api/admin/danger` (destructive admin ops).
-
-## Database
-
-Run `supabase-schema.sql` against your Supabase project. It's idempotent — safe to re-run.
-
-## Scripts
-
-| Command | Purpose |
+| Project | Type |
 |---|---|
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build |
-| `npm run start` | Run the production build |
-| `npm run lint` | ESLint |
-| `npx tsc --noEmit` | Type check |
+| Nirmaan | App + Website |
+| Manidhay Business Services | Company Website |
+| Vriddhi Vastra | Online Store |
+| IYDANI Scorer | Desktop App |
+| A portfolio as sharp as his edits (N. Madhu Kumar) | Portfolio Website |
 
-## Routes
+## The team
 
-- `/` — marketing landing page
-- `/privacy`, `/terms` — legal
-- `/admin` — admin console (Supabase auth, invite-only)
-- `/client` — client portal login (access code)
-- `/client/[code]/...` — per-project portal (dashboard, timeline, deliverables, approvals, feedback, finance, documents, meetings, team, gallery)
+Srivathsa B S (Founder) · Arjun L (Lead Developer) · N. Madhu Kumar (Video & Social Media) · Tarun K.P. (Performance Marketing)
 
-## Project layout
+## Work with us
 
-```
-src/
-  app/            Next.js routes
-  components/     UI + section components
-  lib/            db, auth, theme, helpers
-  hooks/          shared React hooks
-  data/           static content (services, projects, team)
-  styles/         global + animation CSS
-```
+Tell us what you need at **[lyptron.com](https://lyptron.com)** or email **hello@lyptron.com**.
+
+---
+
+<sub>Lyptron – web design, web development, app development, custom software and SEO. Built with Next.js, React and TypeScript.</sub>
