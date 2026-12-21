@@ -150,11 +150,7 @@ export default function AnimatedNumber({
       }
     }
 
-    if (parsed.targetNumber === null) {
-      // Non-numeric or complex string: simple fade in
-      setDisplayValue(value)
-      return
-    }
+    if (parsed.targetNumber === null) return // shown as-is by the render below
 
     const { prefix, targetNumber, suffix, decimals } = parsed
     let startTimestamp: number | null = null
@@ -188,9 +184,12 @@ export default function AnimatedNumber({
     }
   }, [inView, value, duration, delay])
 
+  const { prefix, suffix, targetNumber, isRange } = parseStatValue(value)
+  const isStatic = !isRange && targetNumber === null
+
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>
-      {inView ? displayValue : parseStatValue(value).prefix + '0' + parseStatValue(value).suffix}
+      {inView ? (isStatic ? value : displayValue) : prefix + '0' + suffix}
     </span>
   )
 }

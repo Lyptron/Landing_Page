@@ -212,7 +212,7 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
         </section>
 
         {/* ── IMPACT WE HAVE CREATED ───────────────────────────────────── */}
-        <section
+        {service.works.length > 0 && <section
           ref={impactRef}
           className="px-6 md:px-12 lg:px-20 xl:px-28 py-20 md:py-28 border-t border-white/6"
         >
@@ -226,10 +226,10 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
               className="font-display font-bold text-white/88 tracking-[-0.03em] leading-[1.05]"
               style={{ fontSize: 'clamp(28px, 4vw, 52px)' }}
             >
-              Impact we have created
+              From our work
             </h2>
             <p className="font-body text-[15px] text-white/32 mt-4 max-w-md leading-[1.8]">
-              Real projects. Real numbers. No vanity metrics.
+              Work we have delivered.
             </p>
           </m.div>
 
@@ -272,7 +272,7 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
             ))}
             <div className="border-t border-white/6" />
           </div>
-        </section>
+        </section>}
 
         {/* ── WHAT THIS MEANS FOR YOU ───────────────────────────────────── */}
         <section

@@ -9,13 +9,6 @@ import { useCursor } from '../providers/CursorProvider'
 import ServiceIcon from '../ui/ServiceIcon'
 import TechIcon from '../ui/TechIcon'
 
-const SERVICE_PAGE_SLUGS: Record<string, string> = {
-  'web-dev': '/web-development',
-  'ai-automation': '/ai-automation',
-  'ui-ux-design': '/ui-ux-design',
-  'brand-strategy': '/seo-services',
-}
-
 interface ServiceDetailProps {
   service: Service | null
   onClose: () => void
@@ -59,7 +52,7 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
 
   if (!service || !mounted) return null
 
-  const pageHref = SERVICE_PAGE_SLUGS[service.id]
+  const pageHref = service.url
 
   return createPortal(
     <>
@@ -176,8 +169,8 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
                   </div>
                 </div>
 
-                <div>
-                  <h4 className="font-mono text-[10px] text-white/20 uppercase tracking-wider block mb-4 border-b border-white/4 pb-2">Proven Results</h4>
+                {service.works.length > 0 && <div>
+                  <h4 className="font-mono text-[10px] text-white/20 uppercase tracking-wider block mb-4 border-b border-white/4 pb-2">From Our Work</h4>
                   <div className="flex flex-col gap-4">
                     {service.works.map((work) => (
                       <div
@@ -197,7 +190,7 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
                       </div>
                     ))}
                   </div>
-                </div>
+                </div>}
               </div>
 
               {/* Right: Deliverables */}

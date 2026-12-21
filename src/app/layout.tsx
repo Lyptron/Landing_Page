@@ -96,9 +96,9 @@ const NO_FLASH_SCRIPT = `(function () {
 
 const SITE_URL = 'https://lyptron.com'
 const SITE_NAME = 'Lyptron'
-const TITLE = 'Lyptron — Web, SaaS, Mobile & AI Product Studio'
+const TITLE = 'Lyptron — Apps, Websites, 3D & Marketing Studio in Bengaluru'
 const DESCRIPTION =
-  'Lyptron is a product studio that designs and ships high-performance websites, SaaS platforms, mobile apps, and AI automation for founders.'
+  'Lyptron designs and builds mobile apps, web apps, websites, custom software and 3D models, and markets them, from one team in Bengaluru.'
 const KEYWORDS = [
   'digital agency',
   'web development agency',
@@ -236,12 +236,15 @@ const jsonLd = {
         '@type': 'OfferCatalog',
         name: 'Lyptron Services',
         itemListElement: [
-          'Web Development',
-          'Mobile Engineering',
-          'AI Integration & Automation',
+          'Mobile Apps',
+          'Web Apps',
+          'Websites',
+          'Custom Software',
+          'AI Integration',
           'UI/UX Design',
+          '3D Modelling',
           'Cloud & Infrastructure',
-          'Brand & Growth Strategy',
+          'Marketing & Growth',
         ].map((svc) => ({
           '@type': 'Offer',
           itemOffered: {

@@ -47,7 +47,7 @@ export default function Team() {
             </h2>
           </div>
           <p className="font-body text-[15px] text-white/28 max-w-xs leading-[1.8] md:text-right">
-            We do not outsource. Your product is built directly by the people you see here.
+            The leads you&apos;ll deal with, each backed by junior developers and interns.
           </p>
         </div>
       </div>

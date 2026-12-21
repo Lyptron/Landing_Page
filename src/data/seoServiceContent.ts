@@ -13,10 +13,7 @@ export const seoServiceContent: Service = {
     'Keyword research and content strategy mapped to real search intent',
     'Ongoing rank tracking and monthly reporting tied to business outcomes',
   ],
-  works: [
-    { name: 'FinFlow', badge: 'SEO', desc: 'Targeted content sprint and technical fixes.', result: '180% organic impressions boost' },
-    { name: 'ApexLabs', badge: 'SaaS', desc: 'Full-site technical audit and repositioning.', result: '3.2x increase in qualified leads' },
-  ],
+  works: [],
   forYou: [
     'A site that loads fast and passes Core Web Vitals',
     'Clear technical fixes for what is currently blocking your rankings',

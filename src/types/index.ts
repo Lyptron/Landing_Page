@@ -18,45 +18,20 @@ export interface Service {
 
 export interface Project {
   id:      string
+  number:  string
   name:    string
   type:    string
-  year:    string
   desc:    string
   result:  string
   tags:    string[]
-  size:    'large' | 'medium' | 'small' | 'wide'
-  accent:  string
-  accentGlow: string
-  number:  string
-  // Live deployed URL — when present, the Work section renders a real
-  // embedded preview instead of the placeholder "Preview" mockup.
+  facts:   { label: string; value: string }[]
+  // Live site — the preview picture links to it.
   url?:    string
-  // Optional long-form content for the /work/[id] case-study page.
-  // If absent, the case-study route returns notFound() for that slug.
-  caseStudy?: CaseStudy
-}
-
-export interface CaseStudy {
-  tagline:  string
-  cover:    string              // /images/previews/*.png
-  role:     string              // "Design + Full-stack engineering"
-  timeline: string              // "6 weeks"
-  overview: string              // 1–2 sentence intro under the hero
-  challenge: {
-    heading: string
-    body:    string[]           // 1–3 short paragraphs
-  }
-  approach: {
-    heading:     string
-    body:        string[]
-    highlights?: string[]       // 3–5 bullet points
-  }
-  outcomes: {
-    heading: string
-    metrics: { value: string; label: string }[]
-    body?:   string[]
-  }
-  stack:    string[]            // detailed tech list for the sidebar
+  // Screenshot or render shown for the project.
+  image?:  string
+  // Silent scroll-through recording of the live site; plays over the image.
+  video?:  string
+  links?:  { label: string; href: string }[]
 }
 
 export interface TeamMember {
@@ -74,6 +49,7 @@ export interface TeamMember {
 export interface ProcessStep {
   number: string
   title: string
+  promise: string
   desc: string
   details: string[]
 }

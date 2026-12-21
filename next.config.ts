@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The concept case studies are gone; send old links to the Work section.
+      { source: '/work/:slug', destination: '/#work', permanent: false },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.lyptron.com' }],

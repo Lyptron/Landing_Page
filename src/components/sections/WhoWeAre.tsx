@@ -3,7 +3,6 @@ import { useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { m, useScroll, useTransform, useInView } from 'framer-motion'
 import { useLowPerfMode } from '@/hooks/useLowPerfMode'
-import AnimatedNumber from '../ui/AnimatedNumber'
 
 // Three.js + R3F are ~600KB minified — only fetched and rendered on
 // desktops that can actually handle the wireframe globe. Skipped entirely
@@ -15,58 +14,20 @@ const WhoWeAreCanvas = dynamic(() => import('../canvas/WhoWeAreCanvas'), {
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const STATS = [
-  { value: '4+', label: 'Core Engineers' },
-  { value: '99.9%', label: 'Average SLA Uptime' },
-  { value: '4–6', label: 'Weeks Avg. Sprint' },
-  { value: '0', label: 'Outsourced Roles' },
-]
-
 const PRINCIPLES = [
-  {
-    number: '01',
-    title: 'No Outsourcing',
-    desc: 'Your product is built entirely by our in-house team. Every line of code, every pixel — engineered by specialists who own the outcome.',
-  },
-  {
-    number: '02',
-    title: 'Ship Fast, Ship Right',
-    desc: 'We move at startup speed without cutting corners. Production-ready code with 99.9% uptime SLAs from day one.',
-  },
-  {
-    number: '03',
-    title: 'Full-Stack Ownership',
-    desc: 'Design, engineering, infrastructure, and growth — one team handles it all. No handoff gaps, no lost context.',
-  },
+  { number: '01', title: 'Screens signed off before code', desc: 'You approve each screen as a mockup before we build, as we did across Nirmaan.' },
+  { number: '02', title: 'Built for who actually uses it', desc: 'Nirmaan works in 5 languages and offline, because site engineers often have no signal.' },
+  { number: '03', title: 'Proof you can see', desc: 'Our work includes live sites you can open and a 3D model you can see.' },
+  { number: '04', title: 'Paperwork before work', desc: 'Signed scope and an NDA first, with payments tied to milestones, like 30 / 40 / 30.' },
+  { number: '05', title: 'You own what we build', desc: 'Code, designs and IP pass to you once the final payment is made.' },
 ]
-
-function StatBlock({ stat, index }: { stat: typeof STATS[0]; index: number }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-40px' })
-
-  return (
-    <m.div
-      ref={ref}
-      className="relative md:text-center"
-      initial={{ opacity: 0, scale: 1.4 }}
-      animate={inView ? { opacity: 1, scale: 1 } : {}}
-      transition={{ duration: 0.9, delay: 0.1 + index * 0.12, ease: EASE }}
-    >
-      {index > 0 && <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-px h-10 bg-white/4" />}
-      <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-tight leading-none block">
-        <AnimatedNumber value={stat.value} delay={0.1 + index * 0.1} duration={1.6} />
-      </span>
-      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/20 mt-1.5 block">{stat.label}</span>
-    </m.div>
-  )
-}
 
 function PrincipleCard({ principle, index }: { principle: typeof PRINCIPLES[0]; index: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
 
   const origins = [{ x: -60, rotate: -3 }, { x: 0, y: 40, rotate: 0 }, { x: 60, rotate: 3 }]
-  const origin = origins[index]
+  const origin = origins[index % 3]
 
   return (
     <m.div
@@ -114,9 +75,6 @@ export default function WhoWeAre() {
   const sectionInView = useInView(sectionRef, { margin: '300px' })
   const principlesRef = useRef<HTMLDivElement>(null)
   const principlesDividerInView = useInView(principlesRef, { once: true, margin: '-60px' })
-  const statsRef = useRef<HTMLDivElement>(null)
-  const statsDividerInView = useInView(statsRef, { once: true, margin: '-60px' })
-
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
@@ -197,7 +155,7 @@ export default function WhoWeAre() {
                 animate={headlineInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
               >
-                A product studio
+                One product,
               </m.span>{' '}
               <m.span
                 className="text-white/35 inline-block"
@@ -205,7 +163,7 @@ export default function WhoWeAre() {
                 animate={headlineInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
               >
-                for founders who need design, engineering &amp; strategy
+                usually three vendors.
               </m.span>{' '}
               <m.span
                 className="text-white/90 inline-block"
@@ -213,7 +171,7 @@ export default function WhoWeAre() {
                 animate={headlineInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.2, delay: 0.85, ease: EASE }}
               >
-                under one roof.
+                We keep all three in one team.
               </m.span>
             </h2>
           </div>
@@ -227,7 +185,7 @@ export default function WhoWeAre() {
               animate={paraLeftInView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 1, delay: 0.1, ease: EASE }}
             >
-              We are a specialized group of engineers and designers committed to delivering robust, reliable systems. We don&apos;t take shortcuts. We build codebases that scale, designs that engage, and AI pipelines that automate core operations.
+              Design, development and marketing usually sit with different people. Every handoff between them costs time, money and context.
             </m.p>
             <m.p
               ref={paraRightRef}
@@ -236,7 +194,7 @@ export default function WhoWeAre() {
               animate={paraRightInView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 1, delay: 0.2, ease: EASE }}
             >
-              Every project we ship is production-ready, performance-audited, and built to last. From full-stack web platforms to native mobile apps to intelligent automation — we handle the hard engineering so you can focus on growth.
+              We design, build and launch from one team in Bengaluru, so what you approve in design is what gets built and marketed.
             </m.p>
           </div>
 
@@ -256,21 +214,6 @@ export default function WhoWeAre() {
             </div>
           </div>
 
-          {/* Stats — camera focus effect */}
-          <div ref={statsRef}>
-            <m.div
-              className="h-px w-full mb-12"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 85%, transparent)' }}
-              initial={{ scaleX: 0 }}
-              animate={statsDividerInView ? { scaleX: 1 } : {}}
-              transition={{ duration: 1.2, ease: EASE }}
-            />
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0">
-              {STATS.map((stat, i) => (
-                <StatBlock key={stat.label} stat={stat} index={i} />
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </section>

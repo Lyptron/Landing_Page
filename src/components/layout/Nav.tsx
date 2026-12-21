@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
 import { Menu, X, ArrowRight } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { toLogicalPathname } from '@/lib/portalPath'
 import Image from 'next/image'
 
@@ -113,6 +113,7 @@ function LyptronLogo({ trigger }: { trigger: number }) {
 
 export default function Nav() {
   const pathname = usePathname()
+  const router = useRouter()
   const logicalPathname = toLogicalPathname(pathname)
   const isPortalRoute = logicalPathname.startsWith('/admin') || logicalPathname.startsWith('/client')
   const [scrolled, setScrolled] = useState(false)
@@ -142,15 +143,13 @@ export default function Nav() {
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, id: string) => {
     setMobileMenuOpen(false)
     // Fragment anchors (#work, #team, #hero…) only resolve on the home
-    // page. From /privacy, /terms, or any other route, let the browser
+    // page. From /privacy, /terms, or any other route,
     // navigate to `/${hash}` instead of trying to scroll to a nonexistent
     // element on the current page.
     if (logicalPathname !== '/') {
-      // Rewrite the click to a same-tab navigation to home + hash. Anchor
-      // clicks get a special-case prevent+href swap; button clicks (logo)
-      // don't have an href so we push manually.
+      // The logo button has no href, so push manually for both buttons and anchors.
       e.preventDefault()
-      window.location.href = `/${id}`
+      router.push(`/${id}`)
       return
     }
     e.preventDefault()

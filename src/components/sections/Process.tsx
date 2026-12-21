@@ -3,49 +3,21 @@ import { useRef } from 'react'
 import { m, useInView, useScroll, useTransform } from 'framer-motion'
 import { processSteps } from '@/data/process'
 import TechIcon from '../ui/TechIcon'
-import AnimatedNumber from '../ui/AnimatedNumber'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 const META = [
-  {
-    color: '#b09858',
-    tools: ['User Mapping', 'Data Flows', 'Architecture'],
-    outcome: 'Signed scope document, technical blueprint, and delivery timeline.',
-    why: 'Scope changes mid-development cost 5–10× more than changes made here.',
-  },
-  {
-    color: '#7a9ab8',
-    tools: ['Figma', 'Design System', 'Prototypes'],
-    outcome: 'Clickable prototype and component library, ready for stakeholder sign-off.',
-    why: 'A prototype lets every stakeholder see the product before a single line of code ships.',
-  },
-  {
-    color: '#7aaa68',
-    tools: ['TypeScript', 'API Layer', 'Performance'],
-    outcome: 'Fully tested, production-grade codebase deployed to staging.',
-    why: 'Clean, typed code means your team can extend it years from now without rewrites.',
-  },
-  {
-    color: '#b08870',
-    tools: ['CI/CD', 'Monitoring', 'Analytics'],
-    outcome: 'Live product with zero-downtime pipeline, monitoring, docs, and 30-day support.',
-    why: 'We hand over ownership — not just code. You run it confidently from day one.',
-  },
+  { color: '#b09858', tools: ['Scope', 'Timeline', 'Price'], outcome: 'Scope, timeline and price agreed in writing.', why: 'Both sides know what is being built before work begins.' },
+  { color: '#7a9ab8', tools: ['Figma', 'Mockups'], outcome: 'Every screen designed and approved.', why: 'Changes are cheaper on a mockup than in code.' },
+  { color: '#7aaa68', tools: ['Milestones', 'Testing'], outcome: 'Working versions shared as each milestone lands.', why: 'You see progress as it happens, not only at the end.' },
+  { color: '#b08870', tools: ['Release', 'Video', 'Ads'], outcome: 'Released, supported and marketed.', why: 'A product needs people to find it.' },
 ]
 
 // Narrative bridge sentences between phases — the "story spine"
 const STORY_BEATS = [
-  { text: 'Then, with a clear blueprint in hand, we design.', fromColor: '#b09858', toColor: '#7a9ab8' },
-  { text: 'Designs approved. The build begins.', fromColor: '#7a9ab8', toColor: '#7aaa68' },
-  { text: 'The code is clean, tested, battle-hardened.', fromColor: '#7aaa68', toColor: '#b08870' },
-]
-
-const STATS = [
-  { value: '4', label: 'Phases' },
-  { value: '4–8', label: 'Weeks avg.' },
-  { value: '20+', label: 'Deliverables' },
-  { value: '100%', label: 'Transparent' },
+  { text: 'Scope agreed. Now we design.', fromColor: '#b09858', toColor: '#7a9ab8' },
+  { text: 'Screens approved. The build begins.', fromColor: '#7a9ab8', toColor: '#7aaa68' },
+  { text: 'Built and tested. Time to launch.', fromColor: '#7aaa68', toColor: '#b08870' },
 ]
 
 // ── Narrative connector between phases ──────────────────────────────
@@ -210,6 +182,7 @@ function PhaseRow({ step, meta }: {
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
           >
+            <span className="block text-white/85 mb-3">{step.promise}</span>
             {step.desc}
           </m.p>
 
@@ -379,7 +352,7 @@ export default function Process() {
                     animate={headerInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 1.1, delay: 0.2, ease: EASE }}
                   >
-                    From idea
+                    How a project
                   </m.span>{' '}
                   <m.span
                     className="text-white/25 inline-block"
@@ -387,7 +360,7 @@ export default function Process() {
                     animate={headerInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 1.1, delay: 0.4, ease: EASE }}
                   >
-                    to production
+                    runs,
                   </m.span>
                   <br />
                   <m.span
@@ -407,32 +380,10 @@ export default function Process() {
                 animate={headerInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
               >
-                A structured, milestone-driven approach. Every step is scoped, tested, and delivered with full transparency — so you always know where your product stands.
+                Discover, design, build and launch, with payments tied to milestones.
               </m.p>
             </div>
 
-            {/* Stats strip */}
-            <m.div
-              className="grid grid-cols-2 sm:grid-cols-4 gap-px border border-white/6"
-              initial={{ opacity: 0, y: 14 }}
-              animate={headerInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.75, ease: EASE }}
-            >
-              {STATS.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="px-6 py-5 flex flex-col gap-1"
-                  style={{ background: 'rgba(255,255,255,0.014)' }}
-                >
-                  <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-[-0.03em] leading-none">
-                    <AnimatedNumber value={stat.value} delay={0.1} duration={1.6} />
-                  </span>
-                  <span className="font-mono text-[9px] text-white/26 tracking-[0.2em] uppercase">
-                    {stat.label}
-                  </span>
-                </div>
-              ))}
-            </m.div>
           </div>
 
           {/* ── Phases with story beats between them ── */}
@@ -450,17 +401,9 @@ export default function Process() {
           </div>
 
           {/* ── Closing line ── */}
-          <m.div
-            className="mt-16 md:mt-20 flex justify-end"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
-            <p className="font-body text-[13px] text-white/20">
-              Average delivery: 4–8 weeks from kickoff to launch.
-            </p>
-          </m.div>
+          <p className="mt-16 md:mt-20 text-right font-body text-[13px] text-white/40">
+            Average delivery: 4–8 weeks from kickoff to launch.
+          </p>
 
         </div>
       </div>

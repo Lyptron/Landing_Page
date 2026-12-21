@@ -1,47 +1,15 @@
 'use client'
 import { useRef, useEffect, useCallback, useState } from 'react'
 import { m } from 'framer-motion'
-import LivePreviewFrame from '../../ui/LivePreviewFrame'
-import TechIcon from '../../ui/TechIcon'
-import AnimatedNumber from '../../ui/AnimatedNumber'
+import ScrollPreview from '../../ui/ScrollPreview'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
-// Showcase tiles. Numbers here are kept in sync with `projectStats`
-// in Work.tsx — if you change one, update the other.
+// Showcase tiles — the live sites among the deck's cases.
 const PROJECTS = [
-  {
-    title: 'NexusFlow',
-    tag: 'SaaS Platform',
-    result: '₹0 → ₹10L MRR',
-    url: 'lyptron.com/work/nexusflow',
-    liveUrl: 'https://nexus-flow-sand.vercel.app/',
-    stack: ['Next.js', 'PostgreSQL', 'Supabase'],
-  },
-  {
-    title: 'Stratum',
-    tag: 'Brand & Marketing',
-    result: 'Lighthouse 100',
-    url: 'lyptron.com/work/stratum',
-    liveUrl: 'https://stratum-one-gamma.vercel.app/',
-    stack: ['Next.js', 'Figma', 'SEO'],
-  },
-  {
-    title: 'VoxAI',
-    tag: 'AI Product',
-    result: '42% token savings',
-    url: 'lyptron.com/work/voxai',
-    liveUrl: 'https://vox-ai-henna.vercel.app/',
-    preview: 'ai',
-    stack: ['OpenAI', 'Python', 'FastAPI'],
-  },
-]
-
-const TRUST = [
-  { value: '50+', label: 'Projects Shipped' },
-  { value: '98%', label: 'Client Satisfaction' },
-  { value: '100', label: 'Lighthouse Score' },
-  { value: '<24h', label: 'Response Time' },
+  { title: 'Manidhay', tag: 'Company Website', liveUrl: 'https://manidhay-site.web.app/', image: '/images/previews/manidhay.png', video: '/videos/previews/manidhay.mp4' },
+  { title: 'Nirmaan', tag: 'App Website', liveUrl: 'https://nirmaansite.com/', image: '/images/previews/nirmaan.png', video: '/videos/previews/nirmaan.mp4' },
+  { title: 'A portfolio as sharp as his edits', tag: 'Portfolio', liveUrl: 'https://nmadhukumar.com/', image: '/images/previews/madhu-kumar.png', video: '/videos/previews/madhu-kumar.mp4' },
 ]
 
 const LOGOS = [
@@ -350,11 +318,11 @@ export default function Hero() {
               transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
               className="relative font-display font-bold text-[clamp(28px,6.5vw,88px)] md:text-[88px] leading-[0.97] tracking-[-0.04em] z-10"
             >
-              <span className="text-white/90">We design & build </span>
+              <span className="text-white/90">We design and build </span>
               <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 100%)' }}>
                 digital products
               </span>
-              <span className="text-white/30"> that grow your business.</span>
+              <span className="text-white/30">.</span>
             </m.h1>
 
             {/* Step 0 — tease line (visual only, not a heading) */}
@@ -394,7 +362,7 @@ export default function Hero() {
             className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-10 w-full pb-10 md:pb-20"
           >
             <p className="font-body text-[15px] md:text-[17px] text-white/30 leading-[1.7] max-w-130">
-              A product studio for founders who need design, engineering and strategy under one roof — shipped on time, built to last.
+              Mobile apps, web apps, 3D websites, 3D models and marketing, from one team in Bengaluru.
             </p>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a href="#cta" className="relative group overflow-hidden rounded-full">
@@ -455,20 +423,14 @@ export default function Hero() {
                     <div className="w-1.5 h-1.5 rounded-full bg-white/8" />
                     <div className="w-1.5 h-1.5 rounded-full bg-white/6" />
                   </div>
-                  {p.liveUrl ? (
-                    <a
-                      href={p.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-3 h-4.5 flex-1 max-w-30 rounded bg-white/3 flex items-center px-2 cursor-pointer hover:bg-white/6 transition-colors"
-                    >
-                      <span className="font-mono text-[7px] text-white/25 truncate">{p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
-                    </a>
-                  ) : (
-                    <div className="ml-3 h-4.5 flex-1 max-w-30 rounded bg-white/3 flex items-center px-2">
-                      <span className="font-mono text-[7px] text-white/12">{p.url}</span>
-                    </div>
-                  )}
+                  <a
+                    href={p.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-3 h-4.5 flex-1 max-w-30 rounded bg-white/3 flex items-center px-2 cursor-pointer hover:bg-white/6 transition-colors"
+                  >
+                    <span className="font-mono text-[7px] text-white/25 truncate">{p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+                  </a>
                 </div>
 
                 {/* Preview area */}
@@ -477,21 +439,9 @@ export default function Hero() {
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 z-10 pointer-events-none"
                        style={{ background: 'radial-gradient(circle at 50% 30%, rgba(255,255,255,0.02) 0%, transparent 50%)' }} />
 
-                  {/* deferUntilHover: three concurrent iframes running on the
-                      hero were pinning scroll to ~18fps on integrated GPUs.
-                      Each card now shows a static domain caption until the
-                      user hovers or taps it, then the real preview mounts. */}
-                  {i === 0 && p.liveUrl && (
-                    <LivePreviewFrame url={p.liveUrl} title="NexusFlow live preview" baseWidth={1440} baseHeight={900} deferUntilHover previewImage="/images/previews/nexusflow.png" />
-                  )}
-
-                  {i === 1 && p.liveUrl && (
-                    <LivePreviewFrame url={p.liveUrl} title="Stratum live preview" baseWidth={1440} baseHeight={900} deferUntilHover previewImage="/images/previews/stratum.png" />
-                  )}
-
-                  {i === 2 && p.liveUrl && (
-                    <LivePreviewFrame url={p.liveUrl} title="VoxAI live preview" baseWidth={1440} baseHeight={900} deferUntilHover previewImage="/images/previews/voxai.png" />
-                  )}
+                  <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.title} live site`} className="absolute inset-0">
+                    <ScrollPreview image={p.image} video={p.video} alt={`${p.title} preview`} sizes="(max-width: 1024px) 85vw, 400px" />
+                  </a>
                 </div>
 
                 {/* Card footer */}
@@ -500,27 +450,12 @@ export default function Hero() {
                     <h4 className="font-display font-semibold text-[14px] text-white/80 tracking-tight leading-tight group-hover:text-white/90 transition-colors duration-300">{p.title}</h4>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="font-mono text-[10px] text-white/35 tracking-wider uppercase">{p.tag}</span>
-                      {p.stack && (
-                        <div className="flex items-center gap-1.5 ml-1.5 pl-1.5 border-l border-white/10">
-                          {p.stack.map(tech => (
-                            <TechIcon key={tech} name={tech} size={12} className="opacity-45 group-hover:opacity-85 transition-opacity duration-300" />
-                          ))}
-                        </div>
-                      )}
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] text-white/50">{p.result}</span>
                 </div>
               </m.div>
             ))}
           </div>
-          {/* Disclosure — these are self-initiated demo builds, not real
-              client engagements. Kept quiet (small, low-contrast) since
-              it's a footnote, not a headline, but present on every
-              surface that shows these projects' metrics. */}
-          <p className="font-mono text-[9px] text-white/15 uppercase tracking-widest mt-1">
-            Concept projects — not real client engagements
-          </p>
         </div>
 
         {/* ── TRUST BAR ── */}
@@ -533,7 +468,7 @@ export default function Hero() {
           {/* Tech stack / social proof */}
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                       transition={{ duration: 1.2, delay: 2.6, ease: EASE }}
-                      className="flex flex-col sm:flex-row items-start sm:items-center justify-start gap-4 sm:gap-8 mb-12">
+                      className="flex flex-col sm:flex-row items-start sm:items-center justify-start gap-4 sm:gap-8">
             <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/20 shrink-0 font-medium">Built with</span>
             <div className="flex flex-wrap items-center gap-6 sm:gap-8 md:gap-10">
               {LOGOS.map(logo => (
@@ -550,21 +485,6 @@ export default function Hero() {
             </div>
           </m.div>
 
-          {/* Stats */}
-          <m.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 1.2, delay: 2.9, ease: EASE }}>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
-              {TRUST.map((t, i) => (
-                <div key={i} className="relative text-left">
-                  {i > 0 && <div className="hidden md:block absolute -left-6 top-1/2 -translate-y-1/2 w-px h-10 bg-white/4" />}
-                  <span className="font-display font-bold text-[28px] md:text-[34px] text-white/80 tracking-tight leading-none block">
-                    <AnimatedNumber value={t.value} delay={0.2 + i * 0.15} duration={2.0} />
-                  </span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/20 mt-1.5 block">{t.label}</span>
-                </div>
-              ))}
-            </div>
-          </m.div>
         </div>
 
       </div>

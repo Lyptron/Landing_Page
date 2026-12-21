@@ -294,7 +294,7 @@ export default function ServiceCard({ service, index, onDetailClick }: ServiceCa
             </div>
 
             {/* Right Column: Outcomes */}
-            <div className="lg:col-span-4 flex flex-col mt-10 lg:mt-0 lg:pl-10 relative z-10">
+            {service.works.length > 0 && <div className="lg:col-span-4 flex flex-col mt-10 lg:mt-0 lg:pl-10 relative z-10">
 
               {/* Blue ambient glow behind this column */}
               <div
@@ -314,14 +314,14 @@ export default function ServiceCard({ service, index, onDetailClick }: ServiceCa
                 animate={titleInView ? { opacity: 1 } : {}}
                 transition={{ duration: 0.5, delay: 0.6, ease: EASE }}
               >
-                Proven Outcomes
+                From Our Work
               </m.span>
               <div className="flex flex-col gap-6">
                 {service.works.map((work, i) => (
                   <OutcomeCard key={i} work={work} delay={0.7 + i * 0.2} setCursorState={setCursorState} />
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </m.div>

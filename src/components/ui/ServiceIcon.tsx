@@ -7,6 +7,10 @@ import {
   TrendingUp,
   Sparkles,
   Palette,
+  LayoutDashboard,
+  Code2,
+  Box,
+  Megaphone,
 } from 'lucide-react'
 
 interface ServiceIconProps {
@@ -29,6 +33,14 @@ export default function ServiceIcon({ id, className = '', size = 28 }: ServiceIc
       return <Cloud className={className} size={size} strokeWidth={1.5} />
     case 'brand-strategy':
       return <TrendingUp className={className} size={size} strokeWidth={1.5} />
+    case 'web-apps':
+      return <LayoutDashboard className={className} size={size} strokeWidth={1.5} />
+    case 'custom-software':
+      return <Code2 className={className} size={size} strokeWidth={1.5} />
+    case '3d-modelling':
+      return <Box className={className} size={size} strokeWidth={1.5} />
+    case 'marketing':
+      return <Megaphone className={className} size={size} strokeWidth={1.5} />
     default:
       return <Sparkles className={className} size={size} strokeWidth={1.5} />
   }

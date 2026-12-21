@@ -26,7 +26,7 @@ export default function Footer() {
     >
       <div className="w-full px-6 md:px-30 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="tracking-wider uppercase">
-          &copy; {new Date().getFullYear()} Lyptron. All rights reserved.
+          &copy; {new Date().getFullYear()} Lyptron. All rights reserved. Building trust, one partnership at a time.
         </div>
         <address className="not-italic flex flex-wrap justify-center gap-x-4 gap-y-2 md:gap-6 items-center">
           <a
@@ -39,6 +39,13 @@ export default function Footer() {
             {mailLabel}
           </a>
           <span className="text-white/10" aria-hidden="true">/</span>
+          <a
+            href="tel:+919036580019"
+            onMouseEnter={() => setCursorState('hover')}
+            onMouseLeave={() => setCursorState('default')}
+          >
+            +91 90365 80019
+          </a>
           <Link
             href="/privacy"
             className="hover:text-white/60 transition-colors duration-300 cursor-none tracking-wider uppercase"

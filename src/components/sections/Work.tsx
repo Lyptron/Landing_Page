@@ -1,11 +1,10 @@
 'use client'
 import { useRef, useState, useEffect } from 'react'
-import Link from 'next/link'
 import { m, useScroll, useTransform, useInView, type Variants } from 'framer-motion'
 import { projects } from '@/data/projects'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
-import LivePreviewFrame from '../ui/LivePreviewFrame'
+import ScrollPreview from '../ui/ScrollPreview'
 import TechIcon from '../ui/TechIcon'
 
 const scrollToCTA = () => {
@@ -17,34 +16,6 @@ const scrollToCTA = () => {
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
-
-const projectStats: Record<string, { label: string; value: string }[]> = {
-  nexusflow: [
-    { label: 'MRR Growth', value: '₹0 → ₹10L' },
-    { label: 'Uptime', value: '99.99%' },
-    { label: 'Load Time', value: '8.4ms' },
-  ],
-  voxai: [
-    { label: 'Resolution Rate', value: '94%' },
-    { label: 'Token Savings', value: '42%' },
-    { label: 'Hours Saved', value: '40/wk' },
-  ],
-  pulsetrack: [
-    { label: 'Launch Downloads', value: '10k+' },
-    { label: 'Frame Rate', value: '120fps' },
-    { label: 'Battery Impact', value: '0.02%/h' },
-  ],
-  stratum: [
-    { label: 'Lighthouse', value: '100/100' },
-    { label: 'LCP', value: '420ms' },
-    { label: 'Google Rank', value: '#1' },
-  ],
-  novaportal: [
-    { label: 'Encryption', value: '256-bit' },
-    { label: 'Admin Overhead', value: '-35%' },
-    { label: 'Data Stream', value: '45MB/s' },
-  ],
-}
 
 // Opacity + scale only — tweening filter:blur() during scroll-triggered
 // reveals repaints large areas every frame and stutters on weak GPUs.
@@ -61,72 +32,13 @@ const stagger = (delayChildren: number, staggerChildren: number): Variants => ({
   visible: { transition: { delayChildren, staggerChildren } },
 })
 
-// Static screenshots keep the mockup surface looking finished during the
-// iframe's cold hydration — the compositor blends the image (cheap) rather
-// than the mid-load iframe. Only projects we have shots for are listed.
-const PROJECT_PREVIEW: Record<string, string> = {
-  nexusflow: '/images/previews/nexusflow.png',
-  stratum: '/images/previews/stratum.png',
-  voxai: '/images/previews/voxai.png',
-  pulsetrack: '/images/previews/pulsetrack.png',
-  novaportal: '/images/previews/novaportal.png',
-}
-
 function DeviceMockup({ project }: { project: typeof projects[0] }) {
-  const isMobile = project.id === 'pulsetrack'
-  const previewImage = PROJECT_PREVIEW[project.id]
-
-  if (isMobile) {
-    return (
-      <div className="relative flex items-center justify-center py-8 md:py-0">
-        <div
-          className="relative w-50 sm:w-55 aspect-9/19.5 rounded-[30px] border-[3px] border-white/8 overflow-hidden"
-          style={{
-            background: '#0c0c0e',
-            boxShadow: '0 40px 80px -20px rgba(255,255,255,0.03), 0 20px 40px rgba(0,0,0,0.6)',
-          }}
-        >
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-4.5 bg-black rounded-full z-30 flex items-center justify-center">
-            <div className="w-2 h-2 rounded-full bg-white/4 ring-1 ring-white/6" />
-          </div>
-          <div className="w-full h-full rounded-[27px] bg-[#111114] overflow-hidden relative">
-            {project.url ? (
-              <>
-                <LivePreviewFrame
-                  url={project.url}
-                  title={`${project.name} live preview`}
-                  baseWidth={390}
-                  baseHeight={844}
-                  previewImage={previewImage}
-                  deferUntilHover
-                />
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Open ${project.name} live site`}
-                  className="absolute top-8 right-2 z-30 flex items-center justify-center w-6 h-6 rounded-full bg-black/60 border border-white/10 hover:bg-black/80 hover:border-white/25 transition-colors"
-                >
-                  <ArrowUpRight className="w-3 h-3 text-white/60" />
-                </a>
-              </>
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="font-mono text-[8px] text-white/8 uppercase tracking-widest">Preview</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  const displayUrl = project.url ? project.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : `lyptron.com/${project.id}`
+  const displayUrl = project.url ? project.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : project.name
 
   return (
     <div className="relative w-full">
       <div
-        className="group/browser relative w-full aspect-16/10 overflow-hidden flex flex-col rounded-xl"
+        className="relative w-full aspect-16/10 overflow-hidden flex flex-col rounded-xl"
         style={{
           background: '#0a0a0c',
           border: '1px solid rgba(255,255,255,0.06)',
@@ -139,34 +51,18 @@ function DeviceMockup({ project }: { project: typeof projects[0] }) {
             <div className="w-1.5 h-1.5 rounded-full bg-white/8" />
             <div className="w-1.5 h-1.5 rounded-full bg-white/6" />
           </div>
-          {project.url ? (
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-3 h-4.5 flex-1 max-w-35 rounded bg-white/3 flex items-center px-2 cursor-pointer hover:bg-white/6 transition-colors"
-            >
-              <span className="font-mono text-[7px] text-white/25 truncate">{displayUrl}</span>
-            </a>
-          ) : (
-            <div className="ml-3 h-4.5 flex-1 max-w-35 rounded bg-white/3 flex items-center px-2">
-              <span className="font-mono text-[7px] text-white/12" aria-hidden="true">{displayUrl}</span>
-            </div>
-          )}
+          <span className="ml-3 font-mono text-[9px] text-white/25 truncate">{displayUrl}</span>
         </div>
         <div className="flex-1 w-full bg-[#0f0f11] relative overflow-hidden">
-          {project.url ? (
-            <LivePreviewFrame
-              url={project.url}
-              title={`${project.name} live preview`}
-              baseWidth={1440}
-              baseHeight={900}
-              previewImage={previewImage}
-            />
+          {project.image ? (
+            <ScrollPreview image={project.image} video={project.video} alt={`${project.name} preview`} sizes="(max-width: 1024px) 100vw, 50vw" imageClassName={project.url ? undefined : 'object-contain'} />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="font-mono text-[10px] text-white/8 uppercase tracking-widest">Preview</span>
+              <span className="font-display font-bold text-3xl text-white/25">{project.name}</span>
             </div>
+          )}
+          {project.url && (
+            <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.name} live site`} className="absolute inset-0 z-10" />
           )}
         </div>
       </div>
@@ -208,7 +104,6 @@ function TimelineDivider({ number }: { number: string }) {
 
 function ProjectRow({ project, index }: { project: typeof projects[0]; index: number }) {
   const { setCursorState } = useCursor()
-  const stats = projectStats[project.id] || []
   const isReversed = index % 2 !== 0
 
   const rowRef = useRef<HTMLDivElement>(null)
@@ -281,9 +176,6 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
             <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/25">
               {project.type}
             </span>
-            <span className="font-mono text-[10px] text-white/15 tracking-wider ml-auto hidden sm:block">
-              {project.year}
-            </span>
           </m.div>
 
           {/* Name — fade-up reveal */}
@@ -307,13 +199,13 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
           </m.p>
 
           {/* Stats — camera focus bounce */}
-          <m.div
+          {project.facts.length > 0 && <m.div
             className="hidden sm:grid grid-cols-3 gap-3 mb-6"
             initial="hidden"
             animate={infoInView ? 'visible' : 'hidden'}
             variants={stagger(0.4, 0.1)}
           >
-            {stats.map((stat) => (
+            {project.facts.map((stat) => (
               <m.div
                 key={stat.label}
                 variants={statChild}
@@ -327,7 +219,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
                 </span>
               </m.div>
             ))}
-          </m.div>
+          </m.div>}
 
           {/* Result */}
           <m.div
@@ -363,34 +255,33 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
             animate={infoInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.7, ease: EASE }}
           >
-            {project.caseStudy ? (
-              <Link
-                href={`/work/${project.id}`}
-                aria-label={`Read the ${project.name} case study`}
-                onMouseEnter={() => setCursorState('cta')}
-                onMouseLeave={() => setCursorState('default')}
-                className="group/link self-start cursor-none flex items-center gap-3 text-white/30 hover:text-white/70 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
-              >
-                <span className="font-mono text-xs tracking-wider uppercase">Read case study</span>
-                <div className="w-8 h-8 rounded-full border border-white/8 flex items-center justify-center group-hover/link:border-white/18 transition-all duration-300">
-                  <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-px transition-transform duration-300" />
-                </div>
-              </Link>
-            ) : (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {[...(project.url ? [{ label: 'Visit live site', href: project.url }] : []), ...(project.links ?? [])].map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onMouseEnter={() => setCursorState('cta')}
+                  onMouseLeave={() => setCursorState('default')}
+                  className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/40 hover:text-white/70 transition-colors"
+                >
+                  {l.label}
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              ))}
               <button
                 type="button"
                 onClick={scrollToCTA}
                 aria-label={`Discuss a project like ${project.name}`}
                 onMouseEnter={() => setCursorState('cta')}
                 onMouseLeave={() => setCursorState('default')}
-                className="group/link self-start cursor-none flex items-center gap-3 text-white/30 hover:text-white/70 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
+                className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/30 hover:text-white/70 transition-colors"
               >
-                <span className="font-mono text-xs tracking-wider uppercase">Discuss a project</span>
-                <div className="w-8 h-8 rounded-full border border-white/8 flex items-center justify-center group-hover/link:border-white/18 transition-all duration-300">
-                  <ArrowUpRight className="w-3.5 h-3.5 group-hover/link:translate-x-px group-hover/link:-translate-y-px transition-transform duration-300" />
-                </div>
+                Discuss a project
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
-            )}
+            </div>
           </m.div>
         </div>
       </div>
@@ -459,20 +350,9 @@ export default function Work() {
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
           >
-            Engineering-led builds for SaaS, mobile, and AI — shipped to production and scaled to real users.
+            Websites, apps and desktop software we have built. Where there is a live site, you can click it.
           </m.p>
 
-          {/* Disclosure — these are self-initiated demo builds we made to
-              show our process, not real client engagements. Stated
-              plainly so it never reads as a claim about a real client. */}
-          <m.p
-            className="font-body text-[11px] text-white/15 max-w-130 leading-[1.6]"
-            initial={{ opacity: 0 }}
-            animate={headerInView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.8, delay: 0.7, ease: EASE }}
-          >
-            Concept projects built to demonstrate our craft — not real client engagements. Metrics and quotes are illustrative.
-          </m.p>
         </div>
       </div>
 
@@ -496,20 +376,7 @@ export default function Work() {
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8 pt-8 border-t border-white/6">
-            <div className="flex flex-wrap justify-center md:justify-start gap-6 sm:gap-10 md:gap-16">
-              {[
-                { label: 'Shipped', value: '50+' },
-                { label: 'Uptime', value: '99.99%' },
-                { label: 'Avg Delivery', value: '4 Weeks' },
-              ].map((s) => (
-                <div key={s.label} className="flex flex-col gap-1 items-center md:items-start">
-                  <span className="font-mono text-[10px] text-white/20 tracking-wider uppercase">{s.label}</span>
-                  <span className="font-display font-bold text-2xl text-white/80">{s.value}</span>
-                </div>
-              ))}
-            </div>
-
+          <div className="flex flex-col md:flex-row items-center justify-end gap-8 pt-8 border-t border-white/6">
             <button
               type="button"
               onClick={scrollToCTA}

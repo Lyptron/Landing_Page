@@ -2,37 +2,82 @@ import { TeamMember } from '../types'
 
 export const team: TeamMember[] = [
   {
-    id: 'sb',
-    initials: 'SB',
-    name: 'Srivathsa B S',
-    role: 'Founder & Tech Lead',
-    skills: ['System Architecture', 'AI Integration', 'Cloud Native'],
-    bio: 'Srivathsa is the founder of Lyptron. He directs core technical strategy, designs scalable cloud infrastructure, and oversees AI model deployments, ensuring every engineering deliverable meets the highest standards of performance and reliability.',
-    expertise: ['Distributed Systems', 'LLM Fine-Tuning', 'Infrastructure as Code', 'Secure Database Clustering'],
-    accent: '#ffffff',
-    image: '/images/Srivathsa.png',
+    "id": "sb",
+    "initials": "SB",
+    "name": "Srivathsa B S",
+    "role": "Founder",
+    "skills": [
+      "Client & Team Bridge",
+      "App Architecture",
+      "UX"
+    ],
+    "bio": "Srivathsa is the founder of Lyptron and the bridge between clients and the team, responsible for app architecture, user experience, scope, pricing and delivery.",
+    "expertise": [
+      "App Architecture",
+      "UX",
+      "Scope & Pricing",
+      "Delivery"
+    ],
+    "image": "/images/Srivathsa.png",
+    "accent": "#ffffff"
   },
   {
-    id: 'al',
-    initials: 'AL',
-    name: 'Arjun L',
-    role: 'Lead Developer',
-    skills: ['Frontend Architecture', 'Mobile UI', 'API Design'],
-    bio: 'Arjun directs frontend engineering and mobile product architecture. He is a specialist in React Native and high-performance UI states, converting complex user requirements into clean, maintainable, and elegant digital systems.',
-    expertise: ['Cross-Platform Mobile', 'Complex State Machines', 'UI Optimization', 'Custom Native Modules'],
-    accent: '#ffffff',
-    image: '/images/Arjun.png',
+    "id": "al",
+    "initials": "AL",
+    "name": "Arjun L",
+    "role": "Lead Developer",
+    "skills": [
+      "Development",
+      "Code Review",
+      "Releases"
+    ],
+    "bio": "Arjun leads all development at Lyptron, looking after code quality, reviews, testing and releases.",
+    "expertise": [
+      "Development Lead",
+      "Code Quality",
+      "Testing",
+      "Releases"
+    ],
+    "image": "/images/Arjun.png",
+    "accent": "#ffffff"
   },
   {
-    id: 'tr',
-    initials: 'TR',
-    name: 'Tarun',
-    role: 'Client Relations & Business Development Lead',
-    skills: ['Client Negotiations', 'Account Strategy', 'Deal Structuring'],
-    bio: 'Tarun leads client relationships and deal negotiations at Lyptron, translating business goals into scoped engagements. Drawing on his background in campaign strategy and media analytics, he structures deals that align client expectations with delivery reality from day one.',
-    expertise: ['Client Negotiations', 'Account Strategy', 'Deal Structuring', 'Cross-Channel Storytelling', 'Community Building'],
-    accent: '#ffffff',
-    image: '/images/Tarun.jpeg',
+    "id": "md",
+    "initials": "MK",
+    "name": "N. Madhu Kumar",
+    "role": "Video & Social Media",
+    "skills": [
+      "Video Editing",
+      "Social Content",
+      "Brand Visuals"
+    ],
+    "bio": "Madhu handles video shoots and edits, social media content and brand visuals.",
+    "expertise": [
+      "Video Shoots & Edits",
+      "Social Media Content",
+      "Brand Visuals"
+    ],
+    "image": "/images/Madhu.jpeg",
+    "accent": "#ffffff"
+  },
+  {
+    "id": "tr",
+    "initials": "TK",
+    "name": "Tarun K.P.",
+    "role": "Performance Marketing",
+    "skills": [
+      "Paid Ads",
+      "Lead Generation",
+      "Reporting"
+    ],
+    "bio": "Tarun runs paid ad campaigns and lead generation, and reports on how the ads perform.",
+    "expertise": [
+      "Paid Ad Campaigns",
+      "Lead Generation",
+      "Ad Performance Reports"
+    ],
+    "image": "/images/Tarun.jpeg",
+    "accent": "#ffffff"
   },
   {
     id: 'lk',
@@ -44,16 +89,5 @@ export const team: TeamMember[] = [
     expertise: ['Kinetic Animations', 'Semantic DOM Layouts', 'CSS Design Systems', 'Component Lifecycle Opt'],
     accent: '#ffffff',
     image: '/images/Laith.png',
-  },
-  {
-    id: 'md',
-    initials: 'MD',
-    name: 'Madhu',
-    role: 'Marketing Head',
-    skills: ['Brand Strategy', 'Content Marketing', 'Campaign Management'],
-    bio: 'Madhu orchestrates our brand messaging and global marketing campaigns. With a sharp eye for market trends and consumer psychology, she ensures Lyptron\'s brand voice resonates powerfully across all digital touchpoints.',
-    expertise: ['Go-To-Market Strategy', 'Brand Positioning', 'Digital PR', 'Audience Growth'],
-    accent: '#ffffff',
-    image: '/images/Madhu.jpeg',
   }
 ]

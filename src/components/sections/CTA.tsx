@@ -143,7 +143,7 @@ export default function CTA() {
             animate={headlineInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
           >
-            Whether you have a detailed spec or just a napkin sketch — we&apos;ll help you figure out the right approach, timeline, and investment. Zero obligation.
+            Tell us what you need. We&apos;ll come back with a plan, a timeline and a price. Or call us on +91 90365 80019.
           </m.p>
 
           {/* Trust points — spring pop in */}
@@ -170,7 +170,7 @@ export default function CTA() {
             transition={{ duration: 0.7, delay: 1.1, ease: EASE }}
           >
             <p className="font-body text-[14px] text-white/25 leading-relaxed">
-              Trusted by <span className="text-white/50">50+ founders &amp; teams</span> across SaaS, mobile, AI, and e-commerce. We respond within 24 hours.
+              Apps, websites, 3D and marketing from <span className="text-white/50">one team in Bengaluru</span>. We respond within 24 hours.
             </p>
           </m.div>
         </div>
