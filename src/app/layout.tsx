@@ -158,7 +158,7 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/images/favicon.ico', sizes: '32x32' },
+      { url: '/images/favicon.ico', sizes: '48x48' },
       { url: '/images/favicon-96x96.png', sizes: '96x96', type: 'image/png' }
     ],
     apple: [
