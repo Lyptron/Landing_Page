@@ -6,14 +6,7 @@ import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
 import ScrollPreview from '../ui/ScrollPreview'
 import TechIcon from '../ui/TechIcon'
-
-const scrollToCTA = () => {
-  const target = document.querySelector('#cta')
-  if (!target) return
-  const lenis = (window as unknown as { lenis?: { scrollTo: (t: Element, o: object) => void } }).lenis
-  if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.5 })
-  else target.scrollIntoView({ behavior: 'smooth' })
-}
+import { openContactForm } from '@/lib/contact'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -272,7 +265,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
               ))}
               <button
                 type="button"
-                onClick={scrollToCTA}
+                onClick={() => openContactForm()}
                 aria-label={`Discuss a project like ${project.name}`}
                 onMouseEnter={() => setCursorState('cta')}
                 onMouseLeave={() => setCursorState('default')}
@@ -379,7 +372,7 @@ export default function Work() {
           <div className="flex flex-col md:flex-row items-center justify-end gap-8 pt-8 border-t border-white/6">
             <button
               type="button"
-              onClick={scrollToCTA}
+              onClick={() => openContactForm()}
               onMouseEnter={() => setCursorState('cta')}
               onMouseLeave={() => setCursorState('default')}
               className="group/btn cursor-none flex items-center gap-3 px-7 py-3 rounded-full border border-white/[0.07] hover:border-white/15 hover:bg-white/2 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"

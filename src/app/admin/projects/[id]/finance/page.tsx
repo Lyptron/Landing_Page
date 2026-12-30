@@ -11,6 +11,7 @@ import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import SalaryStepper from '@/components/ui/SalaryStepper'
 import { useProject } from '@/lib/AdminProjectContext'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 const FinanceCharts = dynamic(() => import('./FinanceCharts'), { ssr: false })
 
@@ -160,8 +161,9 @@ export default function ProjectFinancePage() {
   }
 
   async function removeExpense(id: string) {
+    const { error } = await deleteExpense(id)
+    if (saveFailed(error, 'delete this expense')) return
     setExpenses(prev => prev.filter(e => e.id !== id))
-    await deleteExpense(id)
   }
 
   const filteredExpenses = useMemo(() => {

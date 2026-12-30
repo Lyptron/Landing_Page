@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { AdminAuthProvider } from '@/lib/AdminAuthContext'
 import AdminAuthGate from '@/components/layout/AdminAuthGate'
 import { ThemeProvider } from '@/lib/theme/ThemeProvider'
@@ -42,6 +43,12 @@ const NO_FLASH_SCRIPT = `(function () {
     document.documentElement.setAttribute('data-theme', theme);
   } catch (e) {}
 })();`
+
+export const metadata: Metadata = {
+  title: 'Admin',
+  robots: { index: false, follow: false },
+  alternates: { canonical: null },
+}
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (

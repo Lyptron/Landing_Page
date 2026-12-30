@@ -6,11 +6,22 @@ import { ArrowRight, Plus } from 'lucide-react'
 import { Service } from '@/types'
 import Footer from '../layout/Footer'
 import TechIcon from '../ui/TechIcon'
+import CTA from './CTA'
+import type { ProjectType } from '@/lib/contact'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 interface FAQ { q: string; a: string }
-interface ServicePageBodyProps { service: Service; faqs: FAQ[] }
+interface ServicePageBodyProps { service: Service; heading: string; faqs: FAQ[] }
+
+const CONTACT_TYPE: Record<string, ProjectType> = {
+  'mobile-dev': 'mobile',
+  'web-dev': 'web',
+  'ai-automation': 'ai',
+  'ui-ux-design': 'design',
+  'cloud-devops': 'cloud',
+  'seo-services': 'marketing',
+}
 
 function FaqItem({ faq, index }: { faq: FAQ; index: number }) {
   const [open, setOpen] = useState(false)
@@ -48,7 +59,7 @@ function FaqItem({ faq, index }: { faq: FAQ; index: number }) {
   )
 }
 
-export default function ServicePageBody({ service, faqs }: ServicePageBodyProps) {
+export default function ServicePageBody({ service, heading, faqs }: ServicePageBodyProps) {
   const approachRef  = useRef<HTMLElement>(null)
   const approachInView = useInView(approachRef,  { once: true, margin: '-60px' })
   const impactRef    = useRef<HTMLElement>(null)
@@ -59,8 +70,6 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
   const stackInView    = useInView(stackRef,     { once: true, margin: '-60px' })
   const faqRef       = useRef<HTMLElement>(null)
   const faqInView      = useInView(faqRef,       { once: true, margin: '-60px' })
-  const ctaRef       = useRef<HTMLElement>(null)
-  const ctaInView      = useInView(ctaRef,       { once: true, margin: '-40px' })
 
   return (
     <>
@@ -129,12 +138,12 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
             {/* H1 — editorial, large */}
             <m.h1
               className="font-display font-bold text-white/95 tracking-[-0.04em] leading-[0.92] mb-10"
-              style={{ fontSize: 'clamp(52px, 8vw, 112px)' }}
+              style={{ fontSize: 'clamp(38px, 8vw, 112px)' }}
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.1, ease: EASE }}
             >
-              {service.name}
+              {heading}
             </m.h1>
 
             {/* Desc + CTAs — side by side on desktop */}
@@ -149,12 +158,12 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
               </p>
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  href="/#cta"
+                <a
+                  href="#cta"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-bg font-semibold text-[13px] tracking-[0.02em] hover:bg-white/88 active:scale-[0.97] transition-all duration-200"
                 >
                   Start a Project <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                </a>
                 <Link
                   href="/#services"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/12 text-white/42 font-medium text-[13px] tracking-[0.02em] hover:border-white/22 hover:text-white/68 active:scale-[0.97] transition-all duration-200"
@@ -370,37 +379,10 @@ export default function ServicePageBody({ service, faqs }: ServicePageBodyProps)
           </div>
         </section>
 
-        {/* ── CTA ──────────────────────────────────────────────────────── */}
-        <section
-          ref={ctaRef}
-          className="px-6 md:px-12 lg:px-20 xl:px-28 py-20 pb-32 border-t border-white/6"
-        >
-          <m.div
-            className="flex flex-col lg:flex-row lg:items-end justify-between gap-10"
-            initial={{ opacity: 0, y: 20 }}
-            animate={ctaInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, ease: EASE }}
-          >
-            <div>
-              <h2
-                className="font-display font-bold text-white/90 tracking-[-0.035em] leading-[1.0] mb-5"
-                style={{ fontSize: 'clamp(32px, 5vw, 68px)' }}
-              >
-                Ready to build<br />with us?
-              </h2>
-              <p className="font-body text-[15px] text-white/35 max-w-sm leading-[1.8]">
-                Book a free 30-minute call. No pitch deck, no pressure. Just an honest conversation about what you need.
-              </p>
-            </div>
-
-            <Link
-              href="/#cta"
-              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-white text-bg font-semibold text-[14px] tracking-[0.02em] hover:bg-white/88 active:scale-[0.97] transition-all duration-200 shrink-0 whitespace-nowrap self-start lg:self-end"
-            >
-              Book a Free Call <ArrowRight className="w-4 h-4" />
-            </Link>
-          </m.div>
-        </section>
+        {/* ── CONTACT FORM ─────────────────────────────────────────────── */}
+        <div id="cta" className="border-t border-white/6">
+          <CTA defaultType={CONTACT_TYPE[service.id]} />
+        </div>
 
       </main>
       <Footer />

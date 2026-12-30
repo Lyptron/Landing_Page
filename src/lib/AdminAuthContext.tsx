@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
-import type { User as SupabaseUser } from '@supabase/supabase-js'
+import type { Session, User as SupabaseUser } from '@supabase/supabase-js'
 import { supabase, getSession, onAuthStateChange, signOut } from './supabase'
 
 import { AdminRole } from './adminRoles'
@@ -31,6 +31,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false
+    let loadedUserId: string | null = null
 
     const fetchUserRole = async (u: SupabaseUser) => {
       const email = (u.email || '').toLowerCase()
@@ -61,6 +62,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         if (data.session?.user) {
           const role = await fetchUserRole(data.session.user)
           if (cancelled) return
+          loadedUserId = data.session.user.id
           setUser(buildUser(data.session.user, role))
         }
         setLoading(false)
@@ -70,18 +72,31 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       })
 
     // Listen for auth changes
-    const { data: { subscription } } = onAuthStateChange(async (_event, session) => {
+    const loadSession = async (event: string, session: Session | null) => {
       if (cancelled) return
-      if (session?.user) {
-        setLoading(true)
-        const role = await fetchUserRole(session.user)
-        if (cancelled) return
-        setUser(buildUser(session.user, role))
-        setLoading(false)
-      } else {
+      if (!session?.user) {
+        loadedUserId = null
         setUser(null)
         setLoading(false)
+        return
       }
+      // Supabase re-sends SIGNED_IN / TOKEN_REFRESHED whenever the tab regains
+      // focus. Going back to `loading` for the same person unmounts the whole
+      // admin UI and throws away any half-filled form.
+      const samePerson = loadedUserId === session.user.id
+      if (samePerson && event !== 'USER_UPDATED') return
+      if (!samePerson) setLoading(true)
+      const role = await fetchUserRole(session.user)
+      if (cancelled) return
+      loadedUserId = session.user.id
+      setUser(buildUser(session.user, role))
+      setLoading(false)
+    }
+
+    // Deferred: Supabase holds its auth lock while it runs this callback, so
+    // querying from inside it can deadlock.
+    const { data: { subscription } } = onAuthStateChange((event, session) => {
+      setTimeout(() => loadSession(event, session), 0)
     })
 
     return () => {

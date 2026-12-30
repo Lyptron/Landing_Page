@@ -4,6 +4,7 @@ import { CheckCircle2, Plus, Trash2 } from 'lucide-react'
 import { insertMilestone, updateMilestone, deleteMilestone } from '@/lib/db'
 import Modal, { ModalInput } from '@/components/ui/Modal'
 import { useProject } from '@/lib/AdminProjectContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 export default function ProjectTimelinePage() {
   const { projectId, milestones, setMilestones } = useProject()
@@ -14,7 +15,8 @@ export default function ProjectTimelinePage() {
   async function handleAdd() {
     if (!formName) return
     setSaving(true)
-    const { data } = await insertMilestone({ name: formName, status: 'upcoming', project_id: projectId })
+    const { data, error } = await insertMilestone({ name: formName, status: 'upcoming', project_id: projectId })
+    if (saveFailed(error, 'add this milestone')) { setSaving(false); return }
     if (data) setMilestones(prev => [...prev, data])
     setFormName('')
     setSaving(false)

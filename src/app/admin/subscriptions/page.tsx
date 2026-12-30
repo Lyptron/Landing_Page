@@ -5,6 +5,7 @@ import { Plus, CreditCard, Wallet, AlertTriangle, Boxes, Pencil, Trash2, Search 
 import { fetchSubscriptions, insertSubscription, updateSubscription, deleteSubscription, fetchExpenses } from '@/lib/db'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import SalaryStepper from '@/components/ui/SalaryStepper'
+import { saveFailed } from '@/lib/saveFailed'
 
 const CATEGORIES = [
   { value: 'ai_tools', label: 'AI Tools' },
@@ -157,10 +158,12 @@ export default function SubscriptionPlanningPage() {
     }
 
     if (editingId) {
-      await updateSubscription(editingId, payload)
+      const { error } = await updateSubscription(editingId, payload)
+      if (saveFailed(error, 'save this subscription')) { setSaving(false); return }
       setSubs(subs.map(s => s.id === editingId ? { ...s, ...payload } : s))
     } else {
-      const { data } = await insertSubscription(payload)
+      const { data, error } = await insertSubscription(payload)
+      if (saveFailed(error, 'add this subscription')) { setSaving(false); return }
       if (data) setSubs([data, ...subs])
     }
     setSaving(false)
@@ -168,8 +171,9 @@ export default function SubscriptionPlanningPage() {
   }
 
   async function handleDelete(id: string) {
-    setSubs(subs.filter(s => s.id !== id))
-    await deleteSubscription(id)
+    const { error } = await deleteSubscription(id)
+    if (saveFailed(error, 'delete this subscription')) return
+    setSubs(prev => prev.filter(s => s.id !== id))
   }
 
   return (

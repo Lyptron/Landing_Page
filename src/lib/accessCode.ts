@@ -44,6 +44,17 @@ export function newAccessCode(): string {
  * alphabet, cap length. Preserves nothing decorative — the client
  * login flow does the same thing before comparing.
  */
+/**
+ * Codes are stored either as generated (`K7QP-R9XM`) or without the dash (when
+ * an admin typed or edited one), and people type them both ways. Returns the
+ * spellings worth trying at login, exactly-as-typed first.
+ */
+export function accessCodeVariants(input: string): string[] {
+  const typed = input.trim().toUpperCase()
+  const plain = typed.replace(/[^A-Z0-9]/g, '')
+  return [...new Set([typed, plain, `${plain.slice(0, 4)}-${plain.slice(4)}`])].filter((c) => c.length > 1)
+}
+
 export function normalizeAccessCode(input: string): string {
   return input
     .toUpperCase()

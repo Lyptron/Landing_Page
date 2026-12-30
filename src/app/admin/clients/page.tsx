@@ -7,6 +7,7 @@ import { clientTierStyle } from '@/lib/badges'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput } from '@/components/ui/Modal'
+import { saveFailed } from '@/lib/saveFailed'
 
 const ONBOARDING_STAGES = ['Backlog', 'Design', 'Development', 'Review', 'Completed']
 
@@ -107,7 +108,8 @@ export default function ClientsPage() {
   const addClient = async () => {
     if (!formCompany || !formContact || !formEmail) return
     setSaving(true)
-    const { data } = await insertClient({ company: formCompany, contact: formContact, email: formEmail, phone: formPhone || undefined, industry: formIndustry || undefined, location: formLocation || undefined, website: formWebsite || undefined })
+    const { data, error } = await insertClient({ company: formCompany, contact: formContact, email: formEmail, phone: formPhone || undefined, industry: formIndustry || undefined, location: formLocation || undefined, website: formWebsite || undefined })
+    if (saveFailed(error, 'add this client')) { setSaving(false); return }
     if (data) setClients([data, ...clients])
     setFormCompany(''); setFormContact(''); setFormEmail(''); setFormPhone(''); setFormIndustry(''); setFormLocation(''); setFormWebsite('')
     setSaving(false); setModalOpen(false)
@@ -116,9 +118,10 @@ export default function ClientsPage() {
   const changeStatus = async (status: string) => {
     if (!selectedClient) return
     const id = selectedClient.id
+    const { error } = await updateClient(id, { status })
+    if (saveFailed(error, 'change the client status')) return
     setSelectedClient((prev: any) => (prev ? { ...prev, status } : prev))
     setClients((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)))
-    await updateClient(id, { status })
   }
 
   function openDanger(action: 'finance' | 'data' | 'delete') {

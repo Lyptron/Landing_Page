@@ -5,6 +5,7 @@ import { Plus, X, Mail, Users2, Briefcase, UserCog, FolderKanban, Building2 } fr
 import { fetchTeamHierarchy, fetchMemberProjects, insertTeamMember, updateTeamMember } from '@/lib/db'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
+import { saveFailed } from '@/lib/saveFailed'
 
 const emptyForm = { name: '', initials: '', email: '', role: '', title: '', department: '' }
 
@@ -85,16 +86,18 @@ export default function TeamHierarchyPage() {
   async function handleAdd() {
     if (!form.name || !form.initials || !form.role) return
     setSaving(true)
-    const { data } = await insertTeamMember({
+    const { data, error } = await insertTeamMember({
       name: form.name,
       initials: form.initials,
       role: form.role,
       email: form.email || undefined,
     })
+    if (saveFailed(error, 'add this team member')) { setSaving(false); return }
     if (data) {
       const enriched = { ...data, title: form.title || null, department: form.department || null }
       if (form.title || form.department) {
-        await updateTeamMember(data.id, { title: form.title || undefined, department: form.department || undefined })
+        const { error: detailError } = await updateTeamMember(data.id, { title: form.title || undefined, department: form.department || undefined })
+        saveFailed(detailError, 'save the title and department')
       }
       setMembers([...members, enriched])
     }
@@ -116,7 +119,8 @@ export default function TeamHierarchyPage() {
       role: editForm.role,
       manager_id: editForm.manager_id || null,
     }
-    await updateTeamMember(selected.id, payload)
+    const { error } = await updateTeamMember(selected.id, payload)
+    if (saveFailed(error, 'save this team member')) { setEditSaving(false); return }
     const updated = { ...selected, ...payload, manager: members.find(m => m.id === editForm.manager_id) || null }
     setMembers(members.map(m => m.id === selected.id ? updated : m))
     setSelected(updated)

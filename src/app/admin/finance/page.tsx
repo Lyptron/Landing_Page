@@ -8,6 +8,7 @@ import { fetchInvoices, fetchAllPayments, insertInvoice, deleteInvoice, updateIn
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { useChartTheme } from '@/lib/theme/chartTheme'
 import SalaryStepper from '@/components/ui/SalaryStepper'
+import { saveFailed } from '@/lib/saveFailed'
 
 const MrrChart = dynamic(() => import('./MrrChart'), {
   ssr: false,
@@ -103,7 +104,7 @@ export default function FinanceHubPage() {
   const addExpense = async () => {
     if (!expForm.label || !expForm.amount || !expForm.expense_date) return
     setSavingExpense(true)
-    const { data } = await insertExpense({
+    const { data, error } = await insertExpense({
       label: expForm.label,
       category: expForm.category,
       amount: Number(expForm.amount),
@@ -111,14 +112,16 @@ export default function FinanceHubPage() {
       subscription_id: expForm.subscription_id || undefined,
       notes: expForm.notes || undefined,
     })
+    if (saveFailed(error, 'add this expense')) { setSavingExpense(false); return }
     if (data) setExpenses([data, ...expenses])
     setExpForm({ label: '', category: 'other', amount: '', expense_date: '', subscription_id: '', notes: '' })
     setSavingExpense(false); setExpenseModalOpen(false)
   }
 
   const removeExpense = async (id: string) => {
-    setExpenses(expenses.filter(e => e.id !== id))
-    await deleteExpense(id)
+    const { error } = await deleteExpense(id)
+    if (saveFailed(error, 'delete this expense')) return
+    setExpenses(prev => prev.filter(e => e.id !== id))
   }
 
   const toggleInvoicePaid = async (id: string, current: string) => {
@@ -140,8 +143,9 @@ export default function FinanceHubPage() {
       body: `Permanently delete invoice ${number}? This cannot be undone.`,
       confirmLabel: 'Delete invoice',
       onConfirm: async () => {
+        const { error } = await deleteInvoice(id)
+        if (saveFailed(error, 'delete this invoice')) return
         setInvoices(prev => prev.filter(inv => inv.id !== id))
-        await deleteInvoice(id)
       },
     })
   }
@@ -154,16 +158,19 @@ export default function FinanceHubPage() {
       body: `${name || 'This member'} will be removed from payroll and headcount. Their history is kept, and this can be undone later.`,
       confirmLabel: 'Offboard',
       onConfirm: async () => {
+        const { error } = await updateTeamMember(id, { is_active: false })
+        if (saveFailed(error, 'offboard this member')) return
         setTeamMembers(prev => prev.filter(m => m.id !== id))
-        await updateTeamMember(id, { is_active: false })
       },
     })
   }
 
   const updateSalary = async (id: string, value: string) => {
     const monthly_salary = Number(value) || 0
+    const snapshot = teamMembers
     setTeamMembers(teamMembers.map(m => m.id === id ? { ...m, monthly_salary } : m))
-    await updateTeamMember(id, { monthly_salary })
+    const { error } = await updateTeamMember(id, { monthly_salary })
+    if (saveFailed(error, 'save this salary')) setTeamMembers(snapshot)
   }
 
   const dynamicMrrData = useMemo(() => {

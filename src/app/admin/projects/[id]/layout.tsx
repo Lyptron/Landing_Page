@@ -24,6 +24,7 @@ import type {
   TeamMemberRow,
   AssignedTeamMember,
 } from '@/lib/db-types'
+import { saveFailed } from '@/lib/saveFailed'
 
 const TABS = (id: string) => [
   { name: 'Overview', path: `/admin/projects/${id}` },
@@ -159,7 +160,8 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
 
   async function handleDelete() {
     setDeleting(true)
-    await deleteProject(projectId)
+    const { error } = await deleteProject(projectId)
+    if (saveFailed(error, 'delete this project')) { setDeleting(false); return }
     router.push('/admin/projects')
   }
 

@@ -1,21 +1,14 @@
-import { Metadata } from 'next'
 import { services } from '@/data/services'
 import ServicePageBody from '@/components/sections/ServicePageBody'
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const service = services.find((s) => s.id === 'web-dev')!
 
-export const metadata: Metadata = {
-  title: 'Web Development Services — Fast, SEO-Optimized Websites & Web Apps',
+export const metadata = pageMetadata({
+  title: 'Website & Web App Development in Bengaluru',
   description: 'Lyptron builds high-performance websites and web apps with Next.js and React — engineered for sub-1s load times, clean architecture, and search visibility.',
-  alternates: { canonical: '/web-development' },
-  openGraph: {
-    title: 'Web Development Services — Lyptron',
-    description: 'High-performance websites and web apps built with Next.js and React.',
-    url: `${SITE_URL}/web-development`,
-    type: 'website',
-  },
-}
+  path: '/web-development',
+})
 
 const faqs = [
   {
@@ -35,6 +28,7 @@ const faqs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    breadcrumbJsonLd('Web Development Services', '/web-development'),
     {
       '@type': 'Service',
       name: 'Web Development Services',
@@ -58,7 +52,7 @@ export default function WebDevelopmentPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} faqs={faqs} />
+      <ServicePageBody service={service} heading="Web Development Services" faqs={faqs} />
     </>
   )
 }

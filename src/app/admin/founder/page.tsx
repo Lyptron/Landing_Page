@@ -13,6 +13,7 @@ import {
   fetchRoadmapItems, insertRoadmapItem, updateRoadmapItem, deleteRoadmapItem,
 } from '@/lib/db'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
+import { saveFailed } from '@/lib/saveFailed'
 
 const RevenueChart = dynamic(() => import('./RevenueChart'), {
   ssr: false,
@@ -196,7 +197,7 @@ export default function FounderHub() {
   async function saveRoadmapItem() {
     if (!roadmapForm.title) return
     setSavingRoadmap(true)
-    const { data } = await insertRoadmapItem({
+    const { data, error } = await insertRoadmapItem({
       type: roadmapForm.type,
       title: roadmapForm.title,
       description: roadmapForm.description || undefined,
@@ -204,6 +205,7 @@ export default function FounderHub() {
       target_quarter: roadmapForm.target_quarter || undefined,
       department: roadmapForm.department || undefined,
     })
+    if (saveFailed(error, 'add this item')) { setSavingRoadmap(false); return }
     if (data) setRoadmapItems([...roadmapItems, data])
     setSavingRoadmap(false)
     setRoadmapModalOpen(false)
@@ -212,12 +214,14 @@ export default function FounderHub() {
   async function cycleRoadmapStatus(item: any) {
     const next = item.status === 'planned' ? 'in_progress' : item.status === 'in_progress' ? 'done' : 'planned'
     setRoadmapItems(roadmapItems.map(r => r.id === item.id ? { ...r, status: next } : r))
-    await updateRoadmapItem(item.id, { status: next })
+    const { error } = await updateRoadmapItem(item.id, { status: next })
+    if (saveFailed(error, 'update this item')) setRoadmapItems(roadmapItems)
   }
 
   async function removeRoadmapItem(id: string) {
-    setRoadmapItems(roadmapItems.filter(r => r.id !== id))
-    await deleteRoadmapItem(id)
+    const { error } = await deleteRoadmapItem(id)
+    if (saveFailed(error, 'delete this item')) return
+    setRoadmapItems(prev => prev.filter(r => r.id !== id))
   }
 
   const roadmapList = roadmapItems.filter(r => r.type === 'roadmap')

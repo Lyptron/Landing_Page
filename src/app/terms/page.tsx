@@ -1,20 +1,13 @@
-import { Metadata } from 'next'
 import LegalPageBody from '@/components/sections/LegalPageBody'
+import { pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const LAST_UPDATED = 'July 2, 2026'
 
-export const metadata: Metadata = {
-  title: 'Terms of Service — Lyptron',
+export const metadata = pageMetadata({
+  title: 'Terms of Service',
   description: 'The terms governing use of the Lyptron website and the engagement of Lyptron services.',
-  alternates: { canonical: '/terms' },
-  openGraph: {
-    title: 'Terms of Service — Lyptron',
-    description: 'The terms governing use of the Lyptron website and the engagement of Lyptron services.',
-    url: `${SITE_URL}/terms`,
-    type: 'website',
-  },
-}
+  path: '/terms',
+})
 
 const sections = [
   {

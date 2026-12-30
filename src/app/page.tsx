@@ -3,8 +3,10 @@ import { CHAPTER_IDS } from '@/lib/constants'
 import Hero from '@/components/sections/Hero'
 import SectionDivider from '@/components/ui/SectionDivider'
 import ChapterDots from '@/components/layout/ChapterDots'
-import LazyMount from '@/components/ui/LazyMount'
 
+// Server-rendered on purpose: search engines need this content in the HTML, and
+// anchor links (#work, #cta) need real section heights to land in the right
+// place. dynamic() still splits each section into its own chunk.
 const WhoWeAre = dynamic(() => import('@/components/sections/WhoWeAre'))
 const Services = dynamic(() => import('@/components/sections/Services'))
 const Work = dynamic(() => import('@/components/sections/Work'))
@@ -27,51 +29,51 @@ export default function Home() {
       <SectionDivider />
 
       {/* Chapter 2: Who We Are */}
-      <LazyMount id="about" minHeight={800}>
+      <div id="about">
         <WhoWeAre />
-      </LazyMount>
+      </div>
 
       <SectionDivider />
 
       {/* Chapter 3: Services */}
-      <LazyMount id="services" minHeight={900}>
+      <div id="services">
         <Services />
-      </LazyMount>
+      </div>
 
       <SectionDivider />
 
       {/* Chapter 4: Work */}
-      <LazyMount id="work" minHeight={1000}>
+      <div id="work">
         <Work />
-      </LazyMount>
+      </div>
 
       <SectionDivider />
 
       {/* Chapter 5: Team */}
-      <LazyMount id="team" minHeight={800}>
+      <div id="team">
         <Team />
-      </LazyMount>
+      </div>
 
       <SectionDivider />
 
       {/* Chapter 6: Process */}
-      <LazyMount id="process" minHeight={900}>
+      <div id="process">
         <Process />
-      </LazyMount>
+      </div>
 
       <SectionDivider />
 
       {/* Chapter 7: Pricing */}
-      <LazyMount id="pricing" minHeight={800}>
+      <div id="pricing">
         <Pricing />
-      </LazyMount>
+      </div>
 
       <SectionDivider />
 
       {/* Chapter 8: CTA */}
-      <LazyMount id="cta" minHeight={600}>
+      <div id="cta">
         <CTA />
-      </LazyMount>
+      </div>
 
       {/* Footer */}
       <Footer />

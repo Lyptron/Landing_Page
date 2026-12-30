@@ -8,6 +8,7 @@ import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { priorityStyle, followupUrgency, qualityColor } from '@/lib/badges'
 import SalaryStepper from '@/components/ui/SalaryStepper'
+import { saveFailed } from '@/lib/saveFailed'
 
 const STAGES = ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Negotiation', 'Converted', 'Lost']
 
@@ -99,17 +100,18 @@ export default function CRMPipelinePage() {
   const addLead = async () => {
     if (!form.company || !form.contact) return
     setSaving(true)
-    const { data } = await insertLead({
+    const { data, error } = await insertLead({
       company: form.company,
       contact: form.contact,
       value: Number(form.value) || 0,
       probability: 20,
       source: form.source,
       priority: form.priority,
-      quality_score: Number(form.quality_score) || 50,
+      quality_score: Number(form.quality_score || 50),
       owner: form.owner || undefined,
       next_followup_at: form.next_followup_at || undefined,
     })
+    if (saveFailed(error, 'add this lead')) { setSaving(false); return }
     if (data) setLeads([{ ...data, last_contact_formatted: 'now' }, ...leads])
     setForm(emptyForm)
     setSaving(false)
@@ -127,11 +129,12 @@ export default function CRMPipelinePage() {
       probability: Number(editForm.probability) || 0,
       source: editForm.source,
       priority: editForm.priority,
-      quality_score: Number(editForm.quality_score) || 50,
+      quality_score: Number(editForm.quality_score || 50),
       owner: editForm.owner || null,
       next_followup_at: editForm.next_followup_at || null,
     }
-    await updateLead(selectedLead.id, payload)
+    const { error } = await updateLead(selectedLead.id, payload)
+    if (saveFailed(error, 'save this lead')) { setDrawerSaving(false); return }
     setLeads(leads.map(l => l.id === selectedLead.id ? { ...l, ...payload, last_contact_formatted: l.last_contact_formatted } : l))
     setSelectedLead({ ...selectedLead, ...payload })
     setDrawerSaving(false)

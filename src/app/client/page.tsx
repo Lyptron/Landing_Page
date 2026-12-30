@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { ArrowRight, ShieldCheck } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { fetchProjectByAccessCode } from '@/lib/db'
+import { accessCodeVariants } from '@/lib/accessCode'
 import { LyptronLogo, LyptronMark } from '@/components/ui/LyptronLogo'
 import { LogoProvider } from '@/lib/LogoContext'
 
@@ -26,14 +27,26 @@ function ClientLoginGate() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    const code = accessCode.trim().toUpperCase()
-    if (!code) return
+    const candidates = accessCodeVariants(accessCode)
+    if (!candidates.length) return
     setLoading(true)
     setError('')
     // SECURITY DEFINER RPC — see supabase-schema.sql get_client_project_bundle.
     // Verifies the access code server-side; anon key can't SELECT projects directly.
-    const { data, error: err } = await supabase.rpc('get_client_project_bundle', { p_code: code })
-    if (err || !data) {
+    let code: string | null = null
+    for (const candidate of candidates) {
+      const { data, error: err } = await fetchProjectByAccessCode(candidate)
+      if (err) {
+        setError("We couldn't check that code just now. Please try again in a moment.")
+        setLoading(false)
+        return
+      }
+      if (data) {
+        code = candidate
+        break
+      }
+    }
+    if (!code) {
       setError("We couldn't find a project for that code. Please check it and try again.")
       setLoading(false)
       return

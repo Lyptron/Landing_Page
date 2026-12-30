@@ -1,17 +1,15 @@
 import { supabase, isSupabaseConfigured } from './supabase'
 import type { ProjectRow } from './db-types'
 
-// ─── Inquiries ───────────────────────────────────────────────
-export async function insertInquiry(data: {
-  first_name: string
-  last_name: string
-  email: string
-  project_type: string
-  description: string
-}) {
-  return supabase.from('inquiries').insert([data])
+/**
+ * Edit forms use `undefined` for a blanked optional field, but JSON drops
+ * undefined keys, so the old value stayed in the database. Send null instead.
+ */
+function blanksToNull(data: Record<string, unknown>) {
+  return Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value ?? null]))
 }
 
+// ─── Inquiries ───────────────────────────────────────────────
 export async function fetchInquiries() {
   return supabase.from('inquiries').select('*').order('created_at', { ascending: false })
 }
@@ -122,7 +120,7 @@ export async function insertLead(data: {
 }
 
 export async function updateLead(id: string, data: Record<string, unknown>) {
-  return supabase.from('leads').update(data).eq('id', id)
+  return supabase.from('leads').update(blanksToNull(data)).eq('id', id)
 }
 
 // ─── Invoices ────────────────────────────────────────────────
@@ -579,7 +577,7 @@ export async function insertSubscription(data: {
 }
 
 export async function updateSubscription(id: string, data: Record<string, unknown>) {
-  return supabase.from('subscriptions').update(data).eq('id', id)
+  return supabase.from('subscriptions').update(blanksToNull(data)).eq('id', id)
 }
 
 export async function deleteSubscription(id: string) {
@@ -607,7 +605,7 @@ export async function insertTask(data: {
 }
 
 export async function updateTask(id: string, data: Record<string, unknown>) {
-  return supabase.from('tasks').update(data).eq('id', id)
+  return supabase.from('tasks').update(blanksToNull(data)).eq('id', id)
 }
 
 export async function deleteTask(id: string) {

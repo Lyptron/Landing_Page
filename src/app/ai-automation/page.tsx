@@ -1,21 +1,14 @@
-import { Metadata } from 'next'
 import { services } from '@/data/services'
 import ServicePageBody from '@/components/sections/ServicePageBody'
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const service = services.find((s) => s.id === 'ai-automation')!
 
-export const metadata: Metadata = {
-  title: 'AI Automation & Integration Services — Custom LLM Agents & Workflows',
+export const metadata = pageMetadata({
+  title: 'AI Automation & LLM Integration Services',
   description: 'Lyptron deploys custom LLM-powered agents, semantic search, and automation pipelines into your existing platform to eliminate manual workloads.',
-  alternates: { canonical: '/ai-automation' },
-  openGraph: {
-    title: 'AI Automation Services — Lyptron',
-    description: 'Custom LLM-powered agents and automation pipelines built for production.',
-    url: `${SITE_URL}/ai-automation`,
-    type: 'website',
-  },
-}
+  path: '/ai-automation',
+})
 
 const faqs = [
   {
@@ -35,6 +28,7 @@ const faqs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    breadcrumbJsonLd('AI Automation & Integration', '/ai-automation'),
     {
       '@type': 'Service',
       name: 'AI Automation & Integration Services',
@@ -58,7 +52,7 @@ export default function AiAutomationPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} faqs={faqs} />
+      <ServicePageBody service={service} heading="AI Automation &amp; Integration" faqs={faqs} />
     </>
   )
 }

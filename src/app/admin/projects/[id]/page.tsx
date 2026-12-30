@@ -9,6 +9,7 @@ import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { ListBox, ListRow, Textarea, IconButton } from '@/components/admin/AdminUI'
 import { Badge } from '@/components/portal/PortalUI'
 import { useProject } from '@/lib/AdminProjectContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 const ANNOUNCEMENT_TONES = [
   { value: 'info', label: 'Info' },
@@ -128,13 +129,15 @@ export default function ProjectOverviewPage() {
   async function handleGenerateCode() {
     const custom = normalizeAccessCode(customCode)
     const code = custom || newAccessCode()
-    await generateAccessCode(projectId, code)
+    const { error } = await generateAccessCode(projectId, code)
+    if (saveFailed(error, 'save the access code')) return
     setAccessCode(code)
     setCustomCode('')
   }
 
   async function handleRemoveCode() {
-    await removeAccessCode(projectId)
+    const { error } = await removeAccessCode(projectId)
+    if (saveFailed(error, 'remove the access code')) return
     setAccessCode(null)
   }
 
@@ -142,12 +145,13 @@ export default function ProjectOverviewPage() {
   async function handleAddAnnouncement() {
     if (!newAnnouncement.title) return
     setAnnouncementSaving(true)
-    const { data } = await insertAnnouncement({
+    const { data, error } = await insertAnnouncement({
       project_id: projectId,
       title: newAnnouncement.title,
       body: newAnnouncement.body || undefined,
       tone: newAnnouncement.tone,
     })
+    if (saveFailed(error, 'post this announcement')) { setAnnouncementSaving(false); return }
     if (data) setAnnouncements([data, ...announcements])
     setNewAnnouncement({ title: '', body: '', tone: 'info' })
     setAnnouncementSaving(false)
@@ -157,11 +161,13 @@ export default function ProjectOverviewPage() {
   async function toggleAnnouncement(a: Announcement) {
     const ns = !a.is_active
     setAnnouncements(announcements.map(x => x.id === a.id ? { ...x, is_active: ns } : x))
-    await updateAnnouncement(a.id, { is_active: ns })
+    const { error } = await updateAnnouncement(a.id, { is_active: ns })
+    if (saveFailed(error, 'update this announcement')) setAnnouncements(announcements)
   }
 
   async function handleDeleteAnnouncement(id: string) {
-    await deleteAnnouncement(id)
+    const { error } = await deleteAnnouncement(id)
+    if (saveFailed(error, 'delete this announcement')) return
     setAnnouncements(announcements.filter(x => x.id !== id))
   }
 

@@ -5,6 +5,7 @@ import { Plus, Search, Trash2, Pencil, ListChecks, AlertTriangle, ShieldAlert, C
 import { fetchTasks, insertTask, updateTask, deleteTask, fetchClients, fetchLeads } from '@/lib/db'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { priorityStyle, slaRiskStyle } from '@/lib/badges'
+import { saveFailed } from '@/lib/saveFailed'
 
 const STATUSES = [
   { value: 'open', label: 'Open' },
@@ -145,10 +146,12 @@ export default function TasksPage() {
     }
 
     if (editingId) {
-      await updateTask(editingId, payload)
+      const { error } = await updateTask(editingId, payload)
+      if (saveFailed(error, 'save this task')) { setSaving(false); return }
       setTasks(tasks.map(t => t.id === editingId ? { ...t, ...payload } : t))
     } else {
-      const { data } = await insertTask(payload)
+      const { data, error } = await insertTask(payload)
+      if (saveFailed(error, 'add this task')) { setSaving(false); return }
       if (data) setTasks([data, ...tasks])
     }
     setSaving(false)
@@ -156,8 +159,9 @@ export default function TasksPage() {
   }
 
   async function handleDelete(id: string) {
-    setTasks(tasks.filter(t => t.id !== id))
-    await deleteTask(id)
+    const { error } = await deleteTask(id)
+    if (saveFailed(error, 'delete this task')) return
+    setTasks(prev => prev.filter(t => t.id !== id))
   }
 
   return (

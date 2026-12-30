@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { safeHttpUrl } from '@/lib/safeUrl'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { useProject } from '@/lib/AdminProjectContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 export default function ProjectDevelopmentPage() {
   const { projectId, deployments, setDeployments, activities, setActivities } = useProject()
@@ -26,13 +27,14 @@ export default function ProjectDevelopmentPage() {
       setSaving(false)
       return
     }
-    const { data } = await insertDeployment({
+    const { data, error } = await insertDeployment({
       project_id: projectId,
       environment: depForm.environment,
       version: depForm.version || undefined,
       status: depForm.status,
       url: deploymentUrl,
     })
+    if (saveFailed(error, 'add this deployment')) { setSaving(false); return }
     if (data) setDeployments(prev => [data, ...prev])
     setDepForm({ environment: 'Production', version: '', status: 'success', url: '' })
     setSaving(false)
@@ -49,9 +51,8 @@ export default function ProjectDevelopmentPage() {
       action_text: actForm.action_text,
     }
     const { error } = await insertActivity(payload)
-    if (!error) {
-      setActivities(prev => [{ id: Date.now().toString(), ...payload, created_at: new Date().toISOString() }, ...prev])
-    }
+    if (saveFailed(error, 'post this update')) { setSaving(false); return }
+    setActivities(prev => [{ id: Date.now().toString(), ...payload, created_at: new Date().toISOString() }, ...prev])
     setActForm({ action_text: '', actor_name: 'Admin', type: 'milestone' })
     setSaving(false)
     setActModalOpen(false)

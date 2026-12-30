@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import { canAccessRoute } from '@/lib/adminRoles'
+import { toLogicalPathname } from '@/lib/portalPath'
 import { LyptronLogo, LyptronMark } from '@/components/ui/LyptronLogo'
 import ThemeToggle from '@/components/admin/ThemeToggle'
 
@@ -145,7 +146,7 @@ function SidebarNav({ filteredNavGroups, sidebarOpen, pathname, onNavigate }: Si
 }
 
 export default function EnterpriseAdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
+  const pathname = toLogicalPathname(usePathname())
   const { user, logout } = useAdminAuth()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [scrolled, setScrolled] = useState(false)

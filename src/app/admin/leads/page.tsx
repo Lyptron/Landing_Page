@@ -1,12 +1,14 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Search, Plus, Pencil, Trash2, Users, Gauge, Clock, ShieldAlert } from 'lucide-react'
-import { fetchLeads, insertLead, updateLead, deleteLead } from '@/lib/db'
+import { Search, Plus, Pencil, Trash2, Users, Gauge, Clock, ShieldAlert, Inbox } from 'lucide-react'
+import type { InquiryRow } from '@/lib/db-types'
+import { fetchInquiries, fetchLeads, insertLead, updateLead, deleteLead } from '@/lib/db'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { priorityStyle, followupUrgency, qualityColor, slaRiskStyle } from '@/lib/badges'
+import { saveFailed } from '@/lib/saveFailed'
 
 const STAGES = ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Negotiation', 'Converted', 'Lost']
 const SOURCES = ['Inbound', 'Referral', 'Website', 'LinkedIn']
@@ -27,6 +29,10 @@ export default function LeadsPage() {
   const isFounder = user?.role === 'founder'
   const [leads, setLeads] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [inquiries, setInquiries] = useState<InquiryRow[]>([])
+  const [inquiryError, setInquiryError] = useState<string | null>(null)
+  const [showAllInquiries, setShowAllInquiries] = useState(false)
+  const [addingInquiryId, setAddingInquiryId] = useState<string | null>(null)
 
   const [search, setSearch] = useState('')
   const [stageFilter, setStageFilter] = useState('all')
@@ -41,8 +47,10 @@ export default function LeadsPage() {
 
   useEffect(() => {
     async function load() {
-      const { data, error } = await fetchLeads()
-      if (!error && data) setLeads(data)
+      const [leadRes, inquiryRes] = await Promise.all([fetchLeads(), fetchInquiries()])
+      if (!leadRes.error && leadRes.data) setLeads(leadRes.data)
+      if (inquiryRes.error) setInquiryError(inquiryRes.error.message)
+      else setInquiries(inquiryRes.data || [])
       setLoading(false)
     }
     load()
@@ -103,7 +111,7 @@ export default function LeadsPage() {
       source: form.source,
       owner: form.owner || undefined,
       priority: form.priority,
-      quality_score: Number(form.quality_score) || 50,
+      quality_score: Number(form.quality_score || 50),
       probability: Number(form.probability) || 0,
       next_followup_at: form.next_followup_at || undefined,
       sla_due_at: form.sla_due_at || undefined,
@@ -111,19 +119,43 @@ export default function LeadsPage() {
     }
 
     if (editingId) {
-      await updateLead(editingId, payload)
+      const { error } = await updateLead(editingId, payload)
+      if (saveFailed(error, 'save this lead')) { setSaving(false); return }
       setLeads(leads.map(l => l.id === editingId ? { ...l, ...payload } : l))
     } else {
-      const { data } = await insertLead(payload)
+      const { data, error } = await insertLead(payload)
+      if (saveFailed(error, 'add this lead')) { setSaving(false); return }
       if (data) setLeads([data, ...leads])
     }
     setSaving(false)
     setModalOpen(false)
   }
 
+  // An inquiry counts as handled once a lead carries its email address.
+  const leadContacts = leads.map(l => String(l.contact || '').toLowerCase())
+  const isInPipeline = (q: InquiryRow) => !!q.email && leadContacts.some(c => c.includes(q.email!.toLowerCase()))
+  const newInquiryCount = inquiries.filter(q => !isInPipeline(q)).length
+  const visibleInquiries = showAllInquiries ? inquiries : inquiries.filter(q => !isInPipeline(q))
+
+  async function addInquiryToLeads(q: InquiryRow) {
+    setAddingInquiryId(q.id)
+    const { data, error } = await insertLead({
+      company: `${q.first_name || ''} ${q.last_name || ''}`.trim() || q.email || 'Website inquiry',
+      contact: q.email || '',
+      source: 'Website',
+      priority: 'high',
+      quality_score: 50,
+      probability: 20,
+    })
+    setAddingInquiryId(null)
+    if (saveFailed(error, 'add this inquiry to your leads')) return
+    if (data) setLeads(prev => [data, ...prev])
+  }
+
   async function handleDelete(id: string) {
-    setLeads(leads.filter(l => l.id !== id))
-    await deleteLead(id)
+    const { error } = await deleteLead(id)
+    if (saveFailed(error, 'delete this lead')) return
+    setLeads(prev => prev.filter(l => l.id !== id))
   }
 
   return (
@@ -161,6 +193,52 @@ export default function LeadsPage() {
           </motion.div>
         ))}
       </div>
+
+      {/* Website inquiries — submissions from the public contact form */}
+      {(inquiries.length > 0 || inquiryError) && (
+        <section className="cp-card p-4 sm:p-5 mb-6" aria-labelledby="inquiries-heading">
+          <div className="flex items-center justify-between gap-4 mb-1">
+            <h2 id="inquiries-heading" className="flex items-center gap-2 text-[14px] font-bold" style={{ color: 'var(--cp-text)' }}>
+              <Inbox className="w-4 h-4" style={{ color: 'var(--cp-cyan)' }} /> Website inquiries
+              <span className="text-[11px] font-mono" style={{ color: 'var(--cp-text-muted)' }}>{newInquiryCount} new</span>
+            </h2>
+            {inquiries.length > newInquiryCount && (
+              <button onClick={() => setShowAllInquiries(v => !v)} className="text-[12px] text-(--cp-text-muted) hover:text-(--cp-text) transition-colors">
+                {showAllInquiries ? 'Show new only' : `Show all ${inquiries.length}`}
+              </button>
+            )}
+          </div>
+          {inquiryError ? (
+            <p role="alert" className="text-[12.5px]" style={{ color: 'var(--cp-red)' }}>Couldn&apos;t load website inquiries: {inquiryError}</p>
+          ) : visibleInquiries.length === 0 ? (
+            <p className="text-[12.5px]" style={{ color: 'var(--cp-text-muted)' }}>Every inquiry is already in your leads.</p>
+          ) : (
+            <ul className="flex flex-col max-h-96 overflow-y-auto">
+              {visibleInquiries.map((q) => (
+                <li key={q.id} className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 py-3 border-b last:border-0" style={{ borderColor: 'var(--cp-border-soft)' }}>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-medium" style={{ color: 'var(--cp-text)' }}>
+                      {q.first_name} {q.last_name}
+                      <span className="ml-2 text-[11px] font-normal" style={{ color: 'var(--cp-text-muted)' }}>
+                        {q.project_type}{q.created_at && ` · ${new Date(q.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`}
+                      </span>
+                    </p>
+                    <a href={`mailto:${q.email}`} className="text-[12.5px] hover:underline" style={{ color: 'var(--cp-cyan)' }}>{q.email}</a>
+                    {q.description && <p className="text-[12.5px] mt-1 whitespace-pre-line wrap-break-word" style={{ color: 'var(--cp-text-secondary)' }}>{q.description}</p>}
+                  </div>
+                  {isInPipeline(q) ? (
+                    <span className="shrink-0 text-[11.5px]" style={{ color: 'var(--cp-emerald)' }}>In your leads</span>
+                  ) : (
+                    <button onClick={() => addInquiryToLeads(q)} disabled={addingInquiryId === q.id} className="cp-btn-primary shrink-0 px-3.5 py-1.5 text-[12px]">
+                      {addingInquiryId === q.id ? 'Adding...' : 'Add to leads'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-4 flex-wrap">

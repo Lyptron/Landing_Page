@@ -1,4 +1,5 @@
 'use client'
+import { useMemo } from 'react'
 import { useCursor } from '../providers/CursorProvider'
 import { useChapterProgress } from '@/hooks/useChapterProgress'
 
@@ -8,7 +9,8 @@ interface ChapterDotsProps {
 
 export default function ChapterDots({ chapterIds }: ChapterDotsProps) {
   const { setCursorState } = useCursor()
-  const chapterIdsArray = chapterIds.map((c) => c.id)
+  // Stable identity, or the observers get rebuilt on every render.
+  const chapterIdsArray = useMemo(() => chapterIds.map((c) => c.id), [chapterIds])
   const activeChapter = useChapterProgress(chapterIdsArray)
 
   const handleScrollTo = (id: string) => {

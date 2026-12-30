@@ -1,21 +1,14 @@
-import { Metadata } from 'next'
 import { services } from '@/data/services'
 import ServicePageBody from '@/components/sections/ServicePageBody'
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const service = services.find((s) => s.id === 'ui-ux-design')!
 
-export const metadata: Metadata = {
-  title: 'UI/UX Design Services — Figma Design Systems That Scale',
+export const metadata = pageMetadata({
+  title: 'UI/UX Design Services in Bengaluru',
   description: 'Lyptron designs detailed user journeys and robust Figma design systems that map directly to developer-ready Tailwind configurations.',
-  alternates: { canonical: '/ui-ux-design' },
-  openGraph: {
-    title: 'UI/UX Design Services — Lyptron',
-    description: 'Figma design systems built to scale and ship straight to code.',
-    url: `${SITE_URL}/ui-ux-design`,
-    type: 'website',
-  },
-}
+  path: '/ui-ux-design',
+})
 
 const faqs = [
   {
@@ -35,6 +28,7 @@ const faqs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    breadcrumbJsonLd('UI/UX Design Services', '/ui-ux-design'),
     {
       '@type': 'Service',
       name: 'UI/UX Design Services',
@@ -58,7 +52,7 @@ export default function UiUxDesignPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} faqs={faqs} />
+      <ServicePageBody service={service} heading="UI/UX Design Services" faqs={faqs} />
     </>
   )
 }

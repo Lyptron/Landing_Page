@@ -8,6 +8,8 @@ import { LazyMotion, domAnimation } from 'framer-motion'
 import ScrollProgress from '@/components/layout/ScrollProgress'
 import Nav from '@/components/layout/Nav'
 import GlowOrbs from '@/components/ui/GlowOrbs'
+import { SITE_URL, OG_IMAGE } from '@/lib/seo'
+import { CONTACT_EMAIL } from '@/lib/contact'
 import '@/app/globals.css'
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID
@@ -94,7 +96,6 @@ const NO_FLASH_SCRIPT = `(function () {
   } catch (e) {}
 })();`
 
-const SITE_URL = 'https://lyptron.com'
 const SITE_NAME = 'Lyptron'
 const TITLE = 'Lyptron — Apps, Websites, 3D & Marketing Studio in Bengaluru'
 const DESCRIPTION =
@@ -173,19 +174,14 @@ export const metadata = {
     locale: 'en_US',
     type: 'website',
     images: [
-      {
-        url: '/images/web-app-manifest-512x512.png',
-        width: 512,
-        height: 512,
-        alt: 'Lyptron — Future-Grade Digital Agency',
-      },
+      OG_IMAGE,
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
-    images: ['/images/web-app-manifest-512x512.png'],
+    images: [OG_IMAGE.url],
   },
   formatDetection: {
     email: false,
@@ -230,7 +226,14 @@ const jsonLd = {
       image: `${SITE_URL}/images/web-app-manifest-512x512.png`,
       url: SITE_URL,
       description: DESCRIPTION,
-      priceRange: '$$$',
+      telephone: '+919036580019',
+      email: CONTACT_EMAIL,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Bengaluru',
+        addressRegion: 'Karnataka',
+        addressCountry: 'IN',
+      },
       areaServed: 'Worldwide',
       hasOfferCatalog: {
         '@type': 'OfferCatalog',

@@ -5,6 +5,7 @@ import { insertApproval } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { useProject } from '@/lib/AdminProjectContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 const APPROVAL_TYPES = [
   { value: 'Design', label: 'Design' },
@@ -24,12 +25,13 @@ export default function ProjectDeliverablesPage() {
   async function handleAdd() {
     if (!form.title) return
     setSaving(true)
-    const { data } = await insertApproval({
+    const { data, error } = await insertApproval({
       project_id: projectId,
       title: form.title,
       type: form.type,
       description: form.description || undefined,
     })
+    if (saveFailed(error, 'add this deliverable')) { setSaving(false); return }
     if (data) setApprovals(prev => [data, ...prev])
     setForm({ title: '', type: 'Feature', description: '' })
     setSaving(false)

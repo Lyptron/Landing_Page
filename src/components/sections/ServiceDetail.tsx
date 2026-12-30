@@ -115,27 +115,6 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
               </h2>
             </div>
 
-            {/* Blank preview window — placeholder for images */}
-            <div className="w-full h-50 md:h-65 rounded-xl overflow-hidden relative mb-6"
-              style={{ background: 'linear-gradient(135deg, #0e0e10 0%, #08080A 100%)', border: '1px solid rgba(255,255,255,0.05)' }}
-            >
-              {/* Browser chrome */}
-              <div className="flex items-center gap-1.5 px-4 h-9" style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', background: 'rgba(255,255,255,0.01)' }}>
-                <div className="flex gap-1.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-white/12" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-white/8" />
-                  <div className="w-1.5 h-1.5 rounded-full bg-white/6" />
-                </div>
-                <div className="ml-3 h-4.5 flex-1 max-w-40 rounded bg-white/3 flex items-center px-2">
-                  <span className="font-mono text-[7px] text-white/12" aria-hidden="true">lyptron.com/services/{service.id}</span>
-                </div>
-              </div>
-              {/* Blank content area */}
-              <div className="flex-1 flex items-center justify-center h-[calc(100%-36px)]" aria-hidden="true">
-                <span className="font-mono text-[10px] text-white/10 uppercase tracking-widest">Preview</span>
-              </div>
-            </div>
-
             <p className="font-body text-[15px] text-white/30 leading-relaxed mb-4 border-b border-white/4 pb-6">
               {service.desc}
             </p>

@@ -18,8 +18,10 @@ export default function MeetingsPage() {
   // one paint of the Loading spinner longer, imperceptible in practice.
   const [nowMs, setNowMs] = useState<number | null>(null)
   useEffect(() => {
+    // Start of today: meeting_date has no time, so a meeting stays "upcoming"
+    // for the whole of its day.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setNowMs(Date.now())
+    setNowMs(new Date().setHours(0, 0, 0, 0))
   }, [])
 
   if (loading || nowMs === null) return <Loading />

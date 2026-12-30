@@ -11,6 +11,15 @@ export interface BaseRow {
   updated_at?: string
 }
 
+/** A submission from the public website's contact form. */
+export interface InquiryRow extends BaseRow {
+  first_name?: string
+  last_name?: string
+  email?: string
+  project_type?: string
+  description?: string | null
+}
+
 export type ProjectChildRow = BaseRow & {
   project_id?: string
   [key: string]: any

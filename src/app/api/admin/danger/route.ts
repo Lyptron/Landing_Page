@@ -101,7 +101,8 @@ export async function POST(request: NextRequest) {
     : await supabase
       .from('admin_users')
       .select('role')
-      .ilike('email', email)
+      // _ and % are LIKE wildcards; escape so this only matches the exact email.
+      .ilike('email', email.replace(/[\\%_]/g, '\\$&'))
       .maybeSingle()
 
   if (emailRoleError) return jsonError('Could not verify admin role.', 403)

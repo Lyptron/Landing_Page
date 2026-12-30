@@ -156,7 +156,7 @@ export default function ClientPortalLayout({
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const { project: bundle } = useClientProject()
+  const { project: bundle, loading } = useClientProject()
   const project: ProjectSummary | null = bundle
     ? {
         name: bundle.name || '',
@@ -195,6 +195,22 @@ export default function ClientPortalLayout({
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  if (authorized && !loading && !project) {
+    return (
+      <div className="client-shell min-h-screen flex flex-col items-center justify-center bg-(--cp-bg) gap-4 px-6 text-center" data-theme="dark">
+        <LyptronMark size={50} />
+        <h1 className="font-display font-bold text-[22px] text-(--cp-text)">We couldn&apos;t open this project</h1>
+        <p className="text-[14px] max-w-sm leading-relaxed text-(--cp-text-secondary)">
+          The access code may have changed, or the connection dropped. Try again, or sign in with a new code.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 mt-2">
+          <button onClick={() => window.location.reload()} className="cp-btn-primary px-5 py-2.5 text-[13px]">Try again</button>
+          <button onClick={handleExit} className="px-5 py-2.5 text-[13px] rounded-xl border border-(--cp-border) text-(--cp-text-secondary) hover:text-(--cp-text) transition-colors">Use another code</button>
+        </div>
+      </div>
+    )
+  }
 
   if (!authorized || !project) {
     return <FullPageSplash />

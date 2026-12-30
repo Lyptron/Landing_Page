@@ -6,6 +6,7 @@ import { fetchCampaigns, insertCampaign, updateCampaign, deleteCampaign, fetchMa
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
+import { saveFailed } from '@/lib/saveFailed'
 
 const CHANNELS = ['Social Media', 'Email', 'SEO', 'Paid Ads', 'Content', 'Events', 'Referral', 'Other']
 const CAMPAIGN_STATUSES = ['planning', 'active', 'paused', 'completed', 'archived']
@@ -88,7 +89,7 @@ export default function CampaignsPage() {
   const addCampaign = async () => {
     if (!campaignForm.name) return
     setSavingCampaign(true)
-    const { data } = await insertCampaign({
+    const { data, error } = await insertCampaign({
       name: campaignForm.name,
       channel: campaignForm.channel,
       status: campaignForm.status,
@@ -98,6 +99,7 @@ export default function CampaignsPage() {
       start_date: campaignForm.start_date || undefined,
       end_date: campaignForm.end_date || undefined,
     })
+    if (saveFailed(error, 'add this campaign')) { setSavingCampaign(false); return }
     if (data) setCampaigns([data, ...campaigns])
     setCampaignForm(emptyCampaignForm)
     setSavingCampaign(false)
@@ -123,7 +125,7 @@ export default function CampaignsPage() {
   const addTask = async () => {
     if (!taskForm.title) return
     setSavingTask(true)
-    const { data } = await insertMarketingTask({
+    const { data, error } = await insertMarketingTask({
       title: taskForm.title,
       platform: taskForm.platform || undefined,
       status: taskForm.status,
@@ -131,6 +133,7 @@ export default function CampaignsPage() {
       due_date: taskForm.due_date || undefined,
       campaign_id: taskForm.campaign_id || undefined,
     })
+    if (saveFailed(error, 'add this content task')) { setSavingTask(false); return }
     if (data) setTasks([data, ...tasks])
     setTaskForm(emptyTaskForm)
     setSavingTask(false)

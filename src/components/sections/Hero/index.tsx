@@ -354,11 +354,12 @@ export default function Hero() {
             </m.span>
           </div>
 
-          {/* Sub + CTAs — full width row */}
+          {/* Sub + CTAs — shown right away, not held back until the headline
+              story ends, so nobody waits 7s to find out what we do. */}
           <m.div
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: storyStep === 2 ? 1 : 0, y: storyStep === 2 ? 0 : 16 }}
-            transition={{ duration: 2.0, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-10 w-full pb-10 md:pb-20"
           >
             <p className="font-body text-[15px] md:text-[17px] text-white/30 leading-[1.7] max-w-130">

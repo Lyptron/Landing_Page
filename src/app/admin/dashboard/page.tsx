@@ -137,7 +137,12 @@ export default function AdminDashboard() {
         contact: formContactPerson || 'Primary Contact',
         email: formClientEmailText,
       })
-      if (!clientError && newClient) {
+      if (clientError) {
+        setError(`Could not create client: ${clientError.message}`)
+        setSaving(false)
+        return
+      }
+      if (newClient) {
         targetClientId = newClient.id
         clientEmail = newClient.email
         setClients((prev) => [newClient, ...prev])

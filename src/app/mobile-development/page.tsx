@@ -1,21 +1,14 @@
-import { Metadata } from 'next'
 import { services } from '@/data/services'
 import ServicePageBody from '@/components/sections/ServicePageBody'
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const service = services.find((s) => s.id === 'mobile-dev')!
 
-export const metadata: Metadata = {
-  title: 'Mobile App Development Services — React Native, iOS & Android',
+export const metadata = pageMetadata({
+  title: 'Mobile App Development in Bengaluru',
   description: 'Lyptron builds high-performance iOS and Android apps with React Native and Expo — native feel, shared codebase, App Store ready.',
-  alternates: { canonical: '/mobile-development' },
-  openGraph: {
-    title: 'Mobile App Development Services — Lyptron',
-    description: 'High-performance iOS and Android apps built with React Native and Expo.',
-    url: `${SITE_URL}/mobile-development`,
-    type: 'website',
-  },
-}
+  path: '/mobile-development',
+})
 
 const faqs = [
   {
@@ -35,6 +28,7 @@ const faqs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    breadcrumbJsonLd('Mobile App Development', '/mobile-development'),
     {
       '@type': 'Service',
       name: 'Mobile App Development Services',
@@ -58,7 +52,7 @@ export default function MobileDevelopmentPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} faqs={faqs} />
+      <ServicePageBody service={service} heading="Mobile App Development" faqs={faqs} />
     </>
   )
 }

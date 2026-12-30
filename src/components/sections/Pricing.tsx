@@ -1,14 +1,16 @@
 'use client'
-import { useRef, useEffect } from 'react'
+import { useRef } from 'react'
+import { m, useInView } from 'framer-motion'
 import { Check, ArrowRight, Sparkles, Clock, Users } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
+import { openContactForm, type ProjectType } from '@/lib/contact'
 
-const BOOKING_EMAIL = 'hello@lyptron.com'
-const bookCall = (subject: string) => {
-  window.location.href = `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent(subject)}`
-}
+const EASE = [0.22, 1, 0.36, 1] as const
 
-const PRICING_TIERS = [
+const PRICING_TIERS: {
+  name: string; tagline: string; desc: string; bestFor: string; timeline: string
+  features: string[]; addons: string; accent: string; popular?: boolean; type: ProjectType
+}[] = [
   {
     name: 'Design & Prototyping',
     tagline: 'Brand, UI & clickable prototypes',
@@ -27,8 +29,7 @@ const PRICING_TIERS = [
     ],
     addons: 'Motion specs, illustration, icon set',
     accent: '#8ba4c0',
-    glow: 'rgba(139,164,192,0.06)',
-    price: '000000',
+    type: 'design',
   },
   {
     name: 'Web / SaaS Build',
@@ -48,9 +49,8 @@ const PRICING_TIERS = [
     ],
     addons: 'AI integration, multi-language, CMS',
     accent: '#c0a060',
-    glow: 'rgba(192,160,96,0.06)',
     popular: true,
-    price: '000000',
+    type: 'web',
   },
   {
     name: 'Mobile App',
@@ -70,8 +70,7 @@ const PRICING_TIERS = [
     ],
     addons: 'Wearable sync, AR features, live maps',
     accent: '#a0b090',
-    glow: 'rgba(160,176,144,0.06)',
-    price: '000000',
+    type: 'mobile',
   },
 ]
 
@@ -79,44 +78,7 @@ export default function Pricing() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const { setCursorState } = useCursor()
 
-  useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
-    let cancelled = false
-    let ctx: { revert: () => void } | null = null
-
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (cancelled) return
-      gsap.registerPlugin(ScrollTrigger)
-
-      ctx = gsap.context(() => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 75%',
-          once: true,
-          onEnter: () => {
-            // Animate only transform + opacity (compositor-friendly). The
-            // previous version tweened `filter: blur()` across the full-width
-            // header and three large cards, which repaints a big area every
-            // frame and made the whole section feel chunky.
-            gsap.fromTo('.pricing-header > *',
-              { opacity: 0, y: 24 },
-              { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }
-            )
-            gsap.fromTo('.pricing-card',
-              { opacity: 0, y: 60 },
-              { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.2 }
-            )
-          }
-        })
-      }, el)
-    })
-
-    return () => {
-      cancelled = true
-      ctx?.revert()
-    }
-  }, [])
+  const inView = useInView(sectionRef, { once: true, margin: '0px 0px -25% 0px' })
 
   return (
     <section
@@ -146,7 +108,12 @@ export default function Pricing() {
       <div className="relative z-10 w-full px-6 md:px-12 lg:px-30">
 
         {/* Header */}
-        <div className="pricing-header flex flex-col items-center text-center gap-5 mb-16 md:mb-20">
+        <m.div
+          className="flex flex-col items-center text-center gap-5 mb-16 md:mb-20"
+          initial={{ opacity: 0, y: 24 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: EASE }}
+        >
           <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/50">Investment</span>
           <h2 className="font-display font-bold text-[clamp(28px,5vw,68px)] text-white/90 tracking-[-0.04em] leading-[0.97]">
             Pricing built around your project
@@ -154,7 +121,7 @@ export default function Pricing() {
           <p className="font-body text-[15px] md:text-[17px] text-white/35 max-w-140 leading-[1.7] mt-1">
             No two projects are the same, so we don&apos;t force one into a fixed price tag. Tell us your scope on a free call and we&apos;ll send a clear, itemized quote within 48 hours.
           </p>
-        </div>
+        </m.div>
 
         {/* Swipe hint — visible only where cards are a horizontal
             scroller (below lg, where it flips to a 3-col grid). */}
@@ -164,9 +131,12 @@ export default function Pricing() {
         {/* Cards */}
         <div className="flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none gap-5 pb-6 px-6 lg:px-0 lg:grid lg:grid-cols-3 lg:gap-5 scroll-hint-x">
           {PRICING_TIERS.map((tier, idx) => (
-            <div
+            <m.div
               key={idx}
-              className="pricing-card group relative overflow-hidden shrink-0 snap-center w-[82vw] sm:w-90 lg:w-auto flex flex-col"
+              initial={{ opacity: 0, y: 60 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.9, delay: 0.2 + idx * 0.12, ease: EASE }}
+              className="group relative overflow-hidden shrink-0 snap-center w-[82vw] sm:w-90 lg:w-auto flex flex-col"
               style={{
                 background: 'rgba(255,255,255,0.016)',
                 border: '1px solid rgba(255,255,255,0.07)',
@@ -270,7 +240,7 @@ export default function Pricing() {
                 <div className="mt-auto pt-5 border-t border-white/5">
                   <button
                     type="button"
-                    onClick={() => bookCall(`Get pricing — ${tier.name}`)}
+                    onClick={() => openContactForm(tier.type)}
                     className="group/btn w-full flex items-center justify-center gap-2 py-3 rounded-lg font-body font-medium text-[13px] transition-all duration-300 cursor-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
                     style={{
                       background: tier.popular ? tier.accent : 'transparent',
@@ -297,13 +267,13 @@ export default function Pricing() {
                   </button>
                 </div>
               </div>
-            </div>
+            </m.div>
           ))}
         </div>
 
         {/* Enterprise bar */}
         <div
-          className="pricing-card mt-10 relative overflow-hidden rounded-2xl"
+          className="mt-10 relative overflow-hidden rounded-2xl"
           style={{
             background: 'linear-gradient(135deg, rgba(192,160,96,0.04) 0%, rgba(139,164,192,0.03) 50%, rgba(192,152,120,0.04) 100%)',
             border: '1px solid rgba(255,255,255,0.06)',
@@ -327,7 +297,7 @@ export default function Pricing() {
             </div>
             <button
               type="button"
-              onClick={() => bookCall('Custom project — let\'s talk scope')}
+              onClick={() => openContactForm()}
               className="group/btn shrink-0 flex items-center gap-2.5 px-7 py-3.5 rounded-lg font-body font-medium text-[13px] text-white/70 transition-all duration-300 cursor-none hover:text-white hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
               style={{ border: '1px solid rgba(255,255,255,0.08)' }}
               onMouseEnter={() => setCursorState('hover')}
@@ -340,7 +310,7 @@ export default function Pricing() {
         </div>
 
         {/* Trust note */}
-        <div className="pricing-card mt-8 text-center">
+        <div className="mt-8 text-center">
           <p className="font-body text-[13px] text-white/20 leading-relaxed">
             Every engagement starts with a <span className="text-white/40">free 30-minute scoping call</span>. We only take projects we can deliver with excellence.
           </p>

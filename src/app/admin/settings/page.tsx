@@ -40,6 +40,7 @@ import {
 import { newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
 import Modal from '@/components/ui/Modal'
 import { useSetLogoUrl } from '@/lib/LogoContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 const AppearanceTab = dynamic(() => import('./AppearanceTab'), { ssr: false })
 
@@ -140,18 +141,20 @@ export default function SettingsPage() {
     }
     setLogoUrl(url)
     setGlobalLogo(url) // Immediately update across the entire app
-    await upsertAgencySettings({ logo_url: url })
+    const { error: saveError } = await upsertAgencySettings({ logo_url: url })
+    if (saveError) setLogoError(`Uploaded, but not saved: ${saveError.message}`)
     setLogoUploading(false)
   }
 
   async function handleSaveGeneral() {
     setSavingGeneral(true)
-    await upsertAgencySettings({
+    const { error } = await upsertAgencySettings({
       agency_name: agencyName,
       contact_email: agencyEmail,
       website: agencyWebsite,
       logo_url: logoUrl,
     })
+    saveFailed(error, 'save the agency settings')
     setSavingGeneral(false)
   }
 
@@ -221,7 +224,7 @@ export default function SettingsPage() {
     setDangerDone(
       dangerAction === 'finance' ? 'All finance records have been deleted.' :
       dangerAction === 'projects' ? 'Every project’s data has been wiped.' :
-      dangerAction === 'leads' ? 'All inquiries, leads, and campaigns have been deleted.' :
+      dangerAction === 'leads' ? 'All inquiries and leads have been deleted.' :
       'Factory reset complete. Clients, projects, and lead funnel cleared.'
     )
     setDangerAction(null)
@@ -238,14 +241,16 @@ export default function SettingsPage() {
   async function handleGenerateCode(projectId: string) {
     const custom = normalizeAccessCode(customCode)
     const code = custom || newAccessCode()
-    await generateAccessCode(projectId, code)
+    const { error } = await generateAccessCode(projectId, code)
+    if (saveFailed(error, 'save the access code')) return
     setCustomCode('')
     setNewCodeProject(null)
     loadProjects()
   }
 
   async function handleRemoveCode(projectId: string) {
-    await removeAccessCode(projectId)
+    const { error } = await removeAccessCode(projectId)
+    if (saveFailed(error, 'remove the access code')) return
     loadProjects()
   }
 
@@ -828,14 +833,14 @@ export default function SettingsPage() {
                   {
                     id: 'leads' as const,
                     label: 'Reset CRM',
-                    desc: 'Delete every inquiry, lead, campaign, and marketing task. Clients are not touched.',
+                    desc: 'Delete every inquiry and lead. Campaigns, tasks, and clients are not touched.',
                     icon: RotateCcw,
                     cta: 'Reset CRM',
                   },
                   {
                     id: 'factory' as const,
                     label: 'Factory reset agency',
-                    desc: 'Nuke every client, project, payment, document, meeting, lead, inquiry, campaign, task, and roadmap item. Admin users, agency settings, team members survive.',
+                    desc: 'Nuke every client, project, payment, document, meeting, lead, inquiry, campaign, and task. Roadmap items, admin users, agency settings, team members survive.',
                     icon: Skull,
                     cta: 'Factory reset',
                     severe: true,
@@ -907,7 +912,7 @@ export default function SettingsPage() {
           const headline =
             dangerAction === 'finance' ? 'Delete every payment, invoice, expense, and subscription?' :
             dangerAction === 'projects' ? 'Wipe every per-project row across the agency?' :
-            dangerAction === 'leads' ? 'Delete every inquiry, lead, and campaign?' :
+            dangerAction === 'leads' ? 'Delete every inquiry and lead?' :
             'Permanently wipe the entire agency database?'
           const body =
             dangerAction === 'finance'
@@ -915,8 +920,8 @@ export default function SettingsPage() {
               : dangerAction === 'projects'
               ? 'Clears payments, milestones, approvals, documents, meetings, feedback, gallery, deployments, activity, announcements, and team assignments — for every project. Projects themselves and clients stay. This cannot be undone.'
               : dangerAction === 'leads'
-              ? 'Deletes every inquiry, lead, campaign, and marketing task. Clients are not touched. This cannot be undone.'
-              : 'This will delete every client, every project, every payment, every document, every meeting, every lead, every inquiry, every campaign, every task, and every roadmap item. Admin users, agency settings, and team members survive. This cannot be undone.'
+              ? 'Deletes every inquiry and lead. Campaigns, tasks, and clients are not touched. This cannot be undone.'
+              : 'This will delete every client, every project, every payment, every document, every meeting, every lead, every inquiry, every campaign, and every task. Roadmap items, admin users, agency settings, and team members survive. This cannot be undone.'
           const cta =
             dangerAction === 'finance' ? 'Reset finance' :
             dangerAction === 'projects' ? 'Reset project data' :

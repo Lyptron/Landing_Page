@@ -8,6 +8,7 @@ import { fetchLeads, fetchCampaigns, fetchMarketingTasks, updateLead } from '@/l
 import { priorityStyle, qualityColor, followupUrgency } from '@/lib/badges'
 import Modal, { ModalSelect, ModalInput } from '@/components/ui/Modal'
 import { useChartTheme } from '@/lib/theme/chartTheme'
+import { saveFailed } from '@/lib/saveFailed'
 
 const SourceBarChart = dynamic(
   () => import('./Charts').then((m) => ({ default: m.SourceBarChart })),
@@ -74,10 +75,11 @@ export default function MarketingDashboard() {
     const updates = {
       stage: form.stage,
       priority: form.priority,
-      quality_score: Number(form.quality_score) || 50,
+      quality_score: Number(form.quality_score || 50),
       next_followup_at: form.next_followup_at || null,
     }
-    await updateLead(selectedLead.id, updates)
+    const { error } = await updateLead(selectedLead.id, updates)
+    if (saveFailed(error, 'save this lead')) { setSaving(false); return }
     setLeads(leads.map(l => l.id === selectedLead.id ? { ...l, ...updates } : l))
     setSaving(false)
     setEditModalOpen(false)

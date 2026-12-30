@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
     ],
   },
   compiler: {
-    removeConsole: process.env.NODE_ENV === 'production',
+    // Keep errors and warnings: admin screens tell people to check the console.
+    removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   experimental: {
     optimizePackageImports: ['framer-motion', 'lucide-react', 'recharts', 'gsap', '@react-three/drei'],

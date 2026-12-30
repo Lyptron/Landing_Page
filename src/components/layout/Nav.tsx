@@ -142,19 +142,12 @@ export default function Nav() {
 
   const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, id: string) => {
     setMobileMenuOpen(false)
-    // Fragment anchors (#work, #team, #hero…) only resolve on the home
-    // page. From /privacy, /terms, or any other route,
-    // navigate to `/${hash}` instead of trying to scroll to a nonexistent
-    // element on the current page.
-    if (logicalPathname !== '/') {
-      // The logo button has no href, so push manually for both buttons and anchors.
-      e.preventDefault()
-      router.push(`/${id}`)
-      return
-    }
     e.preventDefault()
+    // Most fragments (#work, #team, #hero…) only exist on the home page, but
+    // service pages have their own #cta. Scroll if it's here, else go home.
     const target = document.querySelector(id)
     if (target) target.scrollIntoView({ behavior: 'smooth' })
+    else router.push(id === '#hero' ? '/' : `/${id}`)
   }
 
   return (
@@ -208,7 +201,7 @@ export default function Nav() {
             {navItems.map((item) => (
               <a
                 key={item.name}
-                href={item.href}
+                href={`/${item.href}`}
                 onClick={(e) => handleScrollTo(e, item.href)}
                 className="relative px-4 py-2 font-body text-[13px] text-white/40 hover:text-white/80 uppercase tracking-wider transition-colors duration-300 select-none cursor-none rounded-lg hover:bg-white/4"
                 onMouseEnter={() => setCursorState('hover')}
@@ -275,7 +268,7 @@ export default function Nav() {
               {navItems.map((item, idx) => (
                 <m.a
                   key={item.name}
-                  href={item.href}
+                  href={`/${item.href}`}
                   onClick={(e) => handleScrollTo(e, item.href)}
                   className="font-display font-bold text-[clamp(28px,7vw,42px)] text-white/80 hover:text-white tracking-tight py-2 transition-colors"
                   initial={{ opacity: 0, x: -20 }}

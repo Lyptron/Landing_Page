@@ -1,21 +1,14 @@
-import { Metadata } from 'next'
 import { seoServiceContent } from '@/data/seoServiceContent'
 import ServicePageBody from '@/components/sections/ServicePageBody'
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const service = seoServiceContent
 
-export const metadata: Metadata = {
-  title: 'SEO Services — Technical SEO Audits & Organic Growth',
+export const metadata = pageMetadata({
+  title: 'SEO Services in Bengaluru — Technical Audits',
   description: 'Lyptron runs technical SEO audits, on-page optimization, and content strategy to get your site indexed, ranked, and converting on Google.',
-  alternates: { canonical: '/seo-services' },
-  openGraph: {
-    title: 'SEO Services — Lyptron',
-    description: 'Technical SEO audits, on-page optimization, and content strategy for sustainable organic growth.',
-    url: `${SITE_URL}/seo-services`,
-    type: 'website',
-  },
-}
+  path: '/seo-services',
+})
 
 const faqs = [
   {
@@ -35,6 +28,7 @@ const faqs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    breadcrumbJsonLd('SEO Services', '/seo-services'),
     {
       '@type': 'Service',
       name: 'SEO Services',
@@ -58,7 +52,7 @@ export default function SeoServicesPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} faqs={faqs} />
+      <ServicePageBody service={service} heading="SEO Services" faqs={faqs} />
     </>
   )
 }

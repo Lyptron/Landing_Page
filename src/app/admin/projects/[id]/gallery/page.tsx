@@ -6,6 +6,7 @@ import { insertGalleryImage, uploadGalleryImage } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import Modal, { ModalInput } from '@/components/ui/Modal'
 import { useProject } from '@/lib/AdminProjectContext'
+import { saveFailed } from '@/lib/saveFailed'
 
 export default function ProjectGalleryPage() {
   const { projectId, gallery, setGallery } = useProject()
@@ -41,12 +42,13 @@ export default function ProjectGalleryPage() {
       setSaving(false)
       return
     }
-    const { data } = await insertGalleryImage({
+    const { data, error } = await insertGalleryImage({
       project_id: projectId,
       title: form.title,
       image_url: imageUrl,
       week_label: form.week_label || '',
     })
+    if (saveFailed(error, 'add this image')) { setSaving(false); return }
     if (data) setGallery(prev => [...prev, data])
     setSaving(false)
     closeModal()

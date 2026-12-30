@@ -1,21 +1,14 @@
-import { Metadata } from 'next'
 import { services } from '@/data/services'
 import ServicePageBody from '@/components/sections/ServicePageBody'
+import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
 const service = services.find((s) => s.id === 'cloud-devops')!
 
-export const metadata: Metadata = {
-  title: 'Cloud Infrastructure & DevOps Services — AWS, Docker, Kubernetes',
+export const metadata = pageMetadata({
+  title: 'Cloud & DevOps Services — AWS, Docker',
   description: 'Lyptron builds resilient, auto-scaling cloud infrastructure with Docker, Kubernetes, and Terraform — wired to zero-downtime CI/CD pipelines.',
-  alternates: { canonical: '/cloud-infrastructure' },
-  openGraph: {
-    title: 'Cloud Infrastructure & DevOps Services — Lyptron',
-    description: 'Resilient cloud infrastructure and DevOps pipelines built for scale.',
-    url: `${SITE_URL}/cloud-infrastructure`,
-    type: 'website',
-  },
-}
+  path: '/cloud-infrastructure',
+})
 
 const faqs = [
   {
@@ -35,6 +28,7 @@ const faqs = [
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
+    breadcrumbJsonLd('Cloud Infrastructure & DevOps', '/cloud-infrastructure'),
     {
       '@type': 'Service',
       name: 'Cloud Infrastructure & DevOps Services',
@@ -58,7 +52,7 @@ export default function CloudInfrastructurePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} faqs={faqs} />
+      <ServicePageBody service={service} heading="Cloud Infrastructure &amp; DevOps" faqs={faqs} />
     </>
   )
 }

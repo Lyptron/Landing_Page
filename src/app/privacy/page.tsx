@@ -1,20 +1,13 @@
-import { Metadata } from 'next'
 import LegalPageBody from '@/components/sections/LegalPageBody'
+import { pageMetadata } from '@/lib/seo'
 
-const SITE_URL = 'https://lyptron.com'
-const LAST_UPDATED = 'July 2, 2026'
+const LAST_UPDATED = 'December 30, 2026'
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy — Lyptron',
+export const metadata = pageMetadata({
+  title: 'Privacy Policy',
   description: 'How Lyptron collects, uses, stores, and protects personal information submitted through our website and client engagements.',
-  alternates: { canonical: '/privacy' },
-  openGraph: {
-    title: 'Privacy Policy — Lyptron',
-    description: 'How Lyptron collects, uses, stores, and protects personal information submitted through our website and client engagements.',
-    url: `${SITE_URL}/privacy`,
-    type: 'website',
-  },
-}
+  path: '/privacy',
+})
 
 const sections = [
   {
@@ -27,7 +20,7 @@ const sections = [
   {
     heading: 'Information we collect',
     paragraphs: [
-      'Contact form submissions: When you fill out our contact form we collect your first name, last name, email address, the type of project or service you are enquiring about, and any additional details you choose to share. This information is collected solely to enable us to respond to your enquiry.',
+      'Contact form submissions: When you fill out our contact form we collect your first name, last name, email address, phone number (if you choose to give it), the type of project or service you are enquiring about, and any additional details you choose to share. This information is collected solely to enable us to respond to your enquiry.',
       'Analytics data: We use Google Analytics to understand how visitors interact with our website. This service may collect your IP address (anonymised), browser type, device type, operating system, referring URLs, pages visited, and time spent on pages. This data is collected via cookies and is aggregated — we do not use it to identify individual visitors.',
       'Client project data: During an active engagement we may receive files, documents, credentials, or business information necessary to deliver the agreed scope of work. This information is handled with strict confidentiality as described in the Confidentiality section below.',
       'Communication records: If you email us or communicate through project management tools, we retain those communications as part of the project record.',

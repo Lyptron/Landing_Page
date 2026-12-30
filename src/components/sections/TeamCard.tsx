@@ -86,6 +86,14 @@ export default function TeamCard({ member, index, dimmed, onHoverStart, onHoverE
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
         onClick={onClick}
+        role="button"
+        tabIndex={0}
+        aria-label={`View ${member.name}'s profile`}
+        onFocus={handleEnter}
+        onBlur={handleLeave}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick() }
+        }}
       >
         {/* Portrait photo */}
         <div className="absolute inset-0 bg-[#0a0a0c]">
