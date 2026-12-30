@@ -28,7 +28,7 @@ const PRICING_TIERS: {
       'Developer-Ready Handoff Documentation',
     ],
     addons: 'Motion specs, illustration, icon set',
-    accent: '#8ba4c0',
+    accent: '#c9c9cf',
     type: 'design',
   },
   {
@@ -48,7 +48,7 @@ const PRICING_TIERS: {
       'Performance Audit — Lighthouse 100',
     ],
     addons: 'AI integration, multi-language, CMS',
-    accent: '#c0a060',
+    accent: '#D6B370',
     popular: true,
     type: 'web',
   },
@@ -69,7 +69,7 @@ const PRICING_TIERS: {
       'Post-Launch Crash Monitoring',
     ],
     addons: 'Wearable sync, AR features, live maps',
-    accent: '#a0b090',
+    accent: '#c9c9cf',
     type: 'mobile',
   },
 ]
@@ -83,7 +83,7 @@ export default function Pricing() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full py-16 md:py-36 select-none overflow-hidden z-10"
+      className="relative w-full py-16 md:py-28 select-none overflow-hidden z-10"
       style={{ background: '#050505' }}
     >
       {/* Warm spotlight */}
@@ -94,7 +94,7 @@ export default function Pricing() {
             width: '80%',
             maxWidth: '1000px',
             height: '500px',
-            background: 'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255,250,235,0.03) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,250,235,0.03) 0%, transparent 70%)',
           }}
         />
       </div>
@@ -114,18 +114,18 @@ export default function Pricing() {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease: EASE }}
         >
-          <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/50">Investment</span>
+          <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/74">Investment</span>
           <h2 className="font-display font-bold text-[clamp(28px,5vw,68px)] text-white/90 tracking-[-0.04em] leading-[0.97]">
             Pricing built around your project
           </h2>
-          <p className="font-body text-[15px] md:text-[17px] text-white/35 max-w-140 leading-[1.7] mt-1">
+          <p className="font-body text-[15px] md:text-[17px] text-white/62 max-w-140 leading-[1.7] mt-1">
             No two projects are the same, so we don&apos;t force one into a fixed price tag. Tell us your scope on a free call and we&apos;ll send a clear, itemized quote within 48 hours.
           </p>
         </m.div>
 
         {/* Swipe hint — visible only where cards are a horizontal
             scroller (below lg, where it flips to a 3-col grid). */}
-        <div className="lg:hidden text-right font-mono text-[9px] text-white/25 uppercase tracking-widest mb-2 pr-6 pointer-events-none">
+        <div className="lg:hidden text-right font-mono text-[11px] text-white/50 uppercase tracking-widest mb-2 pr-6 pointer-events-none">
           Swipe →
         </div>
         {/* Cards */}
@@ -168,7 +168,7 @@ export default function Pricing() {
                 {tier.popular && (
                   <div className="flex items-center gap-1.5 mb-5">
                     <Sparkles className="w-3 h-3" style={{ color: tier.accent }} />
-                    <span className="font-mono text-[9px] tracking-[0.2em] uppercase" style={{ color: `${tier.accent}90` }}>
+                    <span className="font-mono text-[11px] tracking-[0.2em] uppercase" style={{ color: `${tier.accent}90` }}>
                       Most Popular
                     </span>
                   </div>
@@ -179,7 +179,7 @@ export default function Pricing() {
                   <h3 className="font-display font-semibold text-[20px] text-white/88 mb-2.5 tracking-tight group-hover:text-white transition-colors duration-300">
                     {tier.name}
                   </h3>
-                  <p className="font-body text-[13px] text-white/32 leading-[1.7] group-hover:text-white/42 transition-colors duration-300">
+                  <p className="font-body text-[13px] text-white/62 leading-[1.7] group-hover:text-white/95 transition-colors duration-300">
                     {tier.desc}
                   </p>
                 </div>
@@ -188,14 +188,14 @@ export default function Pricing() {
                 <div className="flex items-center gap-4 mb-6 pb-5 border-b border-white/5">
                   <div className="flex items-center gap-1.5">
                     <Users className="w-3 h-3 shrink-0" style={{ color: `${tier.accent}80` }} />
-                    <span className="font-mono text-[10px] text-white/30 tracking-wide">
+                    <span className="font-body text-[12px] text-white/70">
                       {tier.bestFor}
                     </span>
                   </div>
                   <div className="w-px h-3 bg-white/10" />
                   <div className="flex items-center gap-1.5">
                     <Clock className="w-3 h-3 shrink-0" style={{ color: `${tier.accent}80` }} />
-                    <span className="font-mono text-[10px] text-white/30 tracking-wide">
+                    <span className="font-body text-[12px] text-white/70 whitespace-nowrap">
                       {tier.timeline}
                     </span>
                   </div>
@@ -203,7 +203,7 @@ export default function Pricing() {
 
                 {/* What's included */}
                 <div className="flex-1 mb-6">
-                  <span className="font-mono text-[9px] text-white/20 uppercase tracking-[0.2em] block mb-4">
+                  <span className="font-mono text-[11px] text-white/50 uppercase tracking-[0.2em] block mb-4">
                     What&apos;s Included
                   </span>
                   <ul className="flex flex-col gap-3">
@@ -218,7 +218,7 @@ export default function Pricing() {
                         >
                           <Check className="w-2.5 h-2.5" style={{ color: tier.accent }} />
                         </div>
-                        <span className="font-body text-[13px] text-white/38 leading-tight group-hover:text-white/52 transition-colors duration-300">
+                        <span className="font-body text-[13px] text-white/62 leading-tight group-hover:text-white/95 transition-colors duration-300">
                           {feature}
                         </span>
                       </li>
@@ -227,10 +227,10 @@ export default function Pricing() {
 
                   {/* Add-ons */}
                   <div className="mt-5 pt-4 border-t border-white/[0.04]">
-                    <span className="font-mono text-[9px] text-white/16 uppercase tracking-[0.18em] block mb-1.5">
+                    <span className="font-mono text-[11px] text-white/50 uppercase tracking-[0.18em] block mb-1.5">
                       Add-ons available
                     </span>
-                    <p className="font-body text-[12px] text-white/24 leading-relaxed">
+                    <p className="font-body text-[12px] text-white/50 leading-relaxed">
                       {tier.addons}
                     </p>
                   </div>
@@ -241,11 +241,11 @@ export default function Pricing() {
                   <button
                     type="button"
                     onClick={() => openContactForm(tier.type)}
-                    className="group/btn w-full flex items-center justify-center gap-2 py-3 rounded-lg font-body font-medium text-[13px] transition-all duration-300 cursor-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
+                    className="group/btn w-full flex items-center justify-center gap-2 py-3 rounded-full font-body font-medium text-[14px] transition-all duration-300 cursor-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
                     style={{
-                      background: tier.popular ? tier.accent : 'transparent',
-                      color: tier.popular ? '#050505' : 'rgba(255,255,255,0.45)',
-                      border: `1px solid ${tier.popular ? tier.accent : 'rgba(255,255,255,0.08)'}`,
+                      background: tier.popular ? '#ffffff' : 'transparent',
+                      color: tier.popular ? '#050505' : 'rgba(255,255,255,0.8)',
+                      border: `1px solid ${tier.popular ? '#ffffff' : 'rgba(255,255,255,0.18)'}`,
                     }}
                     onMouseEnter={(e) => {
                       setCursorState('hover')
@@ -257,8 +257,8 @@ export default function Pricing() {
                     onMouseLeave={(e) => {
                       setCursorState('default')
                       if (!tier.popular) {
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'
-                        e.currentTarget.style.color = 'rgba(255,255,255,0.45)'
+                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.18)'
+                        e.currentTarget.style.color = 'rgba(255,255,255,0.8)'
                       }
                     }}
                   >
@@ -284,12 +284,12 @@ export default function Pricing() {
               <h4 className="font-display font-bold text-[22px] text-white/85">
                 Need something bigger?
               </h4>
-              <p className="font-body text-[15px] text-white/35 leading-[1.7]">
+              <p className="font-body text-[15px] text-white/62 leading-[1.7]">
                 Complex AI integrations, multi-platform launches, or enterprise-grade systems — we scope custom projects to match your exact needs. No cookie-cutter solutions.
               </p>
               <div className="flex flex-wrap gap-4 mt-1">
                 {['Custom AI Pipelines', 'Multi-Platform', 'Enterprise SLA', 'Dedicated Team'].map(tag => (
-                  <span key={tag} className="font-mono text-[10px] text-white/25 tracking-wider uppercase">
+                  <span key={tag} className="font-mono text-[11px] text-white/50 tracking-wider uppercase">
                     {tag}
                   </span>
                 ))}
@@ -298,7 +298,7 @@ export default function Pricing() {
             <button
               type="button"
               onClick={() => openContactForm()}
-              className="group/btn shrink-0 flex items-center gap-2.5 px-7 py-3.5 rounded-lg font-body font-medium text-[13px] text-white/70 transition-all duration-300 cursor-none hover:text-white hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
+              className="group/btn shrink-0 flex items-center gap-2.5 px-7 py-3.5 rounded-full font-body font-medium text-[14px] text-white/70 transition-all duration-300 cursor-none hover:text-white hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
               style={{ border: '1px solid rgba(255,255,255,0.08)' }}
               onMouseEnter={() => setCursorState('hover')}
               onMouseLeave={() => setCursorState('default')}
@@ -311,8 +311,8 @@ export default function Pricing() {
 
         {/* Trust note */}
         <div className="mt-8 text-center">
-          <p className="font-body text-[13px] text-white/20 leading-relaxed">
-            Every engagement starts with a <span className="text-white/40">free 30-minute scoping call</span>. We only take projects we can deliver with excellence.
+          <p className="font-body text-[13px] text-white/50 leading-relaxed">
+            Every engagement starts with a <span className="text-white/62">free 30-minute scoping call</span>. We only take projects we can deliver with excellence.
           </p>
         </div>
 

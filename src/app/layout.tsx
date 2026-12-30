@@ -263,7 +263,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // Font variables must sit on <html>: --font-display is resolved at :root, so
+    // with them on <body> it was empty and every heading fell back to Inter.
+    <html lang="en" className={`${satoshi.variable} ${inter.variable} ${ibmPlexMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Warm DNS + TLS to Google Analytics before its script tag actually runs. */}
         {GA_ID && (
@@ -280,7 +282,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${satoshi.variable} ${inter.variable} ${ibmPlexMono.variable} bg-bg text-[--text-primary] antialiased`}>
+      <body className="bg-bg text-[--text-primary] antialiased">
         {/* LazyMotion + domAnimation lets the marketing pages' <m.* /> components
             ship only the basic animation features instead of the full motion bundle.
             Admin/client portal pages that use <motion.* /> directly are unaffected. */}

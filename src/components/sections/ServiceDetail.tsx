@@ -90,14 +90,14 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
           <div className="relative z-10">
             {/* Header / Close */}
             <div className="flex items-center justify-between pb-6 border-b border-white/6 mb-8">
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/62">
                 {service.number} &bull; Capability Details
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close service details"
-                className="p-2 rounded-full border border-white/10 hover:bg-white/5 text-white/60 hover:text-white transition-all cursor-none"
+                className="p-2 rounded-full border border-white/10 hover:bg-white/5 text-white/74 hover:text-white transition-all cursor-none"
                 onMouseEnter={() => setCursorState('hover')}
                 onMouseLeave={() => setCursorState('default')}
               >
@@ -115,14 +115,14 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
               </h2>
             </div>
 
-            <p className="font-body text-[15px] text-white/30 leading-relaxed mb-4 border-b border-white/4 pb-6">
+            <p className="font-body text-[15px] text-white/62 leading-relaxed mb-4 border-b border-white/8 pb-6">
               {service.desc}
             </p>
 
             {pageHref && (
               <Link
                 href={pageHref}
-                className="inline-flex items-center gap-1.5 mb-8 font-mono text-[11px] text-white/40 hover:text-white/70 uppercase tracking-wider transition-colors"
+                className="inline-flex items-center gap-1.5 mb-8 font-mono text-[11px] text-white/62 hover:text-white/95 uppercase tracking-wider transition-colors"
               >
                 View full {service.name} page &rarr;
               </Link>
@@ -134,12 +134,12 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
               {/* Left: Stack & Results */}
               <div className="md:col-span-6 flex flex-col gap-8">
                 <div>
-                  <h4 className="font-mono text-[10px] text-white/20 uppercase tracking-wider block mb-4 border-b border-white/4 pb-2">Tech Stack</h4>
+                  <h4 className="font-mono text-[11px] text-white/50 uppercase tracking-wider block mb-4 border-b border-white/8 pb-2">Tech Stack</h4>
                   <div className="flex flex-wrap gap-2">
                     {service.stack.map((item) => (
                       <span
                         key={item}
-                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/8 bg-white/2 font-mono text-[10px] text-white/50 tracking-wider uppercase hover:border-white/15 transition-colors"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/8 bg-white/2 font-mono text-[11px] text-white/74 tracking-wider uppercase hover:border-white/15 transition-colors"
                       >
                         <TechIcon name={item} size={13} className="shrink-0" />
                         {item}
@@ -149,7 +149,7 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
                 </div>
 
                 {service.works.length > 0 && <div>
-                  <h4 className="font-mono text-[10px] text-white/20 uppercase tracking-wider block mb-4 border-b border-white/4 pb-2">From Our Work</h4>
+                  <h4 className="font-mono text-[11px] text-white/50 uppercase tracking-wider block mb-4 border-b border-white/8 pb-2">From Our Work</h4>
                   <div className="flex flex-col gap-4">
                     {service.works.map((work) => (
                       <div
@@ -162,10 +162,10 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
                       >
                         <div className="flex justify-between items-center mb-1.5">
                           <h5 className="font-display font-semibold text-[15px] text-white/80">{work.name}</h5>
-                          <span className="font-mono text-[9px] text-white/25 uppercase tracking-wider">{work.badge}</span>
+                          <span className="font-mono text-[11px] text-white/50 uppercase tracking-wider">{work.badge}</span>
                         </div>
-                        <p className="font-body text-[13px] text-white/25 mb-3 leading-relaxed">{work.desc}</p>
-                        <span className="font-mono text-[11px] text-white/50 tracking-wide uppercase">{work.result}</span>
+                        <p className="font-body text-[13px] text-white/50 mb-3 leading-relaxed">{work.desc}</p>
+                        <span className="font-mono text-[11px] text-white/74 tracking-wide uppercase">{work.result}</span>
                       </div>
                     ))}
                   </div>
@@ -175,12 +175,12 @@ export default function ServiceDetail({ service, onClose }: ServiceDetailProps) 
               {/* Right: Deliverables */}
               <div className="md:col-span-6 flex flex-col gap-8">
                 <div>
-                  <h4 className="font-mono text-[10px] text-white/20 uppercase tracking-wider block mb-4 border-b border-white/4 pb-2">Deliverables & Benefits</h4>
+                  <h4 className="font-mono text-[11px] text-white/50 uppercase tracking-wider block mb-4 border-b border-white/8 pb-2">Deliverables & Benefits</h4>
                   <div className="flex flex-col gap-5">
                     {service.helps.map((help) => (
                       <div key={help} className="flex gap-3 items-start">
-                        <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-white/25" />
-                        <span className="font-body text-[14px] text-white/35 leading-relaxed">{help}</span>
+                        <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-white/50" />
+                        <span className="font-body text-[14px] text-white/62 leading-relaxed">{help}</span>
                       </div>
                     ))}
                   </div>

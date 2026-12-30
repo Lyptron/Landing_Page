@@ -38,20 +38,20 @@ function DeviceMockup({ project }: { project: typeof projects[0] }) {
           boxShadow: '0 40px 80px -20px rgba(255,255,255,0.02), 0 24px 48px rgba(0,0,0,0.5)',
         }}
       >
-        <div className="h-9 w-full bg-white/1 border-b border-white/4 flex items-center px-4 select-none shrink-0">
+        <div className="h-9 w-full bg-white/1 border-b border-white/8 flex items-center px-4 select-none shrink-0">
           <div className="flex gap-1.5">
             <div className="w-1.5 h-1.5 rounded-full bg-white/12" />
             <div className="w-1.5 h-1.5 rounded-full bg-white/8" />
             <div className="w-1.5 h-1.5 rounded-full bg-white/6" />
           </div>
-          <span className="ml-3 font-mono text-[9px] text-white/25 truncate">{displayUrl}</span>
+          <span className="ml-3 font-mono text-[11px] text-white/50 truncate">{displayUrl}</span>
         </div>
         <div className="flex-1 w-full bg-[#0f0f11] relative overflow-hidden">
           {project.image ? (
             <ScrollPreview image={project.image} video={project.video} alt={`${project.name} preview`} sizes="(max-width: 1024px) 100vw, 50vw" imageClassName={project.url ? undefined : 'object-contain'} />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="font-display font-bold text-3xl text-white/25">{project.name}</span>
+              <span className="font-display font-bold text-3xl text-white/50">{project.name}</span>
             </div>
           )}
           {project.url && (
@@ -68,7 +68,7 @@ function TimelineDivider({ number }: { number: string }) {
   const inView = useInView(ref, { once: true, margin: '-40px' })
 
   return (
-    <div ref={ref} className="flex items-center gap-4 my-16 md:my-24">
+    <div ref={ref} className="flex items-center gap-4 my-12 md:my-16">
       <m.div
         className="h-px flex-1 origin-left"
         style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.06), transparent)' }}
@@ -77,7 +77,7 @@ function TimelineDivider({ number }: { number: string }) {
         transition={{ duration: 1.2, ease: EASE }}
       />
       <m.span
-        className="font-mono text-[10px] text-white/15 tracking-widest"
+        className="font-mono text-[11px] text-white/50 tracking-widest"
         initial={{ opacity: 0, scale: 0.5 }}
         animate={inView ? { opacity: 1, scale: 1 } : {}}
         transition={{ duration: 0.5, delay: 0.8, ease: EASE }}
@@ -157,7 +157,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
             animate={infoInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <span className="font-mono text-[11px] font-medium tracking-[0.2em] text-white/40 uppercase">
+            <span className="font-mono text-[11px] font-medium tracking-[0.2em] text-white/62 uppercase">
               {project.number}
             </span>
             <m.div
@@ -166,7 +166,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
               animate={infoInView ? { scaleX: 1 } : {}}
               transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
             />
-            <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/25">
+            <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white/50">
               {project.type}
             </span>
           </m.div>
@@ -183,7 +183,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
 
           {/* Description — fade */}
           <m.p
-            className="font-body text-[15px] text-white/30 leading-relaxed max-w-120 mb-6"
+            className="font-body text-[15px] text-white/62 leading-relaxed max-w-120 mb-6"
             initial={{ opacity: 0, y: 16 }}
             animate={infoInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.3, ease: EASE }}
@@ -202,9 +202,9 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
               <m.div
                 key={stat.label}
                 variants={statChild}
-                className="flex flex-col gap-1.5 p-3 lg:p-4 rounded-xl border border-white/4 bg-white/1.5 hover:border-white/8 transition-colors duration-300"
+                className="flex flex-col gap-1.5 p-3 lg:p-4 rounded-xl border border-white/8 bg-white/1.5 hover:border-white/8 transition-colors duration-300"
               >
-                <span className="font-mono text-[8px] lg:text-[9px] text-white/20 uppercase tracking-widest">
+                <span className="font-mono text-[10px] lg:text-[11px] text-white/50 uppercase tracking-widest">
                   {stat.label}
                 </span>
                 <span className="font-display font-bold text-base lg:text-lg text-white/80 tabular-nums">
@@ -221,7 +221,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
             animate={infoInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.55, ease: EASE }}
           >
-            <span className="font-mono text-[12px] font-medium text-white/50 tracking-wide uppercase">
+            <span className="font-mono text-[12px] font-medium text-white/74 tracking-wide uppercase">
               {project.result}
             </span>
           </m.div>
@@ -231,7 +231,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
             {project.tags.map((tag, tIdx) => (
               <m.span
                 key={tag}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/45 tracking-wide hover:text-white/80 transition-colors duration-300 px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/14 hover:bg-white/4"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/62 tracking-wide hover:text-white/95 transition-colors duration-300 px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/14 hover:bg-white/4"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={infoInView ? { opacity: 1, scale: 1 } : {}}
                 transition={{ duration: 0.4, delay: 0.6 + tIdx * 0.06, ease: [0.34, 1.56, 0.64, 1] }}
@@ -257,7 +257,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
                   rel="noopener noreferrer"
                   onMouseEnter={() => setCursorState('cta')}
                   onMouseLeave={() => setCursorState('default')}
-                  className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/40 hover:text-white/70 transition-colors"
+                  className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/62 hover:text-white/95 transition-colors"
                 >
                   {l.label}
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -269,7 +269,7 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
                 aria-label={`Discuss a project like ${project.name}`}
                 onMouseEnter={() => setCursorState('cta')}
                 onMouseLeave={() => setCursorState('default')}
-                className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/30 hover:text-white/70 transition-colors"
+                className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/62 hover:text-white/95 transition-colors"
               >
                 Discuss a project
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -289,7 +289,7 @@ export default function Work() {
 
   return (
     <section
-      className="relative w-full select-none overflow-hidden z-10 py-16 md:py-36 lg:py-44"
+      className="relative w-full select-none overflow-hidden z-10 py-16 md:py-28"
       style={{ background: '#050505' }}
     >
       {/* Spotlight */}
@@ -300,7 +300,7 @@ export default function Work() {
             width: '70%',
             maxWidth: '900px',
             height: '400px',
-            background: 'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255,250,235,0.03) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,250,235,0.03) 0%, transparent 70%)',
           }}
         />
       </div>
@@ -309,7 +309,7 @@ export default function Work() {
       <div className="absolute inset-0 opacity-[0.018] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.75%22 numOctaves=%224%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }} />
 
       {/* Header — word-by-word */}
-      <div ref={headerRef} className="w-full px-6 md:px-12 lg:px-30 mb-20 md:mb-28 lg:mb-36">
+      <div ref={headerRef} className="w-full px-6 md:px-12 lg:px-30 mb-14 md:mb-20">
         <m.div
           className="h-px w-full mb-10 origin-left"
           style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.06) 50%, transparent)' }}
@@ -320,7 +320,7 @@ export default function Work() {
 
         <div className="flex flex-col gap-6">
           <m.span
-            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/50"
+            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/74"
             initial={{ opacity: 0, y: 12 }}
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
@@ -338,7 +338,7 @@ export default function Work() {
           </m.h2>
 
           <m.p
-            className="font-body text-[15px] md:text-[17px] text-white/30 max-w-130 leading-[1.7]"
+            className="font-body text-[15px] md:text-[17px] text-white/62 max-w-130 leading-[1.7]"
             initial={{ opacity: 0, y: 20 }}
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
@@ -362,7 +362,7 @@ export default function Work() {
       </div>
 
       {/* Bottom bar */}
-      <div className="w-full px-6 md:px-12 lg:px-30 mt-24 md:mt-32 lg:mt-40">
+      <div className="w-full px-6 md:px-12 lg:px-30 mt-14 md:mt-20">
         <m.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -377,10 +377,10 @@ export default function Work() {
               onMouseLeave={() => setCursorState('default')}
               className="group/btn cursor-none flex items-center gap-3 px-7 py-3 rounded-full border border-white/[0.07] hover:border-white/15 hover:bg-white/2 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
             >
-              <span className="font-mono text-[13px] text-white/35 group-hover/btn:text-white/60 tracking-[0.02em] transition-colors duration-300">
+              <span className="font-mono text-[13px] text-white/62 group-hover/btn:text-white/95 tracking-[0.02em] transition-colors duration-300">
                 Discuss your project
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-white/25 group-hover/btn:text-white/50 group-hover/btn:translate-x-0.5 transition-all duration-300" />
+              <ArrowRight className="w-3.5 h-3.5 text-white/50 group-hover/btn:text-white/95 group-hover/btn:translate-x-0.5 transition-all duration-300" />
             </button>
           </div>
         </m.div>

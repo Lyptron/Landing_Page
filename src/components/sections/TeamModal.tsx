@@ -125,7 +125,7 @@ export default function TeamModal({ member, onClose }: TeamModalProps) {
               onMouseEnter={() => setCursorState('cta')}
               onMouseLeave={() => setCursorState('default')}
             >
-              <X className="w-4 h-4 text-white/50 group-hover:text-white/80 transition-colors" aria-hidden="true" />
+              <X className="w-4 h-4 text-white/74 group-hover:text-white/95 transition-colors" aria-hidden="true" />
             </button>
 
             {/* Name */}
@@ -134,7 +134,7 @@ export default function TeamModal({ member, onClose }: TeamModalProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.5, ease: 'easeOut' }}
             >
-              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/35 mb-4 block">
+              <span className="font-mono text-[11px] tracking-[0.2em] uppercase text-white/62 mb-4 block">
                 {member.role}
               </span>
               <h2 id={titleId} className="font-display font-bold text-3xl md:text-4xl text-white/90 tracking-[-0.03em] leading-none mb-8">
@@ -149,7 +149,7 @@ export default function TeamModal({ member, onClose }: TeamModalProps) {
               transition={{ delay: 0.3, duration: 0.5, ease: 'easeOut' }}
               className="mb-10"
             >
-              <p className="font-body text-[14px] text-white/30 leading-relaxed">
+              <p className="font-body text-[14px] text-white/62 leading-relaxed">
                 {member.bio}
               </p>
             </m.div>
@@ -162,12 +162,12 @@ export default function TeamModal({ member, onClose }: TeamModalProps) {
               className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6"
             >
               <div>
-                <span className="font-mono text-[10px] tracking-[0.15em] uppercase text-white/25 mb-4 block border-b border-white/5 pb-2">
+                <span className="font-mono text-[11px] tracking-[0.15em] uppercase text-white/50 mb-4 block border-b border-white/8 pb-2">
                   Core Disciplines
                 </span>
                 <ul className="flex flex-col gap-3">
                   {member.skills.map((skill) => (
-                    <li key={skill} className="font-body text-[13px] text-white/50 flex items-center gap-2">
+                    <li key={skill} className="font-body text-[13px] text-white/74 flex items-center gap-2">
                       <span className="w-1 h-1 bg-white/20 rounded-full" />
                       {skill}
                     </li>
@@ -176,12 +176,12 @@ export default function TeamModal({ member, onClose }: TeamModalProps) {
               </div>
 
               <div>
-                <span className="font-mono text-[10px] tracking-[0.15em] uppercase text-white/25 mb-4 block border-b border-white/5 pb-2">
+                <span className="font-mono text-[11px] tracking-[0.15em] uppercase text-white/50 mb-4 block border-b border-white/8 pb-2">
                   Specializations
                 </span>
                 <ul className="flex flex-col gap-3">
                   {member.expertise.map((exp) => (
-                    <li key={exp} className="font-body text-[13px] text-white/50 flex items-center gap-2">
+                    <li key={exp} className="font-body text-[13px] text-white/74 flex items-center gap-2">
                       <span className="w-1 h-1 bg-white/20 rounded-full" />
                       {exp}
                     </li>

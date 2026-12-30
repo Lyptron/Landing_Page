@@ -105,7 +105,7 @@ export default function TeamCard({ member, index, dimmed, onHoverStart, onHoverE
               sizes="(max-width: 768px) 50vw, 20vw"
               className="object-cover object-[center_10%]"
               style={{
-                opacity:    hovered ? 1 : 0.5,
+                opacity:    hovered ? 1 : 0.85,
                 filter:     hovered ? 'none' : 'grayscale(100%)',
                 transform:  hovered ? 'scale(1.08)' : 'scale(1)',
                 transition: 'opacity 0.65s ease, filter 0.65s ease, transform 0.9s cubic-bezier(0.16,1,0.3,1)',
@@ -118,7 +118,7 @@ export default function TeamCard({ member, index, dimmed, onHoverStart, onHoverE
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'linear-gradient(to top, #0a0a0c 0%, rgba(10,10,12,0.5) 45%, transparent 100%)',
+            background: 'linear-gradient(to top, #0a0a0c 0%, rgba(10,10,12,0.82) 26%, transparent 62%)',
             opacity: hovered ? 0.85 : 0.95,
             transition: 'opacity 0.5s ease',
           }}
@@ -138,14 +138,14 @@ export default function TeamCard({ member, index, dimmed, onHoverStart, onHoverE
             transition: 'transform 0.5s cubic-bezier(0.16,1,0.3,1)',
           }}
         >
-          <span className="font-mono text-[9px] tracking-[0.22em] uppercase text-white/38 mb-2">
+          <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-white/62 mb-2">
             {member.role}
           </span>
 
           <h3
-            className="font-mono font-bold leading-tight"
+            className="font-display font-bold leading-tight"
             style={{
-              fontSize: 'clamp(14px, 1.4vw, 18px)',
+              fontSize: 'clamp(16px, 1.5vw, 20px)',
               letterSpacing: '-0.02em',
               color:      hovered ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.82)',
               transition: 'color 0.3s ease',
@@ -162,8 +162,8 @@ export default function TeamCard({ member, index, dimmed, onHoverStart, onHoverE
               transition: 'opacity 0.35s ease 0.08s, transform 0.4s cubic-bezier(0.16,1,0.3,1) 0.08s',
             }}
           >
-            <span className="font-mono text-[9px] tracking-widest uppercase text-white/45">View Profile</span>
-            <ArrowUpRight className="w-3 h-3 text-white/38" />
+            <span className="font-mono text-[11px] tracking-widest uppercase text-white/62">View Profile</span>
+            <ArrowUpRight className="w-3 h-3 text-white/62" />
           </div>
         </div>
       </div>

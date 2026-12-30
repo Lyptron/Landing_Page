@@ -28,7 +28,7 @@ export default function Services() {
             width: '70%',
             maxWidth: '900px',
             height: '400px',
-            background: 'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255,250,235,0.03) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,250,235,0.03) 0%, transparent 70%)',
           }}
         />
       </div>
@@ -39,7 +39,7 @@ export default function Services() {
       {/* Section intro */}
       <div
         ref={headerRef}
-        className="relative z-10 w-full px-6 md:px-12 lg:px-30 pt-32 md:pt-40 pb-12 md:pb-16"
+        className="relative z-10 w-full px-6 md:px-12 lg:px-30 pt-16 md:pt-28 pb-12 md:pb-16"
       >
         <m.div
           className="h-px w-full mb-10 origin-left"
@@ -51,7 +51,7 @@ export default function Services() {
 
         <div className="flex flex-col gap-6">
           <m.span
-            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/50"
+            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/74"
             initial={{ opacity: 0, y: 12 }}
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
@@ -69,7 +69,7 @@ export default function Services() {
           </m.h2>
 
           <m.p
-            className="font-body text-[15px] md:text-[17px] text-white/30 max-w-130 leading-[1.7]"
+            className="font-body text-[15px] md:text-[17px] text-white/62 max-w-130 leading-[1.7]"
             initial={{ opacity: 0, y: 16 }}
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
@@ -81,7 +81,7 @@ export default function Services() {
 
       {/* Swipe hint — only shown where the layout is a horizontal
           scroller (below md, where it flips to a stacked column). */}
-      <div className="md:hidden text-right font-mono text-[9px] text-white/25 uppercase tracking-widest mb-2 pr-6 pointer-events-none">
+      <div className="md:hidden text-right font-mono text-[11px] text-white/50 uppercase tracking-widest mb-2 pr-6 pointer-events-none">
         Swipe →
       </div>
       {/* Story chapters — stacked sticky cards */}
@@ -99,7 +99,7 @@ export default function Services() {
       {/* Bottom stats bar */}
       <div className="relative z-10 w-full px-6 md:px-12 lg:px-30 py-12 md:py-20">
         <div className="flex flex-col md:flex-row items-center justify-end gap-8 pt-8 border-t border-white/6">
-          <p className="font-body text-sm text-white/20 text-center md:text-right max-w-sm">
+          <p className="font-body text-sm text-white/50 text-center md:text-right max-w-sm">
             Every project starts with scope, timeline and price agreed in writing.
           </p>
         </div>

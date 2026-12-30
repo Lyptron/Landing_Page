@@ -125,7 +125,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
             width: '80%',
             maxWidth: '1000px',
             height: '600px',
-            background: 'radial-gradient(ellipse 100% 100% at 50% 20%, rgba(192,160,96,0.04) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(192,160,96,0.04) 0%, transparent 70%)',
           }}
         />
       </div>
@@ -138,7 +138,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
         {/* Left: Messaging — word-by-word build */}
         <div ref={headlineRef} className="flex flex-col gap-6">
           <m.span
-            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/50"
+            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/74"
             initial={{ opacity: 0, y: 12 }}
             animate={headlineInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
@@ -156,7 +156,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
               Have an idea?
             </m.span>{' '}
             <m.span
-              className="text-white/45 inline-block"
+              className="text-white/90 inline-block"
               initial={{ opacity: 0, y: 20 }}
               animate={headlineInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
@@ -174,7 +174,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
           </h2>
 
           <m.p
-            className="font-body text-[15px] md:text-[17px] text-white/60 leading-[1.7] max-w-md"
+            className="font-body text-[15px] md:text-[17px] text-white/74 leading-[1.7] max-w-md"
             initial={{ opacity: 0, y: 20 }}
             animate={headlineInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.6, ease: EASE }}
@@ -188,7 +188,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
             {TRUST_POINTS.map((point, i) => (
               <m.div
                 key={point.text}
-                className="flex items-center gap-2 text-white/55"
+                className="flex items-center gap-2 text-white/74"
                 initial={{ opacity: 0, scale: 0.5, y: 10 }}
                 animate={headlineInView ? { opacity: 1, scale: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.8 + i * 0.12, ease: SPRING }}
@@ -206,7 +206,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
             animate={headlineInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, delay: 1.1, ease: EASE }}
           >
-            <p className="font-body text-[14px] text-white/50 leading-relaxed">
+            <p className="font-body text-[14px] text-white/74 leading-relaxed">
               Apps, websites, 3D and marketing from <span className="text-white/75">one team in Bengaluru</span>. We respond within 24 hours.
             </p>
           </m.div>
@@ -233,7 +233,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
             <div role="status" className="relative z-10 flex flex-col items-start gap-4 py-6">
               <CheckCircle2 className="w-8 h-8 text-green" aria-hidden="true" />
               <h3 className="font-display font-semibold text-[22px] text-white/90">Thanks, we&apos;ve got your enquiry.</h3>
-              <p className="font-body text-[15px] text-white/60 leading-[1.7]">
+              <p className="font-body text-[15px] text-white/74 leading-[1.7]">
                 We&apos;ll reply to {formData.email.trim()} within 24 hours. In a hurry? Call{' '}
                 <a href={CONTACT_PHONE_HREF} className="text-white/85 underline underline-offset-4 whitespace-nowrap">{CONTACT_PHONE}</a>
                 {' '}or <a href={mailtoHref} className="text-white/85 underline underline-offset-4">email us a copy</a>.
@@ -251,7 +251,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
               Book your free call
             </m.h3>
             <m.p
-              className="font-body text-[13px] text-white/55"
+              className="font-body text-[13px] text-white/74"
               initial={{ opacity: 0 }}
               animate={formInView ? { opacity: 1 } : {}}
               transition={{ duration: 0.5, delay: 0.5, ease: EASE }}
@@ -276,7 +276,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
                 animate={formInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.5, delay: 0.5, ease: EASE }}
               >
-                <label htmlFor="cta-first-name" className="font-mono text-[10px] text-white/60 tracking-widest uppercase">First Name</label>
+                <label htmlFor="cta-first-name" className="font-mono text-[11px] text-white/74 tracking-widest uppercase">First Name</label>
                 <input
                   id="cta-first-name"
                   name="firstName"
@@ -295,7 +295,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
                 animate={formInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.5, delay: 0.55, ease: EASE }}
               >
-                <label htmlFor="cta-last-name" className="font-mono text-[10px] text-white/60 tracking-widest uppercase">Last Name</label>
+                <label htmlFor="cta-last-name" className="font-mono text-[11px] text-white/74 tracking-widest uppercase">Last Name</label>
                 <input
                   id="cta-last-name"
                   name="lastName"
@@ -316,7 +316,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
               animate={formInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.6, ease: EASE }}
             >
-              <label htmlFor="cta-email" className="font-mono text-[10px] text-white/60 tracking-widest uppercase">Email</label>
+              <label htmlFor="cta-email" className="font-mono text-[11px] text-white/74 tracking-widest uppercase">Email</label>
               <input
                 id="cta-email"
                 name="email"
@@ -337,7 +337,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
               animate={formInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.6, ease: EASE }}
             >
-              <label htmlFor="cta-phone" className="font-mono text-[10px] text-white/60 tracking-widest uppercase">Phone <span className="text-white/40">(optional)</span></label>
+              <label htmlFor="cta-phone" className="font-mono text-[11px] text-white/74 tracking-widest uppercase">Phone <span className="text-white/62">(optional)</span></label>
               <input
                 id="cta-phone"
                 name="phone"
@@ -357,7 +357,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
               animate={formInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.65, ease: EASE }}
             >
-              <label htmlFor="cta-project-type" className="font-mono text-[10px] text-white/60 tracking-widest uppercase">What are you building?</label>
+              <label htmlFor="cta-project-type" className="font-mono text-[11px] text-white/74 tracking-widest uppercase">What are you building?</label>
               <div className="relative">
                 <select
                   id="cta-project-type"
@@ -369,13 +369,13 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
                   onMouseEnter={() => setCursorState('hover')}
                   onMouseLeave={() => setCursorState('default')}
                 >
-                  <option value="" disabled className="bg-surface text-white/20">Select a project type</option>
+                  <option value="" disabled className="bg-surface text-white/50">Select a project type</option>
                   {PROJECT_TYPES.map((t) => (
                     <option key={t.value} value={t.value} className="bg-surface text-white/80">{t.label}</option>
                   ))}
                 </select>
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg className="w-4 h-4 text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>
+                  <svg className="w-4 h-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>
                 </div>
               </div>
             </m.div>
@@ -386,7 +386,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
               animate={formInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.7, ease: EASE }}
             >
-              <label htmlFor="cta-description" className="font-mono text-[10px] text-white/60 tracking-widest uppercase">Tell us more <span className="text-white/40">(optional)</span></label>
+              <label htmlFor="cta-description" className="font-mono text-[11px] text-white/74 tracking-widest uppercase">Tell us more <span className="text-white/62">(optional)</span></label>
               <textarea
                 id="cta-description"
                 name="description"
@@ -418,7 +418,7 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
             </m.div>
 
             <m.p
-              className="font-body text-[11px] text-white/50 text-center mt-1"
+              className="font-body text-[11px] text-white/74 text-center mt-1"
               initial={{ opacity: 0 }}
               animate={formInView ? { opacity: 1 } : {}}
               transition={{ duration: 0.5, delay: 0.9, ease: EASE }}

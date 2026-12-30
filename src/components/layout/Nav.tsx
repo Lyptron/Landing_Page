@@ -155,7 +155,7 @@ export default function Nav() {
       <m.header
         className={`fixed top-0 left-0 right-0 z-100 transition-all duration-500 ${
           scrolled
-            ? 'h-16 bg-[rgba(5,5,5,0.85)] border-b border-white/5 backdrop-blur-sm'
+            ? 'h-16 bg-[rgba(5,5,5,0.85)] border-b border-white/8 backdrop-blur-sm'
             : 'h-18 bg-transparent border-b border-transparent'
         }`}
         initial={{ y: -100, opacity: 0 }}
@@ -203,7 +203,7 @@ export default function Nav() {
                 key={item.name}
                 href={`/${item.href}`}
                 onClick={(e) => handleScrollTo(e, item.href)}
-                className="relative px-4 py-2 font-body text-[13px] text-white/40 hover:text-white/80 uppercase tracking-wider transition-colors duration-300 select-none cursor-none rounded-lg hover:bg-white/4"
+                className="relative px-4 py-2 font-body text-[13px] text-white/62 hover:text-white/95 uppercase tracking-wider transition-colors duration-300 select-none cursor-none rounded-lg hover:bg-white/4"
                 onMouseEnter={() => setCursorState('hover')}
                 onMouseLeave={() => setCursorState('default')}
               >
@@ -230,7 +230,7 @@ export default function Nav() {
           {/* Mobile toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-white/60 hover:text-white cursor-none transition-colors"
+            className="md:hidden p-2 text-white/74 hover:text-white cursor-none transition-colors"
             aria-label="Toggle menu"
             onMouseEnter={() => setCursorState('hover')}
             onMouseLeave={() => setCursorState('default')}
@@ -257,7 +257,7 @@ export default function Nav() {
             <div className="fixed top-0 left-0 right-0 h-18 flex items-center justify-end px-6">
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-2 text-white/60 hover:text-white"
+                className="p-2 text-white/74 hover:text-white"
                 aria-label="Close menu"
               >
                 <X className="w-5 h-5" aria-hidden="true" />

@@ -26,7 +26,7 @@ function StoryBeat({ beat }: { beat: typeof STORY_BEATS[0] }) {
   const inView = useInView(ref, { once: true, margin: '-20px' })
 
   return (
-    <div ref={ref} className="flex flex-col items-center py-10 md:py-14">
+    <div ref={ref} className="flex flex-col items-center py-2 md:py-4">
       {/* Upper line — fades in tinted to the phase we're leaving */}
       <m.div
         className="w-px origin-top"
@@ -108,14 +108,14 @@ function PhaseRow({ step, meta }: {
         {step.number}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-10 py-14 md:py-20 relative">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-10 py-10 md:py-14 relative">
 
         {/* ── Left column ── */}
         <div className="lg:col-span-4 flex flex-col pb-10 lg:pb-0 lg:pr-10 lg:border-r lg:border-white/5">
 
           {/* Phase label */}
           <m.span
-            className="font-mono text-[10px] tracking-[0.24em] uppercase text-white/25 block mb-7"
+            className="font-mono text-[11px] tracking-[0.24em] uppercase text-white/50 block mb-7"
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : {}}
             transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
@@ -144,10 +144,10 @@ function PhaseRow({ step, meta }: {
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.38, ease: EASE }}
           >
-            <p className="font-mono text-[9px] tracking-[0.2em] uppercase mb-2" style={{ color: `${meta.color}75` }}>
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase mb-2" style={{ color: meta.color }}>
               Output
             </p>
-            <p className="font-body text-[13px] text-white/52 leading-[1.75]">
+            <p className="font-body text-[13px] text-white/74 leading-[1.75]">
               {meta.outcome}
             </p>
           </m.div>
@@ -162,8 +162,8 @@ function PhaseRow({ step, meta }: {
             {meta.tools.map((tool) => (
               <span
                 key={tool}
-                className="inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/12 transition-colors"
-                style={{ color: `${meta.color}90`, borderColor: `${meta.color}30` }}
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/12 transition-colors"
+                style={{ color: meta.color, borderColor: `${meta.color}30` }}
               >
                 <TechIcon name={tool} size={11} className="shrink-0" />
                 {tool}
@@ -177,7 +177,7 @@ function PhaseRow({ step, meta }: {
 
           {/* Description — written-on feel */}
           <m.p
-            className="font-body text-[16px] md:text-[17px] text-white/55 leading-[1.9] max-w-2xl"
+            className="font-body text-[16px] md:text-[17px] text-white/74 leading-[1.9] max-w-2xl"
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
@@ -192,7 +192,7 @@ function PhaseRow({ step, meta }: {
             animate={inView ? { opacity: 1 } : {}}
             transition={{ duration: 0.5, delay: 0.48, ease: EASE }}
           >
-            <span className="font-mono text-[9px] text-white/20 tracking-[0.24em] uppercase block mb-5">
+            <span className="font-mono text-[11px] text-white/50 tracking-[0.24em] uppercase block mb-5">
               Deliverables
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10">
@@ -209,7 +209,7 @@ function PhaseRow({ step, meta }: {
                     className="w-1 h-1 rounded-full mt-2.5 shrink-0"
                     style={{ backgroundColor: `${meta.color}70` }}
                   />
-                  <span className="font-body text-[13.5px] text-white/50 leading-snug">
+                  <span className="font-body text-[13.5px] text-white/74 leading-snug">
                     {detail}
                   </span>
                 </m.div>
@@ -230,12 +230,12 @@ function PhaseRow({ step, meta }: {
             />
             <div>
               <span
-                className="font-mono text-[9px] tracking-[0.2em] uppercase block mb-1.5"
-                style={{ color: `${meta.color}60` }}
+                className="font-mono text-[11px] tracking-[0.2em] uppercase block mb-1.5"
+                style={{ color: meta.color }}
               >
                 Why it matters
               </span>
-              <p className="font-body text-[13px] text-white/30 leading-[1.8] italic max-w-lg">
+              <p className="font-body text-[13px] text-white/62 leading-[1.8] italic max-w-lg">
                 {meta.why}
               </p>
             </div>
@@ -270,7 +270,7 @@ export default function Process() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full py-20 md:py-40 select-none overflow-hidden z-10"
+      className="relative w-full py-20 md:py-28 select-none overflow-hidden z-10"
       style={{ background: '#050505' }}
     >
       {/* Ambient glow */}
@@ -334,7 +334,7 @@ export default function Process() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-end mb-14">
               <div>
                 <m.span
-                  className="font-mono text-[11px] tracking-[0.26em] uppercase text-white/40 block mb-6"
+                  className="font-mono text-[11px] tracking-[0.26em] uppercase text-white/62 block mb-6"
                   initial={{ opacity: 0 }}
                   animate={headerInView ? { opacity: 1 } : {}}
                   transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
@@ -344,7 +344,7 @@ export default function Process() {
 
                 <h2
                   className="font-display font-bold tracking-[-0.04em] leading-[0.95]"
-                  style={{ fontSize: 'clamp(32px, 5.5vw, 72px)' }}
+                  style={{ fontSize: 'clamp(32px, 4.2vw, 58px)' }}
                 >
                   <m.span
                     className="text-white/90 inline-block"
@@ -355,7 +355,7 @@ export default function Process() {
                     How a project
                   </m.span>{' '}
                   <m.span
-                    className="text-white/25 inline-block"
+                    className="text-white/90 inline-block"
                     initial={{ opacity: 0, y: 22 }}
                     animate={headerInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 1.1, delay: 0.4, ease: EASE }}
@@ -375,7 +375,7 @@ export default function Process() {
               </div>
 
               <m.p
-                className="font-body text-[15px] md:text-[17px] text-white/32 leading-[1.8] max-w-sm lg:ml-auto lg:text-right"
+                className="font-body text-[15px] md:text-[17px] text-white/62 leading-[1.8] max-w-sm lg:ml-auto lg:text-right"
                 initial={{ opacity: 0, y: 16 }}
                 animate={headerInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
@@ -401,7 +401,7 @@ export default function Process() {
           </div>
 
           {/* ── Closing line ── */}
-          <p className="mt-16 md:mt-20 text-right font-body text-[13px] text-white/40">
+          <p className="mt-16 md:mt-20 text-right font-body text-[13px] text-white/62">
             Average delivery: 4–8 weeks from kickoff to launch.
           </p>
 

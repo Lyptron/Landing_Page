@@ -17,7 +17,7 @@ export default function Team() {
 
   return (
     <section
-      className="relative w-full py-20 md:py-36 select-none overflow-hidden z-10"
+      className="relative w-full py-20 md:py-28 select-none overflow-hidden z-10"
       style={{ background: '#050505' }}
     >
       {/* Ambient top light */}
@@ -36,7 +36,7 @@ export default function Team() {
         />
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
-            <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/42 block mb-5">
+            <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/62 block mb-5">
               The Team
             </span>
             <h2
@@ -46,7 +46,7 @@ export default function Team() {
               The people behind<br className="hidden md:block" /> the work
             </h2>
           </div>
-          <p className="font-body text-[15px] text-white/28 max-w-xs leading-[1.8] md:text-right">
+          <p className="font-body text-[15px] text-white/62 max-w-xs leading-[1.8] md:text-right">
             The leads you&apos;ll deal with, each backed by junior developers and interns.
           </p>
         </div>
@@ -68,16 +68,6 @@ export default function Team() {
           ))}
         </div>
 
-        {/* Hover hint — fades out once anyone has hovered */}
-        <p
-          className="font-mono text-[10px] text-white/18 tracking-[0.18em] uppercase text-center mt-8"
-          style={{
-            opacity: hoveredId !== null ? 0 : 1,
-            transition: 'opacity 0.4s ease',
-          }}
-        >
-          Hover to focus
-        </p>
       </div>
 
       {/* Modal */}

@@ -1,9 +1,11 @@
 'use client'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { m, useInView } from 'framer-motion'
 import { ArrowRight, Plus } from 'lucide-react'
 import { Service } from '@/types'
+import { workMedia } from '@/data/projects'
 import Footer from '../layout/Footer'
 import TechIcon from '../ui/TechIcon'
 import CTA from './CTA'
@@ -41,11 +43,11 @@ function FaqItem({ faq, index }: { faq: FAQ; index: number }) {
         className="w-full flex items-start justify-between py-6 text-left gap-10 group"
         aria-expanded={open}
       >
-        <span className="font-display font-semibold text-[15px] md:text-[16px] leading-snug text-white/60 group-hover:text-white/85 transition-colors duration-200">
+        <span className="font-display font-semibold text-[15px] md:text-[16px] leading-snug text-white/74 group-hover:text-white/95 transition-colors duration-200">
           {faq.q}
         </span>
         <Plus
-          className="w-[15px] h-[15px] text-white/22 shrink-0 mt-0.5 transition-transform duration-300"
+          className="w-[15px] h-[15px] text-white/50 shrink-0 mt-0.5 transition-transform duration-300"
           style={{ transform: open ? 'rotate(45deg)' : 'rotate(0deg)' }}
         />
       </button>
@@ -53,13 +55,26 @@ function FaqItem({ faq, index }: { faq: FAQ; index: number }) {
         className="overflow-hidden transition-all duration-300"
         style={{ maxHeight: open ? '260px' : '0px', opacity: open ? 1 : 0 }}
       >
-        <p className="font-body text-[14px] text-white/38 leading-[1.85] pb-6 pr-14 max-w-2xl">{faq.a}</p>
+        <p className="font-body text-[14px] text-white/62 leading-[1.85] pb-6 pr-14 max-w-2xl">{faq.a}</p>
       </div>
     </m.div>
   )
 }
 
+function WorkPicture({ name }: { name: string }) {
+  const media = workMedia[name]
+  if (!media) return null
+  const picture = (
+    <div className="relative aspect-16/10 rounded-xl overflow-hidden border border-white/12 bg-[#0f0f11]">
+      <Image src={media.image} alt={`${name} preview`} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]" />
+    </div>
+  )
+  if (!media.url) return picture
+  return <a href={media.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name} live site`}>{picture}</a>
+}
+
 export default function ServicePageBody({ service, heading, faqs }: ServicePageBodyProps) {
+  const heroMedia = service.works[0] ? workMedia[service.works[0].name] : undefined
   const approachRef  = useRef<HTMLElement>(null)
   const approachInView = useInView(approachRef,  { once: true, margin: '-60px' })
   const impactRef    = useRef<HTMLElement>(null)
@@ -96,21 +111,6 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
             style={{ background: 'radial-gradient(ellipse 80% 50% at 35% -10%, rgba(255,252,245,0.042) 0%, transparent 58%)' }}
           />
 
-          {/* Ghost phase number — far right, large */}
-          <div
-            aria-hidden="true"
-            className="absolute right-0 top-1/2 -translate-y-1/2 font-display font-bold select-none pointer-events-none"
-            style={{ fontSize: 'clamp(220px, 34vw, 500px)', lineHeight: 0.85 }}
-          >
-            {/* 00 — barely visible */}
-            <span style={{ color: 'rgba(255,255,255,0.05)' }}>0{service.number.slice(0, -1)}</span>
-            {/* 1–6 — semi-transparent white with soft outer glow only */}
-            <span style={{
-              color: 'rgba(255,255,255,0.26)',
-              textShadow: '0 0 80px rgba(255,255,255,0.20), 0 0 180px rgba(255,255,255,0.10), 0 0 340px rgba(255,255,255,0.05)',
-            }}>{service.number.slice(-1)}</span>
-          </div>
-
           <div className="relative">
 
             {/* Breadcrumb + phase */}
@@ -121,39 +121,38 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
               transition={{ duration: 0.7, ease: EASE }}
             >
               <nav aria-label="Breadcrumb">
-                <ol className="flex items-center gap-2 font-mono text-[10px] text-white/22 uppercase tracking-[0.16em]">
-                  <li><Link href="/" className="hover:text-white/48 transition-colors duration-200">Home</Link></li>
-                  <li aria-hidden="true" className="text-white/14">/</li>
-                  <li><Link href="/#services" className="hover:text-white/48 transition-colors duration-200">Services</Link></li>
-                  <li aria-hidden="true" className="text-white/14">/</li>
-                  <li className="text-white/38">{service.name}</li>
+                <ol className="flex items-center gap-2 font-mono text-[11px] text-white/50 uppercase tracking-[0.16em]">
+                  <li><Link href="/" className="hover:text-white/95 transition-colors duration-200">Home</Link></li>
+                  <li aria-hidden="true" className="text-white/50">/</li>
+                  <li><Link href="/#services" className="hover:text-white/95 transition-colors duration-200">Services</Link></li>
+                  <li aria-hidden="true" className="text-white/50">/</li>
+                  <li className="text-white/62">{service.name}</li>
                 </ol>
               </nav>
 
-              <div className="h-px flex-1 max-w-[80px] bg-white/8" />
-
-              <span className="font-mono text-[10px] text-white/28 uppercase tracking-[0.2em]">Phase {service.number}</span>
             </m.div>
 
-            {/* H1 — editorial, large */}
+            <div className={heroMedia ? 'grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center' : ''}>
+            <div className={heroMedia ? 'lg:col-span-6' : ''}>
+            {/* H1 */}
             <m.h1
               className="font-display font-bold text-white/95 tracking-[-0.04em] leading-[0.92] mb-10"
-              style={{ fontSize: 'clamp(38px, 8vw, 112px)' }}
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.2, delay: 0.1, ease: EASE }}
+              style={{ fontSize: 'clamp(38px, 6vw, 84px)' }}
+              initial={{ y: 24 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.9, ease: EASE }}
             >
               {heading}
             </m.h1>
 
             {/* Desc + CTAs — side by side on desktop */}
             <m.div
-              className="flex flex-col lg:flex-row lg:items-end gap-8 lg:gap-20"
+              className="flex flex-col gap-8"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
             >
-              <p className="font-body text-[16px] md:text-[18px] text-white/38 leading-[1.8] max-w-[500px] lg:max-w-[540px]">
+              <p className="font-body text-[16px] md:text-[18px] text-white/62 leading-[1.8] max-w-[500px] lg:max-w-[540px]">
                 {service.desc}
               </p>
 
@@ -166,12 +165,24 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
                 </a>
                 <Link
                   href="/#services"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/12 text-white/42 font-medium text-[13px] tracking-[0.02em] hover:border-white/22 hover:text-white/68 active:scale-[0.97] transition-all duration-200"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/12 text-white/62 font-medium text-[13px] tracking-[0.02em] hover:border-white/22 hover:text-white/95 active:scale-[0.97] transition-all duration-200"
                 >
                   All Services
                 </Link>
               </div>
             </m.div>
+            </div>
+            {heroMedia && (
+              <m.div
+                className="lg:col-span-6 relative aspect-16/10 rounded-2xl overflow-hidden border border-white/12 bg-[#0f0f11]"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
+              >
+                <Image src={heroMedia.image} alt={`${service.works[0].name}, built by Lyptron`} fill preload sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover object-top" />
+              </m.div>
+            )}
+            </div>
           </div>
         </section>
 
@@ -193,7 +204,7 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
             >
               How we do it
             </h2>
-            <p className="font-body text-[15px] text-white/32 mt-4 max-w-md leading-[1.8]">
+            <p className="font-body text-[15px] text-white/62 mt-4 max-w-md leading-[1.8]">
               {service.tagline} Here is the breakdown.
             </p>
           </m.div>
@@ -209,10 +220,10 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
                 animate={approachInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.7, delay: 0.08 + i * 0.12, ease: EASE }}
               >
-                <span className="font-mono text-[10px] text-white/20 tracking-[0.2em] block mb-6 pl-0 md:pl-8">
+                <span className="font-mono text-[11px] text-white/50 tracking-[0.2em] block mb-6 pl-0 md:pl-8">
                   0{i + 1}
                 </span>
-                <p className="font-display font-semibold text-[17px] md:text-[19px] text-white/70 leading-[1.45] tracking-[-0.01em] group-hover:text-white/85 transition-colors duration-300 md:pl-8">
+                <p className="font-display font-semibold text-[17px] md:text-[19px] text-white/70 leading-[1.45] tracking-[-0.01em] group-hover:text-white/95 transition-colors duration-300 md:pl-8">
                   {help}
                 </p>
               </m.div>
@@ -237,7 +248,7 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
             >
               From our work
             </h2>
-            <p className="font-body text-[15px] text-white/32 mt-4 max-w-md leading-[1.8]">
+            <p className="font-body text-[15px] text-white/62 mt-4 max-w-md leading-[1.8]">
               Work we have delivered.
             </p>
           </m.div>
@@ -256,27 +267,20 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
                   <div>
                     <div className="flex items-baseline gap-4 mb-3">
                       <h3
-                        className="font-display font-bold text-white/80 tracking-[-0.025em] group-hover:text-white/92 transition-colors duration-200"
+                        className="font-display font-bold text-white/80 tracking-[-0.025em] group-hover:text-white/95 transition-colors duration-200"
                         style={{ fontSize: 'clamp(22px, 2.8vw, 36px)' }}
                       >
                         {work.name}
                       </h3>
-                      <span className="font-mono text-[10px] text-white/22 uppercase tracking-widest shrink-0">{work.badge}</span>
+                      <span className="font-mono text-[11px] text-white/50 uppercase tracking-widest shrink-0">{work.badge}</span>
                     </div>
-                    <p className="font-body text-[14px] text-white/32 leading-[1.75] max-w-sm">{work.desc}</p>
+                    <p className="font-body text-[16px] text-white/65 leading-[1.7] max-w-sm">{work.desc}</p>
+                    <p className="font-display font-medium text-[16px] text-white/90 mt-4">{work.result}</p>
                   </div>
                 </div>
 
-                {/* Right: outcome — the big number */}
-                <div className="lg:border-l border-white/6 lg:pl-16 flex flex-col justify-center">
-                  <p className="font-mono text-[10px] text-white/20 uppercase tracking-[0.2em] mb-4">Outcome</p>
-                  <p
-                    className="font-display font-bold text-white/75 tracking-[-0.035em] leading-[1.0] group-hover:text-white/88 transition-colors duration-300"
-                    style={{ fontSize: 'clamp(26px, 4.5vw, 58px)' }}
-                  >
-                    {work.result}
-                  </p>
-                </div>
+                {/* Right: the work itself */}
+                <WorkPicture name={work.name} />
               </m.div>
             ))}
             <div className="border-t border-white/6" />
@@ -303,7 +307,7 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
               >
                 What this means for your business
               </h2>
-              <p className="font-body text-[15px] text-white/30 leading-[1.8]">
+              <p className="font-body text-[15px] text-white/62 leading-[1.8]">
                 This service is built for companies in exactly these situations.
               </p>
             </m.div>
@@ -318,10 +322,10 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
                   animate={forYouInView ? { opacity: 1, x: 0 } : {}}
                   transition={{ duration: 0.65, delay: 0.1 + i * 0.1, ease: EASE }}
                 >
-                  <span className="font-mono text-[10px] text-white/18 tracking-[0.15em] mt-1 shrink-0 w-6 group-hover:text-white/35 transition-colors duration-200">
+                  <span className="font-mono text-[11px] text-white/50 tracking-[0.15em] mt-1 shrink-0 w-6 group-hover:text-white/95 transition-colors duration-200">
                     0{i + 1}
                   </span>
-                  <p className="font-display font-medium text-[17px] md:text-[20px] text-white/55 leading-[1.45] tracking-[-0.01em] group-hover:text-white/78 transition-colors duration-300">
+                  <p className="font-display font-medium text-[17px] md:text-[20px] text-white/74 leading-[1.45] tracking-[-0.01em] group-hover:text-white/95 transition-colors duration-300">
                     {item}
                   </p>
                 </m.div>
@@ -342,12 +346,12 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
             animate={stackInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, ease: EASE }}
           >
-            <span className="font-mono text-[10px] text-white/25 uppercase tracking-[0.2em] shrink-0">Stack</span>
+            <span className="font-mono text-[11px] text-white/50 uppercase tracking-[0.2em] shrink-0">Stack</span>
             <div className="flex flex-wrap gap-2.5">
               {service.stack.map((item) => (
                 <span
                   key={item}
-                  className="inline-flex items-center gap-2 font-mono text-[11px] text-white/55 hover:text-white/85 uppercase tracking-[0.12em] transition-colors duration-200 cursor-default px-3.5 py-1.5 rounded-full border border-white/8 bg-white/2 hover:border-white/16 hover:bg-white/4"
+                  className="inline-flex items-center gap-2 font-mono text-[11px] text-white/74 hover:text-white/95 uppercase tracking-[0.12em] transition-colors duration-200 cursor-default px-3.5 py-1.5 rounded-full border border-white/8 bg-white/2 hover:border-white/16 hover:bg-white/4"
                 >
                   <TechIcon name={item} size={14} className="shrink-0" />
                   {item}

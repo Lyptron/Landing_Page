@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useEffect, useCallback, useState } from 'react'
+import { useRef, useEffect, useCallback } from 'react'
 import { m } from 'framer-motion'
 import ScrollPreview from '../../ui/ScrollPreview'
 
@@ -132,20 +132,6 @@ export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
   const sectionRectRef = useRef<DOMRect | null>(null)
   const glowRef = useRef<HTMLDivElement>(null)
-  const [storyStep, setStoryStep] = useState(0)
-
-  // Each teaser line needs long enough on screen to actually be read before
-  // it crossfades to the next. The real H1 is always in the DOM (just
-  // visually masked by the teasers), so slowing the reveal doesn't affect
-  // LCP crawling — it only paces the human-visible storytelling.
-  // Step 0 = "You have an ambitious vision." (lingers 2.8s before crossfade)
-  // Step 1 = "But scaling the right technology is hard." (lingers another 2.5s)
-  // Step 2 = main H1 fades in
-  useEffect(() => {
-    const timer1 = setTimeout(() => setStoryStep(1), 2800)
-    const timer2 = setTimeout(() => setStoryStep(2), 5600)
-    return () => { clearTimeout(timer1); clearTimeout(timer2) }
-  }, [])
 
   // Throttle mousemove with rAF so we only repaint once per frame instead
   // of on every pointer event.
@@ -229,7 +215,7 @@ export default function Hero() {
             width: '70%',
             maxWidth: '1100px',
             height: '600px',
-            background: 'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255,250,235,0.06) 0%, rgba(255,248,225,0.02) 40%, transparent 70%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,250,235,0.06) 0%, rgba(255,248,225,0.02) 40%, transparent 70%)',
           }}
         />
 
@@ -239,7 +225,7 @@ export default function Hero() {
           style={{
             width: '50%',
             height: '220px',
-            background: 'radial-gradient(ellipse 60% 80% at 50% 100%, rgba(255,230,180,0.06) 0%, transparent 100%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,230,180,0.06) 0%, transparent 100%)',
           }}
         />
 
@@ -252,29 +238,6 @@ export default function Hero() {
           style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.05) 0%, transparent 70%)' }}
         />
 
-        {/* Ambient SVG arc — static path, fades in with the story steps.
-            Previously used pathLength animation (stroke-dashoffset each frame)
-            which is expensive. Replaced with a simple CSS opacity transition. */}
-        <svg aria-hidden="true" focusable="false" className="hidden md:block absolute inset-x-0 top-0 w-full pointer-events-none z-10" style={{ height: '800px' }} preserveAspectRatio="none" viewBox="0 0 1440 800">
-          <path
-            d="M -100,200 C 300,200 400,100 720,100 C 1000,100 1200,400 1500,400"
-            fill="none"
-            stroke="url(#glowGradient)"
-            strokeWidth="1.5"
-            style={{
-              opacity: storyStep === 0 ? 0 : storyStep === 1 ? 0.6 : 0.9,
-              transition: 'opacity 1.8s ease',
-            }}
-          />
-          <defs>
-            <linearGradient id="glowGradient" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="rgba(255,252,245,0)" />
-              <stop offset="30%" stopColor="rgba(255,252,245,0.9)" />
-              <stop offset="70%" stopColor="rgba(255,252,245,0.9)" />
-              <stop offset="100%" stopColor="rgba(255,252,245,0)" />
-            </linearGradient>
-          </defs>
-        </svg>
       </div>
 
       {/* Mouse follow glow — a fixed-size pre-painted radial that follows the
@@ -303,67 +266,19 @@ export default function Hero() {
         {/* ── HERO TEXT BLOCK ── */}
         <div className="w-full max-w-360 mx-auto px-6 md:px-12 lg:px-20 pt-28 md:pt-44">
 
-          {/* Storytelling Headline — smooth crossfade transitions */}
-          <div className="relative min-h-30 md:min-h-45 lg:min-h-50 mb-7 w-full">
-            {/* Step 2 — main headline. Always present in the DOM so crawlers
-                and no-JS readers see the real H1 immediately; the animated
-                teasers below sit visually in front via z-index but are
-                aria-hidden so they never replace the H1 semantically. */}
-            <m.h1
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{
-                opacity: storyStep === 2 ? 1 : 0,
-                scale: storyStep === 2 ? 1 : 0.97,
-              }}
-              transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative font-display font-bold text-[clamp(28px,6.5vw,88px)] md:text-[88px] leading-[0.97] tracking-[-0.04em] z-10"
-            >
-              <span className="text-white/90">We design and build </span>
-              <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 100%)' }}>
-                digital products
-              </span>
-              <span className="text-white/30">.</span>
-            </m.h1>
+          <h1 className="font-display font-bold text-[clamp(38px,6.4vw,92px)] leading-[0.98] tracking-[-0.04em] text-white text-balance max-w-[15ch] mb-8 md:mb-10">
+            We design and build apps, websites and software.
+          </h1>
 
-            {/* Step 0 — tease line (visual only, not a heading) */}
-            <m.span
-              aria-hidden="true"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{
-                opacity: storyStep === 0 ? 1 : 0,
-                y: storyStep === 0 ? 0 : -8,
-              }}
-              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 font-display font-medium text-[clamp(24px,4.5vw,58px)] md:text-[58px] text-white/50 tracking-[-0.02em] leading-tight flex items-center pointer-events-none z-20"
-            >
-              You have an ambitious vision.
-            </m.span>
-
-            {/* Step 1 — problem line (visual only, not a heading) */}
-            <m.span
-              aria-hidden="true"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{
-                opacity: storyStep === 1 ? 1 : 0,
-                y: storyStep === 1 ? 0 : storyStep < 1 ? 10 : -8,
-              }}
-              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 font-display font-medium text-[clamp(24px,4.5vw,58px)] md:text-[58px] text-white/50 tracking-[-0.02em] leading-tight flex items-center pointer-events-none z-20"
-            >
-              But scaling the right technology is hard.
-            </m.span>
-          </div>
-
-          {/* Sub + CTAs — shown right away, not held back until the headline
-              story ends, so nobody waits 7s to find out what we do. */}
+          {/* Sub + CTAs — full width row */}
           <m.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-10 w-full pb-10 md:pb-20"
           >
-            <p className="font-body text-[15px] md:text-[17px] text-white/30 leading-[1.7] max-w-130">
-              Mobile apps, web apps, 3D websites, 3D models and marketing, from one team in Bengaluru.
+            <p className="font-body text-[15px] md:text-[17px] text-white/62 leading-[1.7] max-w-130">
+              One team in Bengaluru takes your product from first sketch to launch, then markets it.
             </p>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a href="#cta" className="relative group overflow-hidden rounded-full">
@@ -373,7 +288,7 @@ export default function Hero() {
                   <svg width="12" height="12" viewBox="0 0 14 14" fill="none" className="transition-transform duration-300 group-hover:translate-x-0.5"><path d="M2.5 7h9M7.5 3l4 4-4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 </div>
               </a>
-              <a href="#work" className="px-7 py-3 rounded-full font-medium text-[13px] text-white/35 hover:text-white/60 border border-white/[0.07] hover:border-white/12 transition-all duration-300 tracking-[0.02em]">
+              <a href="#work" className="px-7 py-3 rounded-full font-medium text-[13px] text-white/62 hover:text-white/95 border border-white/[0.07] hover:border-white/12 transition-all duration-300 tracking-[0.02em]">
                 Our Work
               </a>
             </div>
@@ -385,13 +300,13 @@ export default function Hero() {
           <m.div className="h-px w-full mb-0"
                       style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 85%, transparent)' }}
                       initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
-                      transition={{ duration: 1.8, delay: 1.6, ease: EASE }} />
+                      transition={{ duration: 1.2, delay: 0.3, ease: EASE }} />
         </div>
 
         <div className="w-full max-w-360 mx-auto px-6 md:px-12 lg:px-20 py-6 md:py-14">
           {/* Swipe hint — visible only where the strip is a horizontal
               scroller (below lg, where it flips to a 3-col grid). */}
-          <div className="lg:hidden text-right font-mono text-[9px] text-white/25 uppercase tracking-widest mb-2 pointer-events-none">
+          <div className="lg:hidden text-right font-mono text-[11px] text-white/50 uppercase tracking-widest mb-2 pointer-events-none">
             Swipe →
           </div>
           <div className="flex overflow-x-auto lg:grid lg:grid-cols-3 gap-5 pb-8 snap-x snap-mandatory scroll-hint-x" style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
@@ -407,7 +322,7 @@ export default function Hero() {
                 }}
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.2, delay: 1.8 + i * 0.2, ease: EASE }}
+                transition={{ duration: 1.2, delay: 0.35 + i * 0.12, ease: EASE }}
                 onMouseEnter={e => {
                   e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
                   e.currentTarget.style.boxShadow = '0 8px 40px rgba(0,0,0,0.3)'
@@ -430,7 +345,7 @@ export default function Hero() {
                     rel="noopener noreferrer"
                     className="ml-3 h-4.5 flex-1 max-w-30 rounded bg-white/3 flex items-center px-2 cursor-pointer hover:bg-white/6 transition-colors"
                   >
-                    <span className="font-mono text-[7px] text-white/25 truncate">{p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+                    <span className="font-mono text-[10px] text-white/50 truncate">{p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
                   </a>
                 </div>
 
@@ -448,9 +363,9 @@ export default function Hero() {
                 {/* Card footer */}
                 <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
                   <div>
-                    <h4 className="font-display font-semibold text-[14px] text-white/80 tracking-tight leading-tight group-hover:text-white/90 transition-colors duration-300">{p.title}</h4>
+                    <h2 className="font-display font-semibold text-[14px] text-white/80 tracking-tight leading-tight group-hover:text-white/95 transition-colors duration-300">{p.title}</h2>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="font-mono text-[10px] text-white/35 tracking-wider uppercase">{p.tag}</span>
+                      <span className="font-mono text-[11px] text-white/62 tracking-wider uppercase">{p.tag}</span>
                     </div>
                   </div>
                 </div>
@@ -464,13 +379,13 @@ export default function Hero() {
           <m.div className="h-px w-full mb-10"
                       style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 85%, transparent)' }}
                       initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
-                      transition={{ duration: 1.6, delay: 2.4, ease: EASE }} />
+                      transition={{ duration: 1.2, delay: 0.3, ease: EASE }} />
 
           {/* Tech stack / social proof */}
           <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                      transition={{ duration: 1.2, delay: 2.6, ease: EASE }}
+                      transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
                       className="flex flex-col sm:flex-row items-start sm:items-center justify-start gap-4 sm:gap-8">
-            <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/20 shrink-0 font-medium">Built with</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/50 shrink-0 font-medium">Built with</span>
             <div className="flex flex-wrap items-center gap-6 sm:gap-8 md:gap-10">
               {LOGOS.map(logo => (
                 <div
@@ -478,7 +393,7 @@ export default function Hero() {
                   role="img"
                   aria-label={`${logo.name} logo`}
                   title={logo.name}
-                  className="group/logo text-white/60 hover:text-white opacity-85 hover:opacity-100 transition-all duration-300 hover:scale-[1.03] cursor-default [&_svg]:w-auto [&_svg]:h-4 sm:[&_svg]:h-5"
+                  className="group/logo text-white/74 hover:text-white opacity-85 hover:opacity-100 transition-all duration-300 hover:scale-[1.03] cursor-default [&_svg]:w-auto [&_svg]:h-4 sm:[&_svg]:h-5"
                 >
                   {logo.svg}
                 </div>

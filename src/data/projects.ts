@@ -105,3 +105,10 @@ export const projects: Project[] = [
     "video": "/videos/previews/madhu-kumar.mp4"
   }
 ]
+
+/** Picture (and live link) for each project name used in services.ts `works`. */
+export const workMedia: Record<string, { image: string; url?: string }> = {
+  ...Object.fromEntries(projects.filter((p) => p.image).map((p) => [p.name, { image: p.image!, url: p.url }])),
+  Manidhay: { image: '/images/previews/manidhay.png', url: 'https://manidhay-site.web.app/' },
+  'Blocking device': { image: '/images/previews/blocking-device.png' },
+}

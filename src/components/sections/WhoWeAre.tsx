@@ -15,53 +15,42 @@ const WhoWeAreCanvas = dynamic(() => import('../canvas/WhoWeAreCanvas'), {
 const EASE = [0.22, 1, 0.36, 1] as const
 
 const PRINCIPLES = [
-  { number: '01', title: 'Screens signed off before code', desc: 'You approve each screen as a mockup before we build, as we did across Nirmaan.' },
-  { number: '02', title: 'Built for who actually uses it', desc: 'Nirmaan works in 5 languages and offline, because site engineers often have no signal.' },
-  { number: '03', title: 'Proof you can see', desc: 'Our work includes live sites you can open and a 3D model you can see.' },
-  { number: '04', title: 'Paperwork before work', desc: 'Signed scope and an NDA first, with payments tied to milestones, like 30 / 40 / 30.' },
-  { number: '05', title: 'You own what we build', desc: 'Code, designs and IP pass to you once the final payment is made.' },
+  { title: 'Screens signed off before code', desc: 'You approve each screen as a mockup before we build, as we did across Nirmaan.' },
+  { title: 'Built for who actually uses it', desc: 'Nirmaan works in 5 languages and offline, because site engineers often have no signal.' },
+  { title: 'Proof you can see', desc: 'Our work includes live sites you can open and a 3D model you can see.' },
+  { title: 'Paperwork before work', desc: 'Signed scope and an NDA first, with payments tied to milestones, like 30 / 40 / 30.' },
+  { title: 'You own what we build', desc: 'Code, designs and IP pass to you once the final payment is made.' },
 ]
 
 function PrincipleCard({ principle, index }: { principle: typeof PRINCIPLES[0]; index: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
 
-  const origins = [{ x: -60, rotate: -3 }, { x: 0, y: 40, rotate: 0 }, { x: 60, rotate: 3 }]
-  const origin = origins[index % 3]
-
   return (
     <m.div
       ref={ref}
-      className="group rounded-2xl p-6 md:p-8 transition-all duration-500 hover:bg-gold/3"
+      className={`group rounded-2xl p-6 md:p-8 ${index < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}
       style={{
-        background: 'linear-gradient(160deg, rgba(214,179,112,0.04) 0%, rgba(214,179,112,0.01) 100%)',
-        border: '1px solid rgba(214,179,112,0.1)',
+        background: 'linear-gradient(160deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%)',
+        border: '1px solid rgba(255,255,255,0.09)',
       }}
-      initial={{ opacity: 0, x: origin.x, y: origin.y || 0, rotate: origin.rotate, scale: 0.92 }}
-      animate={inView ? { opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 } : {}}
-      transition={{ duration: 1, delay: 0.1 + index * 0.15, ease: EASE }}
+      initial={{ opacity: 0, y: 24 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, delay: index * 0.08, ease: EASE }}
     >
-      <m.span
-        className="font-mono text-[10px] text-white/20 tracking-[0.2em] uppercase block mb-4"
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : {}}
-        transition={{ duration: 0.5, delay: 0.4 + index * 0.15, ease: EASE }}
-      >
-        {principle.number}
-      </m.span>
       <m.h3
-        className="font-display font-semibold text-[18px] text-white/80 tracking-tight mb-3 group-hover:text-white/90 transition-colors duration-300"
+        className="font-display font-semibold text-[21px] text-white/90 tracking-tight mb-3 group-hover:text-white/95 transition-colors duration-300"
         initial={{ opacity: 0, y: 10 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, delay: 0.5 + index * 0.15, ease: EASE }}
+        transition={{ duration: 0.6, delay: 0.1 + index * 0.08, ease: EASE }}
       >
         {principle.title}
       </m.h3>
       <m.p
-        className="font-body text-[14px] text-white/25 leading-relaxed group-hover:text-white/35 transition-colors duration-300"
+        className="font-body text-[14px] text-white/50 leading-relaxed group-hover:text-white/95 transition-colors duration-300"
         initial={{ opacity: 0, y: 8 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, delay: 0.6 + index * 0.15, ease: EASE }}
+        transition={{ duration: 0.6, delay: 0.1 + index * 0.08, ease: EASE }}
       >
         {principle.desc}
       </m.p>
@@ -93,7 +82,7 @@ export default function WhoWeAre() {
   return (
     <section
       ref={sectionRef}
-      className="relative w-full overflow-hidden py-16 md:py-40 select-none z-10"
+      className="relative w-full overflow-hidden py-16 md:py-28 select-none z-10"
       style={{ background: '#050505' }}
     >
       {/* 3D Globe — static scale, no scroll-linked zoom */}
@@ -115,7 +104,7 @@ export default function WhoWeAre() {
             width: '80%',
             maxWidth: '1000px',
             height: '500px',
-            background: 'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255,250,235,0.035) 0%, transparent 70%)',
+            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,250,235,0.035) 0%, transparent 70%)',
           }}
         />
       </div>
@@ -140,7 +129,7 @@ export default function WhoWeAre() {
           {/* Label + Headline — word-by-word build */}
           <div ref={headlineRef} className="flex flex-col gap-8">
             <m.span
-              className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/50"
+              className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/74"
               initial={{ opacity: 0, y: 12 }}
               animate={headlineInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
@@ -158,7 +147,7 @@ export default function WhoWeAre() {
                 One product,
               </m.span>{' '}
               <m.span
-                className="text-white/35 inline-block"
+                className="text-white/62 inline-block"
                 initial={{ opacity: 0, y: 16 }}
                 animate={headlineInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.2, delay: 0.5, ease: EASE }}
@@ -180,7 +169,7 @@ export default function WhoWeAre() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
             <m.p
               ref={paraLeftRef}
-              className="font-body text-[15px] md:text-[17px] text-white/30 leading-[1.7] max-w-130"
+              className="font-body text-[15px] md:text-[17px] text-white/62 leading-[1.7] max-w-130"
               initial={{ opacity: 0, x: -40 }}
               animate={paraLeftInView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 1, delay: 0.1, ease: EASE }}
@@ -189,7 +178,7 @@ export default function WhoWeAre() {
             </m.p>
             <m.p
               ref={paraRightRef}
-              className="font-body text-[15px] md:text-[17px] text-white/30 leading-[1.7] max-w-130 hidden md:block"
+              className="font-body text-[15px] md:text-[17px] text-white/62 leading-[1.7] max-w-130"
               initial={{ opacity: 0, x: 40 }}
               animate={paraRightInView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 1, delay: 0.2, ease: EASE }}
@@ -199,7 +188,7 @@ export default function WhoWeAre() {
           </div>
 
           {/* Principles — cards fan out from stacked */}
-          <div ref={principlesRef} className="hidden md:block">
+          <div ref={principlesRef}>
             <m.div
               className="h-px w-full mb-12"
               style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 85%, transparent)' }}
@@ -207,9 +196,9 @@ export default function WhoWeAre() {
               animate={principlesDividerInView ? { scaleX: 1 } : {}}
               transition={{ duration: 1.2, ease: EASE }}
             />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 md:gap-5">
               {PRINCIPLES.map((p, i) => (
-                <PrincipleCard key={p.number} principle={p} index={i} />
+                <PrincipleCard key={p.title} principle={p} index={i} />
               ))}
             </div>
           </div>
