@@ -13,6 +13,8 @@ const SERVICE_LINKS = [
   { href: '/3d-modelling', label: '3D Modelling' },
   { href: '/cloud-infrastructure', label: 'Cloud & DevOps' },
   { href: '/seo-services', label: 'SEO Services' },
+  { href: '/construction-websites-and-apps', label: 'For Construction' },
+  { href: '/website-cost-in-bengaluru', label: 'Website Cost' },
 ]
 
 const EMAIL_USER = 'hello'

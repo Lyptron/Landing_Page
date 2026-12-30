@@ -3,6 +3,22 @@ import { EMAIL_REGEX, PROJECT_TYPES } from '@/lib/contact'
 import { supabase } from '@/lib/supabase'
 import { sendWhatsAppAlert } from '@/lib/whatsappAlert'
 
+// Slows down scripted spam. Counts live in this server instance's memory, so
+// it is a speed bump, not a guarantee. The limit is generous because many
+// people on one mobile network can share an address.
+const WINDOW_MS = 10 * 60 * 1000
+const MAX_PER_WINDOW = 8
+const recent = new Map<string, number[]>()
+
+function isRateLimited(ip: string) {
+  const now = Date.now()
+  if (recent.size > 5000) recent.clear()
+  const hits = (recent.get(ip) || []).filter((t) => now - t < WINDOW_MS)
+  hits.push(now)
+  recent.set(ip, hits)
+  return hits.length > MAX_PER_WINDOW
+}
+
 /** Saves a contact-form enquiry, then alerts the team on WhatsApp. */
 export async function POST(request: NextRequest) {
   const body: unknown = await request.json().catch(() => null)
@@ -22,6 +38,9 @@ export async function POST(request: NextRequest) {
   if (!firstName || !projectType || !EMAIL_REGEX.test(email)) {
     return NextResponse.json({ error: 'Please check your name, email and project type.' }, { status: 400 })
   }
+
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+  if (ip && isRateLimited(ip)) return NextResponse.json({ error: 'Too many enquiries. Please try again later.' }, { status: 429 })
 
   // Phone and the exact service go in the description, so this needs no new
   // database columns.

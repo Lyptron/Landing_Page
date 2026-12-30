@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { stories } from '@/data/stories'
 
 const SITE_URL = 'https://lyptron.com'
 
@@ -66,6 +67,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    {
+      url: `${SITE_URL}/construction-websites-and-apps`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/website-cost-in-bengaluru`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    ...stories.map((story) => ({
+      url: `${SITE_URL}/projects/${story.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
     {
       url: `${SITE_URL}/privacy`,
       lastModified: now,

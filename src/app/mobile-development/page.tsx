@@ -6,18 +6,18 @@ const service = services.find((s) => s.id === 'mobile-dev')!
 
 export const metadata = pageMetadata({
   title: 'Mobile App Development in Bengaluru',
-  description: 'Lyptron builds high-performance iOS and Android apps with React Native and Expo — native feel, shared codebase, App Store ready.',
+  description: 'Lyptron builds iOS and Android apps with Flutter or React Native from one shared codebase, including offline use, and handles App Store and Play Store launch.',
   path: '/mobile-development',
 })
 
 const faqs = [
   {
     q: 'Do you build for both iOS and Android?',
-    a: 'Yes — we use React Native and Expo to build a single shared codebase that deploys to both iOS and Android simultaneously, cutting development time and keeping both platforms in sync.',
+    a: 'Yes. We build one shared codebase for both, in Flutter or React Native depending on what suits your app, so the two versions stay in sync.',
   },
   {
     q: 'How long does it take to build a mobile app?',
-    a: 'A focused MVP typically takes 6 to 12 weeks from scoping to App Store submission, depending on feature complexity, backend integration requirements, and design scope.',
+    a: 'It depends on what the app needs to do. We agree the features with you first, then confirm the timeline and price in writing before work begins.',
   },
   {
     q: 'Do you handle App Store and Play Store submission?',

@@ -14,6 +14,7 @@ export const projects: Project[] = [
     ],
     "facts": [],
     "url": "https://nirmaansite.com/",
+    "story": "/projects/nirmaan",
     "image": "/images/previews/nirmaan.png",
     "video": "/videos/previews/nirmaan.mp4"
   },
@@ -30,6 +31,7 @@ export const projects: Project[] = [
     ],
     "facts": [],
     "url": "https://manidhay-site.web.app/",
+    "story": "/projects/manidhay",
     "image": "/images/previews/manidhay.png",
     "video": "/videos/previews/manidhay.mp4"
   },

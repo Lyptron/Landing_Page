@@ -45,7 +45,7 @@ const PRICING_TIERS: {
       'SEO-Optimized Semantic Markup',
       'Automated Testing & QA Suite',
       'Cloud Deployment & CI/CD Pipeline',
-      'Performance Audit — Lighthouse 100',
+      'Performance Audit Before Launch',
     ],
     addons: 'AI integration, multi-language, CMS',
     accent: '#D6B370',
@@ -55,11 +55,11 @@ const PRICING_TIERS: {
   {
     name: 'Mobile App',
     tagline: 'iOS & Android from one codebase',
-    desc: 'Launch simultaneously on iOS and Android with React Native — native performance, smooth animations, and App Store ready on both platforms.',
+    desc: 'Launch on iOS and Android together with Flutter or React Native, whichever suits your app, ready for the App Store and Google Play.',
     bestFor: 'Startups targeting mobile-first users',
-    timeline: '4–8 weeks',
+    timeline: 'Depends on scope',
     features: [
-      'React Native Cross-Platform Architecture',
+      'Flutter or React Native, One Codebase',
       'Custom Native Modules & Device APIs',
       'Offline Support & Local Data Caching',
       'Push Notifications & In-App Messaging',

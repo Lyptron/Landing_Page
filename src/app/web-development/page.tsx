@@ -6,7 +6,7 @@ const service = services.find((s) => s.id === 'web-dev')!
 
 export const metadata = pageMetadata({
   title: 'Website Development in Bengaluru',
-  description: 'Lyptron builds high-performance websites with Next.js and React — engineered for sub-1s load times, clean architecture, and search visibility.',
+  description: 'Lyptron builds fast websites with Next.js and React for companies, online stores and portfolios, set up for quick loading, accessibility and search.',
   path: '/web-development',
 })
 

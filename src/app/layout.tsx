@@ -7,6 +7,7 @@ import CursorMount from '@/components/ui/CursorMount'
 import { LazyMotion, domAnimation } from 'framer-motion'
 import ScrollProgress from '@/components/layout/ScrollProgress'
 import Nav from '@/components/layout/Nav'
+import WhatsAppButton from '@/components/layout/WhatsAppButton'
 import GlowOrbs from '@/components/ui/GlowOrbs'
 import { SITE_URL, OG_IMAGE } from '@/lib/seo'
 import { CONTACT_EMAIL } from '@/lib/contact'
@@ -294,6 +295,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ScrollProgress />
               <Nav />
               {children}
+              <WhatsAppButton />
             </CursorProvider>
           </LenisProvider>
         </LazyMotion>

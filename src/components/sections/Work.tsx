@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState, useEffect } from 'react'
 import { m, useScroll, useTransform, useInView, type Variants } from 'framer-motion'
+import Link from 'next/link'
 import { projects } from '@/data/projects'
 import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
@@ -249,6 +250,17 @@ function ProjectRow({ project, index }: { project: typeof projects[0]; index: nu
             transition={{ duration: 0.6, delay: 0.7, ease: EASE }}
           >
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {project.story && (
+                <Link
+                  href={project.story}
+                  onMouseEnter={() => setCursorState('cta')}
+                  onMouseLeave={() => setCursorState('default')}
+                  className="inline-flex items-center gap-2 cursor-none font-mono text-xs tracking-wider uppercase text-white/85 hover:text-white transition-colors"
+                >
+                  Read the story
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              )}
               {[...(project.url ? [{ label: 'Visit live site', href: project.url }] : []), ...(project.links ?? [])].map((l) => (
                 <a
                   key={l.href}

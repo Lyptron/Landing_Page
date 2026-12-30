@@ -1,6 +1,7 @@
 export const CONTACT_EMAIL = 'hello@lyptron.com'
 export const CONTACT_PHONE = '+91 90365 80019'
 export const CONTACT_PHONE_HREF = 'tel:+919036580019'
+export const WHATSAPP_HREF = `https://wa.me/919036580019?text=${encodeURIComponent("Hi Lyptron, I'd like to talk about a project.")}`
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /**

@@ -32,6 +32,8 @@ export interface Project {
   // Silent scroll-through recording of the live site; plays over the image.
   video?:  string
   links?:  { label: string; href: string }[]
+  // Our own page telling the project's story.
+  story?:  string
 }
 
 export interface TeamMember {
