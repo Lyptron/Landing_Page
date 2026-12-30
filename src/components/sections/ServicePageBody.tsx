@@ -19,6 +19,9 @@ interface ServicePageBodyProps { service: Service; heading: string; faqs: FAQ[] 
 const CONTACT_TYPE: Record<string, ProjectType> = {
   'mobile-dev': 'mobile',
   'web-dev': 'web',
+  'web-apps': 'web',
+  'custom-software': 'software',
+  '3d-modelling': '3d',
   'ai-automation': 'ai',
   'ui-ux-design': 'design',
   'cloud-devops': 'cloud',

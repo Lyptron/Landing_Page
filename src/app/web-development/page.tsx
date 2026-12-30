@@ -5,8 +5,8 @@ import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
 const service = services.find((s) => s.id === 'web-dev')!
 
 export const metadata = pageMetadata({
-  title: 'Website & Web App Development in Bengaluru',
-  description: 'Lyptron builds high-performance websites and web apps with Next.js and React — engineered for sub-1s load times, clean architecture, and search visibility.',
+  title: 'Website Development in Bengaluru',
+  description: 'Lyptron builds high-performance websites with Next.js and React — engineered for sub-1s load times, clean architecture, and search visibility.',
   path: '/web-development',
 })
 

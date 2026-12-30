@@ -1,15 +1,12 @@
 'use client'
-import { useState, useRef } from 'react'
-import { AnimatePresence, m, useInView } from 'framer-motion'
+import { useRef } from 'react'
+import { m, useInView } from 'framer-motion'
 import { services } from '@/data/services'
-import { Service } from '@/types'
 import ServiceCard from './ServiceCard'
-import ServiceDetail from './ServiceDetail'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export default function Services() {
-  const [selectedService, setSelectedService] = useState<Service | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
   const headerInView = useInView(headerRef, { once: true, margin: '-60px' })
@@ -91,7 +88,6 @@ export default function Services() {
             key={service.id}
             service={service}
             index={idx}
-            onDetailClick={() => setSelectedService(service)}
           />
         ))}
       </div>
@@ -104,16 +100,6 @@ export default function Services() {
           </p>
         </div>
       </div>
-
-      {/* Detail Modal */}
-      <AnimatePresence>
-        {selectedService && (
-          <ServiceDetail
-            service={selectedService}
-            onClose={() => setSelectedService(null)}
-          />
-        )}
-      </AnimatePresence>
     </section>
   )
 }

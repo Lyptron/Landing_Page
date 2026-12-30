@@ -5,9 +5,12 @@ import { useCursor } from '../providers/CursorProvider'
 
 const SERVICE_LINKS = [
   { href: '/web-development', label: 'Web Development' },
+  { href: '/web-app-development', label: 'Web Apps' },
   { href: '/mobile-development', label: 'Mobile Apps' },
+  { href: '/custom-software-development', label: 'Custom Software' },
   { href: '/ai-automation', label: 'AI Automation' },
   { href: '/ui-ux-design', label: 'UI/UX Design' },
+  { href: '/3d-modelling', label: '3D Modelling' },
   { href: '/cloud-infrastructure', label: 'Cloud & DevOps' },
   { href: '/seo-services', label: 'SEO Services' },
 ]

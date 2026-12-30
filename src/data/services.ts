@@ -63,7 +63,8 @@ export const services: Service[] = [
       "Node.js",
       "PostgreSQL",
       "Vercel"
-    ]
+    ],
+    "url": "/web-app-development"
   },
   {
     "id": "web-dev",
@@ -141,7 +142,8 @@ export const services: Service[] = [
       "TypeScript",
       "React",
       "Node.js"
-    ]
+    ],
+    "url": "/custom-software-development"
   },
   {
     "id": "ai-automation",
@@ -234,7 +236,8 @@ export const services: Service[] = [
     "stack": [
       "Blender",
       "Three.js"
-    ]
+    ],
+    "url": "/3d-modelling"
   },
   {
     "id": "cloud-devops",

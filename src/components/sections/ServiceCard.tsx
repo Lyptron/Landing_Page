@@ -15,7 +15,6 @@ const EASE = [0.22, 1, 0.36, 1] as const
 interface ServiceCardProps {
   service: Service
   index: number
-  onDetailClick: () => void
 }
 
 function CapabilityBullet({ text, delay }: { text: string; delay: number }) {
@@ -83,7 +82,7 @@ function OutcomeCard({ work, delay, setCursorState }: { work: Service['works'][0
   )
 }
 
-export default function ServiceCard({ service, index, onDetailClick }: ServiceCardProps) {
+export default function ServiceCard({ service, index }: ServiceCardProps) {
   const { setCursorState } = useCursor()
 
   const wrapperRef = useRef<HTMLDivElement>(null)
@@ -207,24 +206,11 @@ export default function ServiceCard({ service, index, onDetailClick }: ServiceCa
                   >
                     <div className="absolute inset-0 border border-white/12 rounded-full transition-all duration-300 group-hover/btn:bg-white group-hover/btn:border-white" />
                     <div className="relative flex items-center gap-2 px-7 py-3 font-semibold text-[13px] text-white/74 group-hover/btn:text-bg tracking-[0.02em] transition-colors duration-300">
-                      Explore {service.name.toLowerCase().replace('ui/ux', 'UI/UX').replace('ai ', 'AI ')}
+                      Explore {service.name.toLowerCase().replace('ui/ux', 'UI/UX').replace('ai ', 'AI ').replace('3d', '3D')}
                       <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform duration-300" />
                     </div>
                   </Link>
                 )}
-                {!service.url && <button
-                  type="button"
-                  onClick={onDetailClick}
-                  className="relative group/details overflow-hidden rounded-full inline-block cursor-none"
-                  onMouseEnter={() => setCursorState('cta')}
-                  onMouseLeave={() => setCursorState('default')}
-                >
-                  <div className="absolute inset-0 border border-white/10 rounded-full transition-all duration-300 group-hover/details:border-white/28 group-hover/details:bg-white/8" />
-                  <div className="relative flex items-center gap-2 px-7 py-3 font-semibold text-[13px] text-white/74 group-hover/details:text-white/95 tracking-[0.02em] transition-colors duration-300">
-                    View details
-                    <ArrowRight className="w-3.5 h-3.5 group-hover/details:translate-x-0.5 transition-transform duration-300" />
-                  </div>
-                </button>}
               </m.div>
             </div>
 
