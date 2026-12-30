@@ -1,6 +1,7 @@
 export const CONTACT_EMAIL = 'hello@lyptron.com'
 export const CONTACT_PHONE = '+91 90365 80019'
 export const CONTACT_PHONE_HREF = 'tel:+919036580019'
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /**
  * `stored` is what goes into inquiries.project_type. The newer choices are

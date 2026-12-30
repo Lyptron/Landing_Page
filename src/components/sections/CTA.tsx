@@ -6,10 +6,9 @@ import MagneticButton from '../ui/MagneticButton'
 import { useCursor } from '../providers/CursorProvider'
 import { CheckCircle2, Clock, MessageCircle, Shield } from 'lucide-react'
 import {
-  CONTACT_EMAIL, CONTACT_EVENT, CONTACT_PHONE, CONTACT_PHONE_HREF, PROJECT_TYPES, type ProjectType,
+  CONTACT_EMAIL, CONTACT_EVENT, CONTACT_PHONE, CONTACT_PHONE_HREF, EMAIL_REGEX, PROJECT_TYPES, type ProjectType,
 } from '@/lib/contact'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const SPRING = [0.34, 1.56, 0.64, 1] as const
@@ -76,35 +75,21 @@ export default function CTA({ defaultType }: { defaultType?: ProjectType }) {
       setSubmitError('Please enter a valid email address.')
       return
     }
-    if (formData.website) {
-      setSubmitted(true)
-      return
-    }
 
     setIsSubmitting(true)
     try {
-      const { supabase } = await import('@/lib/supabase')
-      // Phone and the exact service go in the description, so this needs no
-      // new database columns.
-      const description = [
-        ...(phone ? [`Phone: ${phone}`] : []),
-        ...(projectType && projectType.stored !== projectType.value ? [`Service: ${projectType.label}`] : []),
-        ...(details ? [details] : []),
-      ].join('\n')
-      const { error } = await supabase.from('inquiries').insert([{
-        first_name: formData.firstName.trim(),
-        last_name: formData.lastName.trim(),
-        email: formData.email.trim(),
-        project_type: projectType?.stored ?? 'other',
-        description: description || null,
-      }])
-      if (error) throw error
+      const res = await fetch('/api/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+      if (!res.ok) throw new Error(`Request failed (${res.status})`)
       setSubmitted(true)
       if (process.env.NEXT_PUBLIC_GA_ID) {
         sendGAEvent('event', 'generate_lead', { project_type: formData.type })
       }
     } catch (error) {
-      console.error('Inquiry insert failed:', error)
+      console.error('Enquiry not sent:', error)
       setSubmitError("We couldn't send your enquiry.")
     } finally {
       setIsSubmitting(false)

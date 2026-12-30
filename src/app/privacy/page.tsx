@@ -65,7 +65,7 @@ const sections = [
     heading: 'Sharing your information',
     paragraphs: [
       'We do not sell, rent, or trade your personal information to any third party.',
-      'We share information only with service providers that help us operate our business — such as Supabase for database hosting and Google for analytics. These providers process data on our behalf and are contractually required to keep it confidential and secure.',
+      'We share information only with service providers that help us operate our business — such as Supabase for database hosting, Google for analytics, and WhatsApp (Meta), which we use to alert our team when you send an enquiry. That alert contains your name, contact details and the service you chose, but not your message. These providers process data on our behalf and are contractually required to keep it confidential and secure.',
       'We may disclose information if required to do so by law, court order, or a lawful request from a government authority, or where we believe in good faith that disclosure is necessary to protect the rights, property, or safety of Lyptron, our clients, or others.',
       'In the event of a business merger, acquisition, or sale of assets, client data may be transferred as part of that transaction, subject to the same privacy protections described in this policy.',
     ],
