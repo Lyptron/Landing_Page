@@ -6,6 +6,7 @@ import { useCursor } from '../providers/CursorProvider'
 import { usePathname, useRouter } from 'next/navigation'
 import { toLogicalPathname } from '@/lib/portalPath'
 import Image from 'next/image'
+import { scrollToSection } from '@/lib/scrollToSection'
 
 /* ── Per-letter spin config — each letter has a unique character pool & timing ── */
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -153,8 +154,7 @@ export default function Nav() {
       return
     }
     e.preventDefault()
-    const target = document.querySelector(id)
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
+    scrollToSection(id.slice(1))
   }
 
   return (

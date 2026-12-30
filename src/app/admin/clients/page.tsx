@@ -173,7 +173,7 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-64px)] relative">
+    <div className="flex flex-col h-[calc(100dvh-64px)] relative">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 shrink-0">
         <div>

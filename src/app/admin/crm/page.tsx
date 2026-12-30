@@ -153,7 +153,7 @@ export default function CRMPipelinePage() {
   const avgQuality = filteredLeads.length ? Math.round(filteredLeads.reduce((acc, l) => acc + (l.quality_score ?? 50), 0) / filteredLeads.length) : 0
 
   return (
-    <div className="flex flex-col h-[calc(100vh-120px)] relative">
+    <div className="flex flex-col h-[calc(100dvh-120px)] relative">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5 shrink-0">
         <div>

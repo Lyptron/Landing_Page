@@ -22,7 +22,7 @@ export default function Footer() {
   return (
     <footer
       role="contentinfo"
-      className="w-full py-8 border-t border-white/4 bg-bg text-white/20 font-mono text-xs select-none z-10 relative"
+      className="w-full py-8 border-t border-white/4 bg-bg text-white/50 font-mono text-xs select-none z-10 relative"
     >
       <div className="w-full px-6 md:px-30 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="tracking-wider uppercase">
@@ -32,7 +32,7 @@ export default function Footer() {
           <a
             href={mailHref}
             rel="nofollow"
-            className="hover:text-white/60 transition-colors duration-300 cursor-none tracking-wider"
+            className="hover:text-white/80 transition-colors duration-300 cursor-none tracking-wider"
             onMouseEnter={() => setCursorState('hover')}
             onMouseLeave={() => setCursorState('default')}
           >
@@ -48,7 +48,7 @@ export default function Footer() {
           </a>
           <Link
             href="/privacy"
-            className="hover:text-white/60 transition-colors duration-300 cursor-none tracking-wider uppercase"
+            className="hover:text-white/80 transition-colors duration-300 cursor-none tracking-wider uppercase"
             onMouseEnter={() => setCursorState('hover')}
             onMouseLeave={() => setCursorState('default')}
           >
@@ -56,7 +56,7 @@ export default function Footer() {
           </Link>
           <Link
             href="/terms"
-            className="hover:text-white/60 transition-colors duration-300 cursor-none tracking-wider uppercase"
+            className="hover:text-white/80 transition-colors duration-300 cursor-none tracking-wider uppercase"
             onMouseEnter={() => setCursorState('hover')}
             onMouseLeave={() => setCursorState('default')}
           >
@@ -68,7 +68,7 @@ export default function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Lyptron on LinkedIn"
-            className="hover:text-white/60 transition-colors duration-300 cursor-none tracking-wider uppercase"
+            className="hover:text-white/80 transition-colors duration-300 cursor-none tracking-wider uppercase"
             onMouseEnter={() => setCursorState('hover')}
             onMouseLeave={() => setCursorState('default')}
           >

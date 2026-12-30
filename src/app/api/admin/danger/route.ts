@@ -76,6 +76,14 @@ async function deleteAll(
 }
 
 export async function POST(request: NextRequest) {
+  // CSRF guard: browsers always send Origin on cross-origin POSTs.
+  const origin = request.headers.get('origin')
+  let originHost = ''
+  try { originHost = origin ? new URL(origin).host : '' } catch {}
+  if (!originHost || originHost !== request.headers.get('host')) {
+    return jsonError('Cross-origin request blocked.', 403)
+  }
+
   const supabase = serverSupabase()
   if (!supabase) return jsonError('Server Supabase credentials are not configured.', 500)
 
@@ -101,7 +109,7 @@ export async function POST(request: NextRequest) {
     : await supabase
       .from('admin_users')
       .select('role')
-      .ilike('email', email)
+      .eq('email', email)
       .maybeSingle()
 
   if (emailRoleError) return jsonError('Could not verify admin role.', 403)

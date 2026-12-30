@@ -447,7 +447,7 @@ export default function Hero() {
                 {/* Card footer */}
                 <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
                   <div>
-                    <h4 className="font-display font-semibold text-[14px] text-white/80 tracking-tight leading-tight group-hover:text-white/90 transition-colors duration-300">{p.title}</h4>
+                    <h2 className="font-display font-semibold text-[14px] text-white/80 tracking-tight leading-tight group-hover:text-white/90 transition-colors duration-300">{p.title}</h2>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="font-mono text-[10px] text-white/35 tracking-wider uppercase">{p.tag}</span>
                     </div>

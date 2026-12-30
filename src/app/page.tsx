@@ -4,6 +4,7 @@ import Hero from '@/components/sections/Hero'
 import SectionDivider from '@/components/ui/SectionDivider'
 import ChapterDots from '@/components/layout/ChapterDots'
 import LazyMount from '@/components/ui/LazyMount'
+import HashScroll from '@/components/layout/HashScroll'
 
 const WhoWeAre = dynamic(() => import('@/components/sections/WhoWeAre'))
 const Services = dynamic(() => import('@/components/sections/Services'))
@@ -17,6 +18,8 @@ const Footer = dynamic(() => import('@/components/layout/Footer'))
 export default function Home() {
   return (
     <main className="relative min-h-screen bg-bg text-[--text-primary] overflow-x-hidden">
+      <HashScroll />
+
       {/* Chapter Vertical Dots */}
       <ChapterDots chapterIds={CHAPTER_IDS} />
 

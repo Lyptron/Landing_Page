@@ -6,14 +6,9 @@ import { ArrowUpRight, ArrowRight } from 'lucide-react'
 import { useCursor } from '../providers/CursorProvider'
 import ScrollPreview from '../ui/ScrollPreview'
 import TechIcon from '../ui/TechIcon'
+import { scrollToSection } from '@/lib/scrollToSection'
 
-const scrollToCTA = () => {
-  const target = document.querySelector('#cta')
-  if (!target) return
-  const lenis = (window as unknown as { lenis?: { scrollTo: (t: Element, o: object) => void } }).lenis
-  if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.5 })
-  else target.scrollIntoView({ behavior: 'smooth' })
-}
+const scrollToCTA = () => scrollToSection('cta')
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
