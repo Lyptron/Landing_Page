@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { toLogicalPathname } from '@/lib/portalPath'
 import Image from 'next/image'
 
+
 /* ── Per-letter spin config — each letter has a unique character pool & timing ── */
 const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const DIGITS = '0123456789'

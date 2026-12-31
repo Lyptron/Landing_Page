@@ -1,104 +1,125 @@
 'use client'
-import { useRef } from 'react'
-import { m, useInView } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
+import Link from 'next/link'
+import { useReducedMotion } from 'framer-motion'
 import { services } from '@/data/services'
-import ServiceCard from './ServiceCard'
+import AppDemo from './services/AppDemo'
+import AssistantDemo from './services/AssistantDemo'
+import BillingDemo from './services/BillingDemo'
+import CloudDemo from './services/CloudDemo'
+import DashboardDemo from './services/DashboardDemo'
+import DesignDemo from './services/DesignDemo'
+import MarketingDemo from './services/MarketingDemo'
+import ModelDemo from './services/ModelDemo'
+import ServiceGlyph from './services/ServiceGlyph'
+import WebsiteDemo from './services/WebsiteDemo'
+import s from './services/services.module.css'
 
-const EASE = [0.22, 1, 0.36, 1] as const
+// Short names for this section, keyed by the ids in data/services.ts.
+const SHOWCASE: Record<string, { label: string; link: string; Demo: ComponentType }> = {
+  'mobile-dev': { label: 'Mobile apps', link: 'See mobile apps', Demo: AppDemo },
+  'web-apps': { label: 'Web apps', link: 'See web apps', Demo: DashboardDemo },
+  'web-dev': { label: 'Websites', link: 'See websites', Demo: WebsiteDemo },
+  'custom-software': { label: 'Custom software', link: 'See custom software', Demo: BillingDemo },
+  'ai-automation': { label: 'AI integration', link: 'See AI integration', Demo: AssistantDemo },
+  'ui-ux-design': { label: 'UI/UX design', link: 'See UI/UX design', Demo: DesignDemo },
+  '3d-modelling': { label: '3D modelling', link: 'See 3D modelling', Demo: ModelDemo },
+  'cloud-devops': { label: 'Cloud', link: 'See cloud', Demo: CloudDemo },
+  marketing: { label: 'Marketing', link: 'See marketing', Demo: MarketingDemo },
+}
+const SHOWN = services.filter((service) => SHOWCASE[service.id])
 
 export default function Services() {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const headerRef = useRef<HTMLDivElement>(null)
-  const headerInView = useInView(headerRef, { once: true, margin: '-60px' })
+  const still = useReducedMotion()
+  const [active, setActive] = useState(0)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const list = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const opened = useRef(0)
+
+  // Keeps the short line under the chosen icon, also after the row changes size.
+  useEffect(() => {
+    const row = list.current
+    if (!row) return
+    const place = () => row.style.setProperty('--x', `${tabs.current[active]?.offsetLeft ?? 0}px`)
+    const observer = new ResizeObserver(place)
+    observer.observe(row)
+    place()
+    return () => observer.disconnect()
+  }, [active])
+
+  // The demo grows out of the icon that was chosen.
+  useEffect(() => {
+    if (opened.current === active) return
+    opened.current = active
+    const art = stage.current?.querySelector('[data-art]')
+    const icon = tabs.current[active]?.querySelector('svg')
+    if (still || !art || !icon) return
+    const to = art.getBoundingClientRect()
+    const from = icon.getBoundingClientRect()
+    if (!to.width || !to.height) return
+    art.animate(
+      [
+        { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`, opacity: 0 },
+        { opacity: 1, offset: 0.4 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 750, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    )
+  }, [active, still])
+
+  const onKeyDown = useCallback((e: KeyboardEvent, index: number) => {
+    const last = SHOWN.length - 1
+    const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    setActive(next)
+    tabs.current[next]?.focus()
+  }, [])
 
   return (
-    <section
-      ref={containerRef}
-      className="relative w-full select-none z-10"
-      style={{ background: '#050505' }}
-    >
-      {/* Subtle warm spotlight */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute left-1/2 -translate-x-1/2 top-[8%]"
-          style={{
-            width: '70%',
-            maxWidth: '900px',
-            height: '400px',
-            background: 'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,250,235,0.03) 0%, transparent 70%)',
-          }}
-        />
+    <section className={s.section}>
+      <div className={s.header}>
+        <h2>What we do</h2>
+        <p className={s.subtitle}>See it on one example café.</p>
       </div>
 
-      {/* Noise grain */}
-      <div className="absolute inset-0 opacity-[0.018] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.75%22 numOctaves=%224%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }} />
-
-      {/* Section intro */}
-      <div
-        ref={headerRef}
-        className="relative z-10 w-full px-6 md:px-12 lg:px-30 pt-16 md:pt-28 pb-12 md:pb-16"
-      >
-        <m.div
-          className="h-px w-full mb-10 origin-left"
-          style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.06) 50%, transparent)' }}
-          initial={{ scaleX: 0 }}
-          animate={headerInView ? { scaleX: 1 } : { scaleX: 0 }}
-          transition={{ duration: 1.2, ease: EASE }}
-        />
-
-        <div className="flex flex-col gap-6">
-          <m.span
-            className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/74"
-            initial={{ opacity: 0, y: 12 }}
-            animate={headerInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
+      <div ref={list} className={s.tabs} role="tablist" aria-label="Services">
+        {SHOWN.map(({ id }, i) => (
+          <button
+            key={id}
+            ref={(el) => { tabs.current[i] = el }}
+            type="button"
+            role="tab"
+            id={`service-tab-${id}`}
+            aria-controls={`service-panel-${id}`}
+            aria-selected={i === active}
+            tabIndex={i === active ? 0 : -1}
+            className={s.tab}
+            onClick={() => setActive(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
           >
-            Capabilities
-          </m.span>
-
-          <m.h2
-            className="font-display font-bold text-[clamp(28px,5vw,68px)] leading-[0.97] tracking-[-0.04em] max-w-200"
-            initial={{ opacity: 0, y: 10 }}
-            animate={headerInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 1.4, delay: 0.3, ease: EASE }}
-          >
-            <span className="text-white/90">What we do</span>
-          </m.h2>
-
-          <m.p
-            className="font-body text-[15px] md:text-[17px] text-white/62 max-w-130 leading-[1.7]"
-            initial={{ opacity: 0, y: 16 }}
-            animate={headerInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-          >
-            Apps and websites at the core, with design, 3D and marketing around them.
-          </m.p>
-        </div>
-      </div>
-
-      {/* Swipe hint — only shown where the layout is a horizontal
-          scroller (below md, where it flips to a stacked column). */}
-      <div className="md:hidden text-right font-mono text-[11px] text-white/50 uppercase tracking-widest mb-2 pr-6 pointer-events-none">
-        Swipe →
-      </div>
-      {/* Story chapters — stacked sticky cards */}
-      <div className="relative z-10 flex flex-row overflow-x-auto snap-x snap-mandatory scrollbar-none pb-6 px-6 md:px-0 md:flex-col md:overflow-visible gap-5 md:gap-0 scroll-hint-x-md">
-        {services.map((service, idx) => (
-          <ServiceCard
-            key={service.id}
-            service={service}
-            index={idx}
-          />
+            <span className={s.icon}><ServiceGlyph id={id} /></span>
+            {SHOWCASE[id].label}
+          </button>
         ))}
       </div>
 
-      {/* Bottom stats bar */}
-      <div className="relative z-10 w-full px-6 md:px-12 lg:px-30 py-12 md:py-20">
-        <div className="flex flex-col md:flex-row items-center justify-end gap-8 pt-8 border-t border-white/6">
-          <p className="font-body text-sm text-white/50 text-center md:text-right max-w-sm">
-            Every project starts with scope, timeline and price agreed in writing.
-          </p>
-        </div>
+      {/* Every service's words stay in the HTML for search engines; only the open one runs its demo. */}
+      <div ref={stage}>
+        {SHOWN.map(({ id, tagline, url }, i) => {
+          const { label, link, Demo } = SHOWCASE[id]
+          return (
+            <div key={id} role="tabpanel" id={`service-panel-${id}`} aria-labelledby={`service-tab-${id}`} data-demo={id} hidden={i !== active} className={s.panel}>
+              <div className={s.info}>
+                <h3>{label}</h3>
+                <p>{tagline}</p>
+                {url && <Link href={url}>{link}</Link>}
+              </div>
+              {i === active && <Demo />}
+            </div>
+          )
+        })}
       </div>
     </section>
   )

@@ -1,0 +1,15 @@
+3D home: modelled by Lyptron for Manidhay Business Services.
+
+Furniture and fittings used in the model, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Resized, simplified and relit.
+
+- "Sink" by Shining Salt
+  https://sketchfab.com/3d-models/sink-ce1a06f7cbe1425099a145f851fc5dee
+- "Angelo Freestanding Bath" by tissinouk
+  https://sketchfab.com/3d-models/angelo-freestanding-bath-dcd691724f6b4d29a6d16def24d14e6e
+- "Refrigerator - Grey Polished Metal" by Glowbox 3D
+  https://sketchfab.com/3d-models/refrigerator-grey-polished-metal-2071bda681b642218b6829b82e4fd93b
+- "Qualitas Bathrooms toilet low poly" by Yaiyeondurising
+  https://sketchfab.com/3d-models/qualitas-bathrooms-toilet-low-poly-5b18711616054a44b025d9272b745a6a
+- Other furniture: Amazon Berkeley Objects (ABO) dataset, Amazon.com
+  https://amazon-berkeley-objects.s3.amazonaws.com/index.html

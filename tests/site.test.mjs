@@ -117,6 +117,12 @@ test('the homepage sends its full content to Google', async () => {
   for (const text of ['What we do', 'Our work', 'The people behind', 'Pricing built around your project', 'Book your free call']) {
     assert.ok(html.includes(text), `missing "${text}"`)
   }
+  // Only one service is on show at a time, so the rest are easy to lose from the HTML.
+  const section = html.slice(html.indexOf('id="services"'), html.indexOf('id="work"'))
+  for (const path of ['mobile-development', 'web-app-development', 'web-development', 'custom-software-development', 'ai-automation', 'ui-ux-design', '3d-modelling', 'cloud-infrastructure', 'seo-services']) {
+    assert.ok(section.includes(`href="/${path}"`), `What we do is missing a link to /${path}`)
+  }
+  assert.ok(section.includes('example café'), 'What we do must say the café is an example')
 })
 
 test('admin and client portal stay out of Google', async () => {

@@ -3,6 +3,7 @@ import { CHAPTER_IDS } from '@/lib/constants'
 import Hero from '@/components/sections/Hero'
 import SectionDivider from '@/components/ui/SectionDivider'
 import ChapterDots from '@/components/layout/ChapterDots'
+import HashScroll from '@/components/layout/HashScroll'
 
 // Server-rendered on purpose: search engines need this content in the HTML, and
 // anchor links (#work, #cta) need real section heights to land in the right
@@ -19,6 +20,8 @@ const Footer = dynamic(() => import('@/components/layout/Footer'))
 export default function Home() {
   return (
     <main className="relative min-h-screen bg-bg text-[--text-primary] overflow-x-hidden">
+      <HashScroll />
+
       {/* Chapter Vertical Dots */}
       <ChapterDots chapterIds={CHAPTER_IDS} />
 

@@ -23,7 +23,8 @@ function IcosahedronMesh() {
 
 export default function WhoWeAreCanvas() {
   return (
-    <Canvas camera={{ position: [0, 0, 8], fov: 50 }}>
+    // The parent is scaled up, so the canvas is larger than its box: let it show in full.
+    <Canvas camera={{ position: [0, 0, 8], fov: 50 }} style={{ overflow: 'visible' }}>
       <ambientLight intensity={0.5} />
       <IcosahedronMesh />
     </Canvas>

@@ -1,6 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import { useCursor } from '../providers/CursorProvider'
+import { scrollToSection } from '@/lib/scrollToSection'
 import { useChapterProgress } from '@/hooks/useChapterProgress'
 
 interface ChapterDotsProps {
@@ -13,17 +14,6 @@ export default function ChapterDots({ chapterIds }: ChapterDotsProps) {
   const chapterIdsArray = useMemo(() => chapterIds.map((c) => c.id), [chapterIds])
   const activeChapter = useChapterProgress(chapterIdsArray)
 
-  const handleScrollTo = (id: string) => {
-    const target = document.getElementById(id)
-    if (target) {
-      if ((window as any).lenis) {
-        (window as any).lenis.scrollTo(target, { offset: -80, duration: 1.5 })
-      } else {
-        target.scrollIntoView({ behavior: 'smooth' })
-      }
-    }
-  }
-
   return (
     <div className="fixed right-2 top-1/2 -translate-y-1/2 z-100 hidden md:flex flex-col gap-4 pointer-events-auto">
       {chapterIds.map((chapter) => {
@@ -31,7 +21,7 @@ export default function ChapterDots({ chapterIds }: ChapterDotsProps) {
         return (
           <button
             key={chapter.id}
-            onClick={() => handleScrollTo(chapter.id)}
+            onClick={() => scrollToSection(chapter.id)}
             className="group relative flex items-center justify-center bg-transparent border-none p-0 cursor-none h-6 w-6"
             onMouseEnter={() => setCursorState('hover')}
             onMouseLeave={() => setCursorState('default')}
