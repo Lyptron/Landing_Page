@@ -15,6 +15,6 @@ if (!process.argv.includes('--skip-build')) {
   const status = run(['node_modules/next/dist/bin/next', 'build', '--webpack'])
   if (status) process.exit(status)
 }
-const status = run(['--test', 'tests/site.test.mjs'])
+const status = run(['--test', 'tests/floor-plan.test.mjs', 'tests/site.test.mjs'])
 console.log('\nNote: .next now holds a test build. Run "npm run build" before "npm start".')
 process.exit(status)

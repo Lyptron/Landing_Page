@@ -1,410 +1,220 @@
 'use client'
-import { useRef } from 'react'
-import { m, useInView, useScroll, useTransform } from 'framer-motion'
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import { RotateCcw } from 'lucide-react'
 import { processSteps } from '@/data/process'
-import TechIcon from '../ui/TechIcon'
+import Agreement from './process/Agreement'
+import AppLayers from './process/AppLayers'
+import BookingScreen, { type Booking } from './process/BookingScreen'
+import PlanDrawing from './process/PlanDrawing'
+import { TABLES, moveTable } from './process/tables'
+import { useTimers } from './promises/useTimers'
+import { Phone } from './services/Phone'
+import s from './process/process.module.css'
 
-const EASE = [0.22, 1, 0.36, 1] as const
+const LAST = processSteps.length - 1
+/** How long each stage plays, in milliseconds. */
+const LENGTHS = [2300, 3100, 4700, 3600]
+const BOOKED: Booking = { table: 2, time: '7:30', booked: true }
+/** Same breakpoint as process.module.css: below it, one stage shows at a time. */
+const ONE_AT_A_TIME = '(max-width: 1179px)'
 
-const META = [
-  { color: '#b09858', tools: ['Scope', 'Timeline', 'Price'], outcome: 'Scope, timeline and price agreed in writing.', why: 'Both sides know what is being built before work begins.' },
-  { color: '#7a9ab8', tools: ['Figma', 'Mockups'], outcome: 'Every screen designed and approved.', why: 'Changes are cheaper on a mockup than in code.' },
-  { color: '#7aaa68', tools: ['Milestones', 'Testing'], outcome: 'Working versions shared as each milestone lands.', why: 'You see progress as it happens, not only at the end.' },
-  { color: '#b08870', tools: ['Release', 'Video', 'Ads'], outcome: 'Released, supported and marketed.', why: 'A product needs people to find it.' },
-]
-
-// Narrative bridge sentences between phases — the "story spine"
-const STORY_BEATS = [
-  { text: 'Scope agreed. Now we design.', fromColor: '#b09858', toColor: '#7a9ab8' },
-  { text: 'Screens approved. The build begins.', fromColor: '#7a9ab8', toColor: '#7aaa68' },
-  { text: 'Built and tested. Time to launch.', fromColor: '#7aaa68', toColor: '#b08870' },
-]
-
-// ── Narrative connector between phases ──────────────────────────────
-function StoryBeat({ beat }: { beat: typeof STORY_BEATS[0] }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-20px' })
-
-  return (
-    <div ref={ref} className="flex flex-col items-center py-2 md:py-4">
-      {/* Upper line — fades in tinted to the phase we're leaving */}
-      <m.div
-        className="w-px origin-top"
-        style={{ height: 44, background: `linear-gradient(180deg, transparent, ${beat.fromColor}55)` }}
-        initial={{ scaleY: 0 }}
-        animate={inView ? { scaleY: 1 } : {}}
-        transition={{ duration: 0.6, ease: EASE }}
-      />
-
-      {/* Node — refined diamond blending the two phase colors */}
-      <m.div
-        className="my-2.5"
-        initial={{ scale: 0, opacity: 0, rotate: 45 }}
-        animate={inView ? { scale: 1, opacity: 1, rotate: 45 } : {}}
-        transition={{ duration: 0.5, delay: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
-      >
-        <div
-          className="w-2.5 h-2.5 rounded-[3px]"
-          style={{
-            background: `linear-gradient(135deg, ${beat.fromColor}, ${beat.toColor})`,
-            boxShadow: `0 0 0 4px ${beat.toColor}10, 0 0 14px ${beat.toColor}40`,
-          }}
-        />
-      </m.div>
-
-      {/* Lower line — fades out tinted to the phase we're entering */}
-      <m.div
-        className="w-px origin-top"
-        style={{ height: 44, background: `linear-gradient(180deg, ${beat.toColor}55, transparent)` }}
-        initial={{ scaleY: 0 }}
-        animate={inView ? { scaleY: 1 } : {}}
-        transition={{ duration: 0.6, delay: 0.4, ease: EASE }}
-      />
-
-      {/* Narrative text — soft, tied to the incoming phase colour */}
-      <m.p
-        className="font-body text-[13.5px] md:text-[14.5px] italic text-center mt-5 leading-relaxed max-w-xs"
-        style={{ color: `${beat.toColor}c0` }}
-        initial={{ opacity: 0, y: 8 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-      >
-        {beat.text}
-      </m.p>
-    </div>
-  )
-}
-
-// ── Individual phase row ─────────────────────────────────────────────
-function PhaseRow({ step, meta }: {
-  step: typeof processSteps[0]
-  meta: typeof META[0]
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-50px' })
-
-  return (
-    <div ref={ref} className="relative">
-      {/* Top divider — draws in when row enters */}
-      <m.div
-        className="h-px w-full origin-left"
-        style={{ background: `linear-gradient(90deg, ${meta.color}35, rgba(255,255,255,0.06) 40%, transparent)` }}
-        initial={{ scaleX: 0 }}
-        animate={inView ? { scaleX: 1 } : {}}
-        transition={{ duration: 1.2, ease: EASE }}
-      />
-
-      {/* Ghost chapter number — far right, behind content */}
-      <div
-        className="absolute right-0 top-1/2 -translate-y-1/2 font-display font-bold pointer-events-none select-none leading-none"
-        style={{
-          fontSize: 'clamp(120px, 16vw, 220px)',
-          color: 'rgba(255,255,255,0.022)',
-          letterSpacing: '-0.04em',
-          opacity: inView ? 1 : 0,
-          transition: 'opacity 1.2s ease 0.4s',
-        }}
-      >
-        {step.number}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-10 py-10 md:py-14 relative">
-
-        {/* ── Left column ── */}
-        <div className="lg:col-span-4 flex flex-col pb-10 lg:pb-0 lg:pr-10 lg:border-r lg:border-white/5">
-
-          {/* Phase label */}
-          <m.span
-            className="font-mono text-[11px] tracking-[0.24em] uppercase text-white/50 block mb-7"
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-          >
-            Phase {step.number}
-          </m.span>
-
-          {/* Phase title — reveal on scroll. Opacity + y only: these fire
-              mid-scroll, and tweening filter:blur() on 44px text repaints a
-              large area every frame — the main cause of chunky scrolling here. */}
-          <m.h3
-            className="font-display font-bold tracking-[-0.035em] leading-[1.02] text-white/92 mb-8"
-            style={{ fontSize: 'clamp(28px, 3vw, 44px)' }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.9, delay: 0.2, ease: EASE }}
-          >
-            {step.title}
-          </m.h3>
-
-          {/* Output box — left color accent */}
-          <m.div
-            className="mb-8 pl-4"
-            style={{ borderLeft: `2px solid ${meta.color}40` }}
-            initial={{ opacity: 0, x: -14 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.38, ease: EASE }}
-          >
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase mb-2" style={{ color: meta.color }}>
-              Output
-            </p>
-            <p className="font-body text-[13px] text-white/74 leading-[1.75]">
-              {meta.outcome}
-            </p>
-          </m.div>
-
-          {/* Tool tags */}
-          <m.div
-            className="flex flex-wrap gap-2 mt-auto"
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.5, delay: 0.55, ease: EASE }}
-          >
-            {meta.tools.map((tool) => (
-              <span
-                key={tool}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-full border border-white/6 bg-white/2 hover:border-white/12 transition-colors"
-                style={{ color: meta.color, borderColor: `${meta.color}30` }}
-              >
-                <TechIcon name={tool} size={11} className="shrink-0" />
-                {tool}
-              </span>
-            ))}
-          </m.div>
-        </div>
-
-        {/* ── Right column ── */}
-        <div className="lg:col-span-8 lg:pl-4 flex flex-col gap-10">
-
-          {/* Description — written-on feel */}
-          <m.p
-            className="font-body text-[16px] md:text-[17px] text-white/74 leading-[1.9] max-w-2xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
-          >
-            <span className="block text-white/85 mb-3">{step.promise}</span>
-            {step.desc}
-          </m.p>
-
-          {/* Deliverables — cascade in */}
-          <m.div
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.5, delay: 0.48, ease: EASE }}
-          >
-            <span className="font-mono text-[11px] text-white/50 tracking-[0.24em] uppercase block mb-5">
-              Deliverables
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10">
-              {step.details.map((detail, i) => (
-                <m.div
-                  key={i}
-                  className="flex items-start gap-3 py-3 border-b border-white/4"
-                  style={{ borderBottomColor: i >= step.details.length - 2 ? 'transparent' : undefined }}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={inView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.55, delay: 0.58 + i * 0.08, ease: EASE }}
-                >
-                  <div
-                    className="w-1 h-1 rounded-full mt-2.5 shrink-0"
-                    style={{ backgroundColor: `${meta.color}70` }}
-                  />
-                  <span className="font-body text-[13.5px] text-white/74 leading-snug">
-                    {detail}
-                  </span>
-                </m.div>
-              ))}
-            </div>
-          </m.div>
-
-          {/* Why it matters — final beat, delayed for drama */}
-          <m.div
-            className="flex items-start gap-4"
-            initial={{ opacity: 0, y: 12 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 1.1, ease: EASE }}
-          >
-            <div
-              className="w-5 h-px shrink-0 mt-2.75"
-              style={{ backgroundColor: `${meta.color}45` }}
-            />
-            <div>
-              <span
-                className="font-mono text-[11px] tracking-[0.2em] uppercase block mb-1.5"
-                style={{ color: meta.color }}
-              >
-                Why it matters
-              </span>
-              <p className="font-body text-[13px] text-white/62 leading-[1.8] italic max-w-lg">
-                {meta.why}
-              </p>
-            </div>
-          </m.div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ── Section ──────────────────────────────────────────────────────────
 export default function Process() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const headerRef  = useRef<HTMLDivElement>(null)
-  const headerInView = useInView(headerRef, { once: true, margin: '-80px' })
+  const still = useReducedMotion()
+  const { later, clear } = useTimers()
+  const box = useRef<HTMLDivElement>(null)
+  const started = useRef(false)
 
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start 80%', 'end 20%'] })
-  // Fill grows via a scaleY transform (compositor-only) instead of animating
-  // `height` — the old approach forced a layout pass on every scroll frame,
-  // which is what made this section feel laggy and chunky while scrolling.
-  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const [at, setAt] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [playing, setPlaying] = useState<number | null>(null)
 
-  // Dot opacity — smoothly brightens as the line arrives, stays bright
-  // Window is wide (~0.10) so the transition feels gradual, not a snap
-  const dot0Opacity = useTransform(scrollYProgress, [0.00, 0.10], [0.2, 1.0])
-  const dot1Opacity = useTransform(scrollYProgress, [0.28, 0.40], [0.2, 1.0])
-  const dot2Opacity = useTransform(scrollYProgress, [0.58, 0.70], [0.2, 1.0])
-  const dot3Opacity = useTransform(scrollYProgress, [0.86, 0.98], [0.2, 1.0])
-  const dotOpacities = [dot0Opacity, dot1Opacity, dot2Opacity, dot3Opacity]
+  // Design shares its tables with Build and Launch. Bookings stay on the Launch phone.
+  const [tables, setTables] = useState(TABLES)
+  const [held, setHeld] = useState<number | null>(null)
+  const [nudged, setNudged] = useState(false)
+  const [apart, setApart] = useState(1)
+  const [booking, setBooking] = useState(BOOKED)
+  const [pressed, setPressed] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
 
+  const reset = () => {
+    clear()
+    setBusy(false)
+    setPlaying(null)
+    setNudged(false)
+    setApart(1)
+    setBooking(BOOKED)
+    setPressed(false)
+  }
 
-  return (
-    <section
-      ref={sectionRef}
-      className="relative w-full py-20 md:py-28 select-none overflow-hidden z-10"
-      style={{ background: '#050505' }}
-    >
-      {/* Ambient glow */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse 65% 50% at 50% 18%, rgba(255,248,230,0.02) 0%, transparent 60%)' }}
-      />
+  const demos = [
+    () => {},
+    () => {
+      setNudged(true)
+      later(1900, () => setNudged(false))
+    },
+    () => {
+      later(2100, () => setApart(0))
+      later(3700, () => setApart(1))
+    },
+    () => {
+      setBooking({ table: null, time: '7:00', booked: false })
+      later(1100, () => setBooking({ table: 2, time: '7:00', booked: false }))
+      later(1900, () => setBooking({ table: 2, time: '7:30', booked: false }))
+      later(2700, () => setPressed(true))
+      later(2900, () => {
+        setPressed(false)
+        setBooking(BOOKED)
+      })
+    },
+  ]
 
-      {/* Noise */}
-      <div
-        className="absolute inset-0 opacity-[0.016] pointer-events-none"
-        style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.75\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")' }}
-      />
+  function play(stage: number, thenTheRest: boolean) {
+    started.current = true
+    setAt(stage)
+    if (still) return
+    setBusy(true)
+    setPlaying(null)
+    // A moment without the playing class, so the same stage can start again.
+    later(30, () => {
+      setPlaying(stage)
+      demos[stage]()
+    })
+    later(LENGTHS[stage], () => {
+      if (thenTheRest && stage < LAST) return play(stage + 1, true)
+      setPlaying(null)
+      setBusy(false)
+    })
+  }
 
-      <div className="relative z-10 flex">
+  const startAt = (stage: number, thenTheRest = false) => {
+    reset()
+    play(stage, thenTheRest)
+  }
 
-        {/* ── Scroll progress spine ── */}
-        <div className="hidden lg:flex flex-col items-center w-14 shrink-0 pt-32 pb-20 ml-6 xl:ml-12">
-          <div className="relative flex-1 w-px rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }}>
+  // Using any stage ends playback and lights the whole row.
+  const takeOver = () => {
+    started.current = true
+    if (busy) reset()
+    if (!window.matchMedia(ONE_AT_A_TIME).matches) setAt(LAST)
+  }
 
-            {/* Fill — warm off-white, grows from the top via scaleY (no layout) */}
-            <m.div
-              className="absolute inset-0 origin-top rounded-full"
-              style={{
-                scaleY: lineScaleY,
-                background: 'linear-gradient(180deg, rgba(255,251,244,0.75) 0%, rgba(255,248,238,0.32) 100%)',
+  const onSeen = useEffectEvent(() => {
+    if (started.current) return
+    const single = window.matchMedia(ONE_AT_A_TIME).matches
+    if (still && !single) takeOver()
+    else play(0, !single)
+  })
+  useEffect(() => {
+    if (!box.current) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      onSeen()
+    }, { threshold: 0.35 })
+    observer.observe(box.current)
+    return () => observer.disconnect()
+  }, [])
+
+  // The Design demo slides table 5 into place, unless the visitor has already moved something.
+  const shown = nudged && tables === TABLES ? TABLES.map((t) => (t.n === 5 ? { ...t, x: 92, y: 103 } : t)) : tables
+
+  const stages = [
+    { hint: 'Sign on the line', art: <Agreement onUse={takeOver} /> },
+    {
+      hint: 'Drag a table to move it',
+      art: (
+        <PlanDrawing
+          tables={shown}
+          held={held}
+          onUse={takeOver}
+          onHold={setHeld}
+          onMove={(n, x, y) => setTables((all) => moveTable(all, n, x, y))}
+        />
+      ),
+    },
+    {
+      hint: apart > 0.5 ? 'Drag to put it together' : 'Drag to pull it apart',
+      art: <AppLayers tables={shown} held={held} apart={apart} onUse={takeOver} onChange={setApart} />,
+    },
+    {
+      hint: 'Book a table',
+      art: (
+        <>
+          <div className={s.glow} />
+          <Phone className={s.live}>
+            <div className={`${s.note} ${booking.booked ? '' : s.noteAway}`} aria-hidden="true">
+              <b>Table {booking.table} is booked</b>Today at {booking.time} pm
+            </div>
+            <BookingScreen
+              tables={shown}
+              held={held}
+              booking={booking}
+              pressed={pressed}
+              onChange={(next) => {
+                takeOver()
+                setBooking(next)
+                setAnnouncement(next.booked ? `Table ${next.table} is booked, today at ${next.time} pm` : '')
               }}
             />
+          </Phone>
+          <p className="sr-only" role="status">{announcement}</p>
+        </>
+      ),
+    },
+  ]
 
-            {/* Phase dots — tinted to each phase's accent, gently glowing.
-                They brighten (opacity) as the fill line reaches them. */}
-            {[0, 1, 2, 3].map((i) => (
-              <m.div
-                key={i}
-                className="absolute left-1/2 w-2 h-2 rounded-full"
-                style={{
-                  top: `calc(${i * 33.3}% - 4px)`,
-                  x: '-50%',
-                  backgroundColor: META[i].color,
-                  opacity: dotOpacities[i],
-                  boxShadow: `0 0 0 3px ${META[i].color}14, 0 0 10px ${META[i].color}66`,
-                }}
-              />
-            ))}
-          </div>
+  return (
+    <section className={s.section}>
+      <svg className={s.defs} aria-hidden="true">
+        <linearGradient id="cafe-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#2a2623" /><stop offset="1" stopColor="#151413" /></linearGradient>
+        <radialGradient id="cafe-table" cx=".4" cy=".3" r=".9"><stop stopColor="#6d5a49" /><stop offset="1" stopColor="#362c24" /></radialGradient>
+        <linearGradient id="cafe-counter"><stop stopColor="#8d9092" /><stop offset=".35" stopColor="#d8dadb" /><stop offset=".7" stopColor="#6f7274" /><stop offset="1" stopColor="#a9acae" /></linearGradient>
+      </svg>
+
+      <div className={s.header}>
+        <h2>From first call to launch.</h2>
+        <div className={s.underHeading}>
+          <p>How a project runs, shown on one example café.</p>
+          <button
+            type="button"
+            className={s.replay}
+            onClick={() => {
+              if (busy) takeOver()
+              else startAt(0, true)
+            }}
+          >
+            {!busy && <RotateCcw size={18} strokeWidth={1.8} aria-hidden="true" />}
+            {busy ? 'Stop' : 'Replay'}
+          </button>
         </div>
+      </div>
 
-        {/* ── Main content ── */}
-        <div className="flex-1 px-6 md:px-12 lg:px-16 xl:px-20 min-w-0">
-
-          {/* ── Header ── */}
-          <div ref={headerRef} className="mb-16 md:mb-24">
-            <m.div
-              className="h-px w-full origin-left mb-10"
-              style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05) 60%, transparent)' }}
-              initial={{ scaleX: 0 }}
-              animate={headerInView ? { scaleX: 1 } : {}}
-              transition={{ duration: 1.2, ease: EASE }}
-            />
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-end mb-14">
-              <div>
-                <m.span
-                  className="font-mono text-[11px] tracking-[0.26em] uppercase text-white/62 block mb-6"
-                  initial={{ opacity: 0 }}
-                  animate={headerInView ? { opacity: 1 } : {}}
-                  transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-                >
-                  Our Process
-                </m.span>
-
-                <h2
-                  className="font-display font-bold tracking-[-0.04em] leading-[0.95]"
-                  style={{ fontSize: 'clamp(32px, 4.2vw, 58px)' }}
-                >
-                  <m.span
-                    className="text-white/90 inline-block"
-                    initial={{ opacity: 0, y: 22 }}
-                    animate={headerInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 1.1, delay: 0.2, ease: EASE }}
-                  >
-                    How a project
-                  </m.span>{' '}
-                  <m.span
-                    className="text-white/90 inline-block"
-                    initial={{ opacity: 0, y: 22 }}
-                    animate={headerInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 1.1, delay: 0.4, ease: EASE }}
-                  >
-                    runs,
-                  </m.span>
-                  <br />
-                  <m.span
-                    className="text-white/90 inline-block"
-                    initial={{ opacity: 0, y: 22 }}
-                    animate={headerInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 1.1, delay: 0.6, ease: EASE }}
-                  >
-                    in four phases.
-                  </m.span>
-                </h2>
-              </div>
-
-              <m.p
-                className="font-body text-[15px] md:text-[17px] text-white/62 leading-[1.8] max-w-sm lg:ml-auto lg:text-right"
-                initial={{ opacity: 0, y: 16 }}
-                animate={headerInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.8, delay: 0.55, ease: EASE }}
-              >
-                Discover, design, build and launch, with payments tied to milestones.
-              </m.p>
+      <div ref={box} className={s.box}>
+        <div className={s.flow} style={{ '--fill': (at + 1) / processSteps.length } as CSSProperties}>
+          {stages.map(({ hint, art }, i) => (
+            <div key={processSteps[i].title} className={`${s.stage} ${i > at ? s.later : ''} ${i === at ? s.current : ''} ${i === playing ? s.playing : ''}`}>
+              {art}
+              <p className={s.hint}>{hint}</p>
             </div>
+          ))}
 
-          </div>
-
-          {/* ── Phases with story beats between them ── */}
-          <div>
-            {processSteps.map((step, i) => (
-              <div key={step.number}>
-                <PhaseRow step={step} meta={META[i]} />
-                {i < processSteps.length - 1 && (
-                  <StoryBeat beat={STORY_BEATS[i]} />
-                )}
-              </div>
+          <div className={s.phases} role="group" aria-label="Phases">
+            {processSteps.map(({ title }, i) => (
+              <button key={title} type="button" className={i <= at ? s.reached : ''} aria-current={i === at ? 'step' : undefined} onClick={() => startAt(i)}>
+                {title}
+              </button>
             ))}
-            {/* Closing divider */}
-            <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
           </div>
 
-          {/* ── Closing line ── */}
-          <p className="mt-16 md:mt-20 text-right font-body text-[13px] text-white/62">
-            Average delivery: 4–8 weeks from kickoff to launch.
-          </p>
-
+          {processSteps.map(({ title, promise, highlight }, i) => (
+            <div key={title} className={`${s.words} ${i === at ? s.current : ''}`}>
+              <h3 className="sr-only">{title}</h3>
+              <p>{promise}</p>
+              <p>{highlight}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

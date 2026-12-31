@@ -49,9 +49,7 @@ export interface TeamMember {
 }
 
 export interface ProcessStep {
-  number: string
   title: string
   promise: string
-  desc: string
-  details: string[]
+  highlight: string
 }

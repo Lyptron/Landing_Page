@@ -1,0 +1,193 @@
+/* Our process: one table booking app at four stages.
+   Each stage is sized in em from --ph, the phone height, so it scales as one piece. */
+.section {
+  --pad: 24px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 72px var(--pad);
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  background: #050505;
+  color: #F5F2EB;
+  font: 400 16px/1.6 var(--font-body);
+  color-scheme: dark;
+}
+.section button { cursor: pointer }
+.section :focus-visible { outline: 2px solid #D6B370; outline-offset: 6px; border-radius: 4px }
+@media (min-width: 768px) {
+  .section { --pad: 48px; padding-block: 128px }
+}
+@media (min-width: 1024px) {
+  .section { --pad: 120px }
+}
+.defs { position: absolute; width: 0; height: 0 }
+
+.header { container-type: inline-size }
+/* 10.15cqw makes this sentence fill the row. Change it with the words. */
+.header h2 { font: 700 10.15cqw/1 var(--font-display); letter-spacing: -0.055em; margin-left: -0.05em; white-space: nowrap }
+.underHeading { display: flex; justify-content: space-between; align-items: center; gap: 32px; margin-top: 28px; font: 500 20px/1.4 var(--font-display); color: #F5F2EBb8 }
+.replay { display: inline-flex; gap: 10px; align-items: center; padding: 8px 0; font: 500 16px/1 var(--font-display); transition: color 0.25s }
+.replay:hover { color: #F5F2EB }
+.replay svg { transition: transform 0.6s var(--ease) }
+.replay:hover svg { transform: rotate(-180deg) }
+
+.box { container-type: inline-size; margin-top: 96px }
+.flow { --ph: min(540px, 39.5cqw); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 40px }
+.stage {
+  height: var(--ph);
+  font: 400 calc(var(--ph)/36)/1.6 var(--font-display);
+  display: grid;
+  grid-template-columns: 100%;
+  place-items: center;
+  position: relative;
+  transition: filter 0.8s var(--ease);
+}
+.stage>* { grid-area: 1/1 }
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 28px);
+  text-align: center;
+  font: 500 16px/1.3 var(--font-display);
+  color: #F5F2EBb8;
+  pointer-events: none;
+}
+.phases { grid-column: 1/-1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 40px; margin-top: 104px; padding-top: 32px; position: relative }
+.phases::before, .phases::after { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: #F5F2EB24 }
+.phases::after { background: #F5F2EB; transform-origin: 0 50%; transform: scaleX(var(--fill)); transition: transform 1.1s var(--ease) }
+.phases button { text-align: left; font: 700 clamp(26px, 2.4vw, 36px)/1.1 var(--font-display); letter-spacing: -0.04em; color: #F5F2EB8c; transition: color 0.5s }
+.phases .reached, .phases button:hover { color: #F5F2EB }
+.words { padding-top: 14px }
+.words p { font-size: 17px; line-height: 1.5; color: #F5F2EBc4; max-width: 30ch; text-wrap: pretty }
+.words p+p { font: 500 17px/1.4 var(--font-display); color: #F5F2EB; margin-top: 18px }
+
+/* Discover */
+.paper { width: 20em; height: 28.4em; position: relative; transform: rotate(-2.2deg); color: #1a1815 }
+.paper::before { content: ""; position: absolute; inset: 0; background: #b9b3a6; transform: rotate(3.4deg) translate(0.5em, 0.3em); box-shadow: 0 2.6em 4em -0.6em #000 }
+.sheet { position: absolute; inset: 0; background: linear-gradient(105deg, #fbf9f4, #ece7db 78%, #dcd6c8); padding: 2.1em 1.9em 1.6em; display: flex; flex-direction: column; box-shadow: 0 0.1em 0.9em #0005 }
+.paperTitle { font: 700 1.95em/1 var(--font-display); letter-spacing: -0.045em }
+.sheet dl { margin-top: 1.9em }
+.sheet dl div { border-top: 1px solid #1a181526; padding: 0.85em 0 0.95em }
+.sheet dt { font: 500 0.92em/1.2 var(--font-display); color: #6a6458 }
+.sheet dd { margin-top: 0.25em; font: 700 1.16em/1.25 var(--font-display); letter-spacing: -0.02em }
+.signatures { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1.3em; font: 500 0.92em/1 var(--font-display); color: #6a6458 }
+.signatures svg { display: block; width: 100%; height: 3.6em; overflow: visible; border-bottom: 1px solid #1a181580; margin-bottom: 0.6em; pointer-events: none }
+.signatures path { fill: none; stroke: #17171c; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+.section .pen { position: relative; text-align: left; cursor: crosshair; touch-action: none; user-select: none }
+.pen::before { content: ""; position: absolute; inset: -1em -0.6em -0.4em }
+.pen:hover svg { border-bottom-color: #1a1815 }
+
+/* The floor plan */
+.table { transition: transform 0.8s var(--ease) }
+.table.held { transition: none }
+.section .table:focus-visible { outline: none }
+.section .table:focus-visible .top { stroke: #D6B370; stroke-width: 2 }
+.drawing .hitArea, .room .hitArea { fill: transparent; stroke: none; pointer-events: all }
+
+/* Design */
+.drawing { height: 36em; overflow: visible }
+.drawing * { fill: none; stroke: #F5F2EB; stroke-width: 1.15; vector-effect: non-scaling-stroke; stroke-linecap: round }
+.drawing .measure { stroke: #F5F2EB6b; stroke-width: 1 }
+.drawing .table { cursor: grab; touch-action: none }
+.drawing .table.held { cursor: grabbing }
+.drawing .top { transition: fill 0.3s }
+.drawing .table:hover .top, .drawing .table.held .top, .drawing .table:focus-visible .top { fill: #F5F2EB2e }
+
+/* The booking screen, shared by Build and Launch */
+.brand { font: 700 1.05em/1 var(--font-display); letter-spacing: -0.03em; margin-top: 1.5em; transition: opacity 0.3s }
+.title { font: 700 1.75em/1 var(--font-display); letter-spacing: -0.04em; margin-top: 0.35em; transition: opacity 0.3s }
+.away { opacity: 0 }
+.hidden { visibility: hidden }
+.room { flex: 1; min-height: 0; position: relative; margin: 0.2em -1em 0 }
+.room svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.room .floor { fill: url(#cafe-floor) }
+.room .wall { fill: none; stroke: #F5F2EB59; stroke-width: 1.6 }
+.room .window { fill: none; stroke: #F5F2EBb8 }
+.room .door { fill: none; stroke: #F5F2EB40; stroke-width: 0.8 }
+.room .counter { fill: url(#cafe-counter) }
+.room .top { fill: url(#cafe-table); stroke: #ffffff30; stroke-width: 0.6; filter: drop-shadow(0 2px 2.5px #000c) }
+.room .chair { fill: #5a544d; stroke: #ffffff2e; stroke-width: 0.5; transition: fill 0.35s }
+.room text { font: 700 9px var(--font-display); fill: #F5F2EBb8; text-anchor: middle }
+.room .selected .top { fill: #F5F2EB; stroke: none; filter: drop-shadow(0 0 7px #ffe2b0a6) }
+.room .selected .chair { fill: #d9d2c4 }
+.room .selected text { fill: #0b0b0c }
+.room .table[role=button] { cursor: pointer }
+.room .table[role=button]:hover .top { stroke: #F5F2EB; stroke-width: 1.2 }
+.choice { display: flex; justify-content: space-between; align-items: baseline; font: 700 1.85em/1 var(--font-display); letter-spacing: -0.04em; margin-top: 0.45em }
+.choice span+span { font-size: 0.78em }
+.times { display: grid; grid-template-columns: repeat(3, 1fr); background: #ffffff14; border-radius: 1em; padding: 0.28em; margin: 1.15em 0 0.85em; font: 500 0.95em/1 var(--font-display); text-align: center }
+.times>* { padding: 0.78em 0; border-radius: 0.78em; color: #FFF4DCb8; transition: background 0.25s, color 0.25s }
+.times button:hover { color: #fff }
+.times .chosen, .times .chosen:hover { background: #F5F2EB; color: #0b0b0c }
+.book { display: block; width: 100%; background: #F5F2EB; color: #0b0b0c; border-radius: 1.05em; font: 700 1.08em/3em var(--font-display); text-align: center; transition: transform 0.15s, background 0.2s }
+button.book:hover { background: #fff }
+button.book:active, .pressed { transform: scale(0.95) }
+.section .book:disabled { background: #F5F2EB2e; color: #F5F2EBb8; cursor: default }
+
+/* Build */
+.layers { width: 17.35em; height: 36em; perspective: 95em; transform: scale(0.88); cursor: ew-resize; touch-action: pan-y; user-select: none }
+.tilt { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transform: rotateX(calc(4deg*var(--apart))) rotateY(calc(-42deg*var(--apart))) }
+.layer { position: absolute; inset: 0; border-radius: 3.1em; pointer-events: none; transform: translateZ(calc((var(--z)*var(--apart) + var(--i)*0.04)*1em)) }
+/* Padding matches the phone's frame, status bar and screen edges. */
+.glass { display: flex; flex-direction: column; padding: 3.31em 1.91em 1.86em }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid #F5F2EB59; background: linear-gradient(120deg, #ffffff17, #ffffff05 45%, #ffffff0f); opacity: var(--apart) }
+.tilt, .layer, .glass::before { transition: transform 0.9s var(--ease), opacity 0.6s }
+.dragging .tilt, .dragging .layer, .dragging .glass::before { transition: none }
+
+/* Launch */
+.glow { width: 26em; height: 36em; background: radial-gradient(50% 50%, #d9b98a38, transparent); pointer-events: none }
+.note { position: absolute; z-index: 3; left: 0.7em; right: 0.7em; top: 3.1em; background: #2b2927f2; border-radius: 1.3em; padding: 0.95em 1.1em; font: 500 0.98em/1.3 var(--font-display); color: #F5F2EBc4; box-shadow: 0 1em 2em #000a; pointer-events: none; transition: transform 0.6s var(--ease), opacity 0.35s }
+.note b { display: block; color: #F5F2EB; font-weight: 700 }
+.noteAway { opacity: 0; transform: translateY(-3em) }
+
+/* The stage being played */
+@media (prefers-reduced-motion: no-preference) {
+  .playing .signatures path, .written { stroke-dasharray: 100; animation: draw 0.9s both ease-in-out }
+  .playing .signatures path { animation-delay: 0.35s }
+  .playing .signatures div path { animation-delay: 1.05s }
+  .playing .drawing * { stroke-dasharray: 100; animation: draw 1.5s both ease-in-out }
+  .playing .drawing .late * { animation-delay: 0.5s }
+  .playing .drawing .measure { animation-delay: 1s }
+  .playing .layer { animation: land 0.9s backwards var(--ease); animation-delay: calc(var(--i)*0.28s) }
+  .playing .live, .playing .glow { animation: wake 1.2s 0.15s both }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 100 }
+  to { stroke-dashoffset: 0 }
+}
+@keyframes land {
+  from { opacity: 0; transform: translateZ(calc(var(--z)*1em + 16em)) }
+}
+@keyframes wake {
+  from { opacity: 0 }
+}
+
+@media (min-width: 1180px) {
+  .later { filter: brightness(0.26) }
+}
+/* One stage at a time where four do not fit. Keep in step with ONE_AT_A_TIME in Process.tsx. */
+@media (max-width: 1179px) {
+  .underHeading { margin-top: 20px }
+  .replay { display: none }
+  .box { margin-top: 56px }
+  .flow { --ph: 480px; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 56px; align-items: center }
+  .phases { order: -1; margin: 0; column-gap: 0; grid-template-columns: repeat(4, auto); justify-content: space-between; padding-top: 22px }
+  .phases button { font-size: clamp(18px, 3vw, 28px); letter-spacing: -0.03em; min-height: 44px }
+  .stage, .words { display: none }
+  .stage.current { display: grid; margin-bottom: 44px }
+  .words.current { display: block; padding: 0 }
+  .words p { font-size: 20px }
+  .words p+p { font-size: 18px }
+}
+@media (max-width: 640px) {
+  .header h2 { font-size: 15cqw; white-space: normal; text-wrap: balance }
+  .flow { --ph: min(440px, 125cqw); grid-template-columns: minmax(0, 1fr); row-gap: 40px }
+  .words { min-height: 170px }
+  .words p { font-size: 18px }
+  .words p+p { font-size: 17px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section * , .section *::before, .section *::after { transition: none !important }
+  .replay { display: none }
+}
