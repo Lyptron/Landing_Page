@@ -4,12 +4,14 @@ import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
   Download, Calendar, BarChart3, TrendingUp, Wallet, ListChecks, Activity,
-  Megaphone, Gauge, ShieldAlert, FolderKanban,
-} from 'lucide-react'
+  Megaphone, Gauge, ShieldAlert, FolderKanban, type LucideIcon } from 'lucide-react'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
-import { fetchRevenueAnalytics, fetchSubscriptions, fetchCampaigns, fetchLeads, fetchTasks, fetchProjects } from '@/lib/db'
+import { fetchInvoices, fetchAllPayments, fetchExpenses, fetchTeamMembers, fetchSubscriptions, fetchCampaigns, fetchLeads, fetchTasks, fetchProjects } from '@/lib/db'
+import { isRunning, monthlyCost, monthlyMoney, type Month } from '@/lib/money'
+import { LEAD_STAGES as STAGES, PROJECT_HEALTH as HEALTH_STATUSES } from '@/lib/options'
 import { priorityStyle, slaRiskStyle } from '@/lib/badges'
 import { useChartTheme } from '@/lib/theme/chartTheme'
+import type { CampaignRow, LeadRow, ProjectRow, SubscriptionRow, TaskRow } from '@/lib/dbTypes'
 
 const loading = () => <div className="h-full w-full" />
 const RevenueExpensesChart = dynamic(() => import('./Charts').then((m) => ({ default: m.RevenueExpensesChart })), { ssr: false, loading })
@@ -23,18 +25,12 @@ const PipelineStackedChart = dynamic(() => import('./Charts').then((m) => ({ def
 const SlaBarChart = dynamic(() => import('./Charts').then((m) => ({ default: m.SlaBarChart })), { ssr: false, loading })
 const CategoricalDonut = dynamic(() => import('./Charts').then((m) => ({ default: m.CategoricalDonut })), { ssr: false, loading })
 
-const STAGES = ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Negotiation', 'Converted', 'Lost']
 const PRIORITY_KEYS = ['critical', 'high', 'medium', 'low'] as const
 const TASK_STATUSES = [
   { value: 'open', label: 'Open', color: 'var(--cp-cyan)' },
   { value: 'in_progress', label: 'In Progress', color: 'var(--cp-amber)' },
   { value: 'blocked', label: 'Blocked', color: 'var(--cp-red)' },
   { value: 'done', label: 'Done', color: 'var(--cp-emerald)' },
-]
-const HEALTH_STATUSES = [
-  { value: 'on-track', label: 'On Track', color: 'var(--cp-emerald)' },
-  { value: 'at-risk', label: 'At Risk', color: 'var(--cp-amber)' },
-  { value: 'delayed', label: 'Delayed', color: 'var(--cp-red)' },
 ]
 const SLA_LABELS = ['Breached', 'At Risk', 'On Time', 'No SLA']
 const SLA_COLORS: Record<string, string> = { Breached: 'var(--cp-red)', 'At Risk': 'var(--cp-amber)', 'On Time': 'var(--cp-emerald)', 'No SLA': 'var(--cp-text-faint)' }
@@ -77,7 +73,7 @@ function downloadCSV(filename: string, headers: string[], rows: (string | number
   URL.revokeObjectURL(url)
 }
 
-function Kpi({ label, value, icon: Icon }: { label: string; value: string | number; icon: any }) {
+function Kpi({ label, value, icon: Icon }: { label: string; value: string | number; icon: LucideIcon }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -106,7 +102,7 @@ function ChartCard({ title, legend, children }: { title: string; legend?: ReactN
   )
 }
 
-function EmptyChart({ icon: Icon, message }: { icon: any; message: string }) {
+function EmptyChart({ icon: Icon, message }: { icon: LucideIcon; message: string }) {
   return (
     <div className="h-full flex items-center justify-center">
       <div className="text-center">
@@ -169,12 +165,12 @@ export default function ReportsPage() {
   const tab = tabOverride && tabs.some(t => t.id === tabOverride) ? tabOverride : tabs[0].id
   const [loading, setLoading] = useState(true)
 
-  const [revenue, setRevenue] = useState<any[]>([])
-  const [subscriptions, setSubscriptions] = useState<any[]>([])
-  const [campaigns, setCampaigns] = useState<any[]>([])
-  const [leads, setLeads] = useState<any[]>([])
-  const [tasks, setTasks] = useState<any[]>([])
-  const [projects, setProjects] = useState<any[]>([])
+  const [revenue, setRevenue] = useState<Month[]>([])
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRow[]>([])
+  const [campaigns, setCampaigns] = useState<CampaignRow[]>([])
+  const [leads, setLeads] = useState<LeadRow[]>([])
+  const [tasks, setTasks] = useState<TaskRow[]>([])
+  const [projects, setProjects] = useState<ProjectRow[]>([])
 
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -185,10 +181,16 @@ export default function ReportsPage() {
   useEffect(() => {
     async function load() {
       if (isFounder) {
-        const [rev, subs, camp, lds, tks, prj] = await Promise.all([
-          fetchRevenueAnalytics(), fetchSubscriptions(), fetchCampaigns(), fetchLeads(), fetchTasks(), fetchProjects(),
+        const [inv, pay, exp, team, subs, camp, lds, tks, prj] = await Promise.all([
+          fetchInvoices(), fetchAllPayments(), fetchExpenses(), fetchTeamMembers(),
+          fetchSubscriptions(), fetchCampaigns(), fetchLeads(), fetchTasks(), fetchProjects(),
         ])
-        if (!rev.error && rev.data) setRevenue(rev.data)
+        const months = monthlyMoney({
+          invoices: inv.data ?? [], payments: pay.data ?? [], expenses: exp.data ?? [], members: team.data ?? [], subscriptions: subs.data ?? [],
+        }, 12)
+        // Start at the first month with any money recorded, so earlier ones don't show as losses.
+        const first = months.findIndex((m) => m.recorded)
+        setRevenue(first < 0 ? [] : months.slice(first))
         if (!subs.error && subs.data) setSubscriptions(subs.data)
         if (!camp.error && camp.data) setCampaigns(camp.data)
         if (!lds.error && lds.data) setLeads(lds.data)
@@ -211,8 +213,7 @@ export default function ReportsPage() {
 
   // ── Date-range filtered datasets ──
   const revenueRows = useMemo(() => revenue.filter(r => {
-    if (!r.month) return true
-    const d = String(r.month).slice(0, 10)
+    const d = `${r.key}-01`
     if (dateFrom && d < dateFrom) return false
     if (dateTo && d > dateTo) return false
     return true
@@ -244,8 +245,9 @@ export default function ReportsPage() {
 
   // ── Founder: Revenue ──
   const revenueChartData = useMemo(() => revenueRows.map(r => ({
-    name: new Date(r.month).toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
-    month: r.month, mrr: r.mrr || 0, expenses: r.expenses || 0, net_margin: r.net_margin || 0,
+    name: `${r.name} ${r.key.slice(2, 4)}`,
+    month: r.key, mrr: r.revenue, expenses: Math.round(r.expenses),
+    net_margin: r.revenue ? Math.round((r.revenue - r.expenses) / r.revenue * 1000) / 10 : 0,
   })), [revenueRows])
 
   // ── Founder: Profitability ──
@@ -256,12 +258,12 @@ export default function ReportsPage() {
   }), [revenueChartData])
 
   // ── Founder: Subscription Spend ──
-  const activeSubs = useMemo(() => subscriptions.filter(s => s.status === 'active'), [subscriptions])
+  const activeSubs = useMemo(() => subscriptions.filter(isRunning), [subscriptions])
   const subCategoryData = useMemo(() => {
     const map: Record<string, number> = {}
-    subscriptions.forEach(s => { map[s.category || 'other'] = (map[s.category || 'other'] || 0) + (s.monthly_cost || 0) })
-    return Object.entries(map).map(([category, total]) => ({ name: SUB_CATEGORY_LABELS[category] || category, total }))
-  }, [subscriptions])
+    activeSubs.forEach(s => { map[s.category || 'other'] = (map[s.category || 'other'] || 0) + monthlyCost(s) })
+    return Object.entries(map).map(([category, total]) => ({ name: SUB_CATEGORY_LABELS[category] || category, total: Math.round(total) }))
+  }, [activeSubs])
   const renewalsSoon = useMemo(() => subscriptions.filter(s => {
     if (!s.renewal_date) return false
     const days = Math.ceil((new Date(s.renewal_date).getTime() - new Date().getTime()) / 86400000)
@@ -302,10 +304,16 @@ export default function ReportsPage() {
   // ── Admin/CRM: Pipeline Movement ──
   const pipelineData = useMemo(() => STAGES.map(stage => {
     const stageLeads = leadRows.filter(l => l.stage === stage)
-    const row: any = { stage, total: stageLeads.length }
-    PRIORITY_KEYS.forEach(p => { row[p] = stageLeads.filter(l => (l.priority || 'medium') === p).length })
-    row.avgQuality = stageLeads.length ? Math.round(stageLeads.reduce((a, l) => a + (l.quality_score ?? 50), 0) / stageLeads.length) : 0
-    return row
+    const having = (priority: string) => stageLeads.filter(l => (l.priority || 'medium') === priority).length
+    return {
+      stage,
+      total: stageLeads.length,
+      critical: having('critical'),
+      high: having('high'),
+      medium: having('medium'),
+      low: having('low'),
+      avgQuality: stageLeads.length ? Math.round(stageLeads.reduce((a, l) => a + (l.quality_score ?? 50), 0) / stageLeads.length) : 0,
+    }
   }), [leadRows])
 
   // ── Admin/CRM: SLA & Response Time ──
@@ -442,8 +450,8 @@ export default function ReportsPage() {
       {tab === 'subscriptions' && (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-            <Kpi label="Total Monthly Spend" value={`₹${activeSubs.reduce((a, s) => a + (s.monthly_cost || 0), 0).toLocaleString('en-IN')}`} icon={Wallet} />
-            <Kpi label="Total Yearly Spend" value={`₹${activeSubs.reduce((a, s) => a + (s.yearly_cost || 0), 0).toLocaleString('en-IN')}`} icon={TrendingUp} />
+            <Kpi label="Total Monthly Spend" value={`₹${Math.round(activeSubs.reduce((a, s) => a + monthlyCost(s), 0)).toLocaleString('en-IN')}`} icon={Wallet} />
+            <Kpi label="Total Yearly Spend" value={`₹${Math.round(activeSubs.reduce((a, s) => a + monthlyCost(s) * 12, 0)).toLocaleString('en-IN')}`} icon={TrendingUp} />
             <Kpi label="Active Tools" value={activeSubs.length} icon={ListChecks} />
             <Kpi label="Renewals Due (30d)" value={renewalsSoon} icon={Calendar} />
           </div>

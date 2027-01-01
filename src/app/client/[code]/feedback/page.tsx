@@ -4,12 +4,13 @@ import { motion } from 'framer-motion'
 import { Send, MessagesSquare } from 'lucide-react'
 import { submitClientFeedback } from '@/lib/db'
 import { PageHeader, EmptyState, Loading, Badge } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
+import type { FeedbackRow } from '@/lib/dbTypes'
 
 export default function FeedbackPage() {
-  const { project, loading, code } = useClientPortalProject()
+  const { project, loading, code } = useClientProject()
   const resource = project?.feedback
-  const [feedbackList, setFeedbackList] = useState<any[]>([])
+  const [feedbackList, setFeedbackList] = useState<FeedbackRow[]>([])
   const [activeTab, setActiveTab] = useState<'submit' | 'history'>('submit')
   const [feedbackType, setFeedbackType] = useState('Feature Request')
   const [subject, setSubject] = useState('')

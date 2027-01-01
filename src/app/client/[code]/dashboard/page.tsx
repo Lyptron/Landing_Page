@@ -20,7 +20,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import Link from 'next/link'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { PROJECT_STAGES as STAGES } from '@/lib/options'
+import { useClientProject } from '@/lib/ClientProjectContext'
 import {
   EmptyState,
   Loading,
@@ -29,6 +30,7 @@ import {
   TONE_TEXT,
   type PortalTone,
 } from '@/components/portal/PortalUI'
+import type { MilestoneRow } from '@/lib/dbTypes'
 
 const ACTIVITY_META: Record<string, { icon: LucideIcon; tone: PortalTone; label: string }> = {
   commit: { icon: Hammer, tone: 'cyan', label: 'Development' },
@@ -44,7 +46,6 @@ const ANNOUNCEMENT_META: Record<string, { icon: LucideIcon; tone: PortalTone }> 
   alert: { icon: OctagonAlert, tone: 'red' },
 }
 
-const STAGES = ['Backlog', 'Design', 'Development', 'Review', 'Completed']
 const STAGE_DESCRIPTIONS: Record<string, string> = {
   Backlog: 'Scoping the work and lining up priorities.',
   Design: 'Shaping the look, feel and user experience.',
@@ -66,20 +67,20 @@ function timeAgo(date: string) {
   return `${Math.floor(hrs / 24)} day${Math.floor(hrs / 24) === 1 ? '' : 's'} ago`
 }
 
-function formatDate(date?: string) {
+function formatDate(date?: string | null) {
   if (!date) return 'TBD'
   return new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** A milestone needs a real, descriptive title to be worth surfacing to the client. */
-function hasMeaningfulTitle(m: any) {
+function hasMeaningfulTitle(m: MilestoneRow) {
   return ((m?.name || m?.title || '') as string).trim().length >= 3
 }
 
 const DIVIDER = { borderColor: 'var(--cp-border-soft)' }
 
 export default function ClientDashboardPage() {
-  const { project, loading, code } = useClientPortalProject()
+  const { project, loading, code } = useClientProject()
   const team = project?.project_team ?? []
   const announcements = project?.announcements ?? []
   // Date.now() is impure for render, so we resolve the countdown after mount.
@@ -105,12 +106,12 @@ export default function ClientDashboardPage() {
   const progress = project.progress || 0
   const health = getHealthInfo(project.health)
   const isMusicClient = (project.clients?.industry || '').toLowerCase().includes('music')
-  const pendingApprovals = (project.approvals || []).filter((a: any) => a.status === 'pending')
-  const inReviewFeedback = (project.feedback || []).filter((f: any) => f.status === 'In Review')
+  const pendingApprovals = (project.approvals || []).filter((a) => a.status === 'pending')
+  const inReviewFeedback = (project.feedback || []).filter((f) => f.status === 'In Review')
   const upcomingMilestones = (project.milestones || [])
-    .filter((m: any) => m.status !== 'completed' && hasMeaningfulTitle(m))
+    .filter((m) => m.status !== 'completed' && hasMeaningfulTitle(m))
     .slice(0, 3)
-  const recentActivity = (project.activities || []).slice(0, 5).map((a: any) => {
+  const recentActivity = (project.activities || []).slice(0, 5).map((a) => {
     const meta = ACTIVITY_META[a.type] || ACTIVITY_META.commit
     return { ...a, time: timeAgo(a.created_at), ...meta }
   })
@@ -183,7 +184,7 @@ export default function ClientDashboardPage() {
         >
           <SectionLabel>Announcements</SectionLabel>
           <div className="cp-card cp-list overflow-hidden mt-4">
-            {announcements.map((a: any) => {
+            {announcements.map((a) => {
               const meta = ANNOUNCEMENT_META[a.tone] || ANNOUNCEMENT_META.info
               return (
                 <div key={a.id} className="flex items-start gap-3 p-4 sm:p-5">
@@ -321,7 +322,7 @@ export default function ClientDashboardPage() {
           </div>
           {pendingApprovals.length > 0 ? (
             <div className="flex flex-col gap-1">
-              {pendingApprovals.slice(0, 2).map((a: any) => (
+              {pendingApprovals.slice(0, 2).map((a) => (
                 <p key={a.id} className="text-[12px] truncate" style={{ color: 'var(--cp-text-muted)' }}>
                   {a.title}
                 </p>
@@ -355,7 +356,7 @@ export default function ClientDashboardPage() {
           </div>
           {upcomingMilestones.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {upcomingMilestones.map((m: any) => (
+              {upcomingMilestones.map((m) => (
                 <div key={m.id} className="flex items-start gap-2.5">
                   <span
                     className="w-2 h-2 rounded-full shrink-0 mt-1.5"
@@ -398,19 +399,19 @@ export default function ClientDashboardPage() {
           </div>
           {team.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-              {team.slice(0, 4).map((t: any) => {
-                const tm = t.team_members || {}
+              {team.slice(0, 4).map((t) => {
+                const tm = t.team_members
                 return (
                   <div key={t.id} className="flex items-center gap-3">
                     <div
                       className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[10.5px] font-bold"
                       style={{ background: 'var(--cp-cyan-soft)', color: 'var(--cp-cyan)' }}
                     >
-                      {tm.initials}
+                      {tm?.initials}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold truncate" style={{ color: 'var(--cp-text)' }}>{tm.name}</p>
-                      <p className="text-[11.5px] truncate" style={{ color: 'var(--cp-text-muted)' }}>{t.role_on_project || tm.role}</p>
+                      <p className="text-[13px] font-semibold truncate" style={{ color: 'var(--cp-text)' }}>{tm?.name}</p>
+                      <p className="text-[11.5px] truncate" style={{ color: 'var(--cp-text-muted)' }}>{t.role_on_project || tm?.role}</p>
                     </div>
                   </div>
                 )
@@ -454,7 +455,7 @@ export default function ClientDashboardPage() {
 
         {recentActivity.length > 0 ? (
           <div className="flex flex-col">
-            {recentActivity.map((activity: any, i: number) => (
+            {recentActivity.map((activity, i) => (
               <motion.div
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}

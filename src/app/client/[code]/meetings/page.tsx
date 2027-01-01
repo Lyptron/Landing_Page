@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Video, Clock, ExternalLink, PlayCircle, CalendarOff } from 'lucide-react'
 import { PageHeader, EmptyState, Loading, SectionLabel } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
 import { safeHttpUrl } from '@/lib/safeUrl'
 
 export default function MeetingsPage() {
-  const { project, loading } = useClientPortalProject()
+  const { project, loading } = useClientProject()
   const meetings = project?.meetings ?? []
   // Bucket by meeting_date, not the legacy `type` column. The stored
   // type used to be jammed with 'Video Call'/etc by the admin form
@@ -26,8 +26,8 @@ export default function MeetingsPage() {
 
   if (loading || nowMs === null) return <Loading />
 
-  const upcoming = meetings.filter((m: any) => new Date(m.meeting_date).getTime() >= nowMs)
-  const past = meetings.filter((m: any) => new Date(m.meeting_date).getTime() < nowMs)
+  const upcoming = meetings.filter((m) => new Date(m.meeting_date).getTime() >= nowMs)
+  const past = meetings.filter((m) => new Date(m.meeting_date).getTime() < nowMs)
 
   return (
     <div className="flex flex-col gap-12 max-w-4xl">

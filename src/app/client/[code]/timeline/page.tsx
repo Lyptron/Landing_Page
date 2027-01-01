@@ -2,10 +2,10 @@
 import { motion } from 'framer-motion'
 import { CheckCircle2, FileText, Map } from 'lucide-react'
 import { PageHeader, EmptyState, Loading, SectionLabel, Badge, getMilestoneStatusInfo } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
 
 export default function ClientTimelinePage() {
-  const { project, loading } = useClientPortalProject()
+  const { project, loading } = useClientProject()
   const milestones = project?.milestones ?? []
 
   if (loading) return <Loading />

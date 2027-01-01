@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { ProjectType } from '@/lib/contact'
 import Footer from '../layout/Footer'
-import CTA from './CTA'
+import Quote from './Quote'
 
 export interface ArticleSection {
   heading: string
@@ -93,7 +93,7 @@ export default function ArticlePage({ crumb, title, intro, image, facts, section
         </article>
 
         <div id="cta" className="border-t border-white/8">
-          <CTA defaultType={contactType} />
+          <Quote defaultType={contactType} />
         </div>
       </main>
       <Footer />

@@ -9,7 +9,3 @@ export function safeHttpUrl(value: string | null | undefined) {
     return null
   }
 }
-
-export function isSafeHttpUrl(value: string | null | undefined) {
-  return safeHttpUrl(value) !== null
-}

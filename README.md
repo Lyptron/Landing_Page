@@ -1,41 +1,51 @@
 # Lyptron
 
-**Lyptron is a digital studio that designs and builds websites, web apps, mobile apps and custom software for growing businesses.**
+The source of [lyptron.com](https://lyptron.com). Lyptron is a digital studio that designs and builds websites, web apps, mobile apps and custom software for growing businesses.
 
-🌐 **[lyptron.com](https://lyptron.com)** · ✉️ [hello@lyptron.com](mailto:hello@lyptron.com)
+To work with us, visit [lyptron.com](https://lyptron.com) or email [hello@lyptron.com](mailto:hello@lyptron.com).
 
-This repository is the source of the Lyptron website. If you are a client or a prospective client, this page tells you who we are and what we do.
+## What's in here
 
-## What Lyptron does
+- **Public site**: the home page, service pages and project stories
+- **Admin** (`/admin`): leads, clients, projects and finance for the team
+- **Client portal** (`/client`): where clients follow their project
 
-- **Websites** – fast, search-friendly sites that turn visitors into enquiries
-- **Web Apps** – dashboards, portals and internal tools
-- **Mobile Apps** – Android and iOS apps
-- **Custom Software** – desktop and business software built around your workflow
-- **AI Integration** – automation and AI features added to your existing product
-- **UI/UX Design** – interfaces people can use without a manual
-- **3D Modelling** – product and device models
-- **Cloud & Infrastructure** – hosting, deployment and DevOps
-- **Marketing & Growth** – SEO, performance marketing, video and social media
+Built with Next.js, React, TypeScript, Tailwind CSS, Three.js and Supabase.
 
-## Recent work
+## Run it locally
 
-| Project | Type |
+You need Node.js 20.9 or newer.
+
+1. Install the packages: `npm install`
+2. Create `.env.local` with the variables below.
+3. Start the site: `npm run dev`, then open http://localhost:3000
+
+| Variable | Needed for |
 |---|---|
-| Nirmaan | App + Website |
-| Manidhay Business Services | Company Website |
-| Vriddhi Vastra | Online Store |
-| IYDANI Scorer | Desktop App |
-| A portfolio as sharp as his edits (N. Madhu Kumar) | Portfolio Website |
+| `NEXT_PUBLIC_SUPABASE_URL` | Database |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Database |
+| `SUPABASE_SERVICE_ROLE_KEY` | Admin actions on the server. Keep it secret. |
+| `NEXT_PUBLIC_GA_ID` | Google Analytics (optional) |
+| `WHATSAPP_*` | WhatsApp alerts for new enquiries (optional). Listed in `src/lib/whatsappAlert.ts`. |
 
-## The team
+The contact form saves to whichever database `.env.local` points to, even when you run the site locally.
 
-Srivathsa B S (Founder) · Arjun L (Lead Developer) · N. Madhu Kumar (Video & Social Media) · Tarun K.P. (Performance Marketing)
+## Commands
 
-## Work with us
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds for production |
+| `npm start` | Serves the production build |
+| `npm run lint` | Checks the code with ESLint |
+| `npm test` | Builds with stand-in services, then checks the pages, the enquiry form and the money rules |
 
-Tell us what you need at **[lyptron.com](https://lyptron.com)** or email **hello@lyptron.com**.
+## Folders
 
----
-
-<sub>Lyptron – web design, web development, app development, custom software and SEO. Built with Next.js, React and TypeScript.</sub>
+| Folder | Contents |
+|---|---|
+| `src/app` | Pages and API routes |
+| `src/components` | Page sections, layout and shared UI |
+| `src/data` | Site text: services, projects, stories and team |
+| `src/hooks`, `src/lib` | Shared hooks and helpers |
+| `public` | Images, videos, fonts and 3D models |

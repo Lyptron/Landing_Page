@@ -8,8 +8,7 @@ import { fetchProjectByAccessCode } from '@/lib/db'
 import { accessCodeVariants } from '@/lib/accessCode'
 import { LyptronLogo, LyptronMark } from '@/components/ui/LyptronLogo'
 import { LogoProvider } from '@/lib/LogoContext'
-
-const EMAIL_HELP = 'hello@lyptron.com'
+import { CONTACT_EMAIL } from '@/lib/contact'
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
@@ -31,7 +30,7 @@ function ClientLoginGate() {
     if (!candidates.length) return
     setLoading(true)
     setError('')
-    // SECURITY DEFINER RPC — see supabase-schema.sql get_client_project_bundle.
+    // SECURITY DEFINER function in the database: get_client_project_bundle.
     // Verifies the access code server-side; anon key can't SELECT projects directly.
     let code: string | null = null
     for (const candidate of candidates) {
@@ -74,7 +73,7 @@ function ClientLoginGate() {
           transition={{ duration: 0.8, ease: EASE_OUT }}
         >
           <Link href="/" aria-label="Lyptron home" className="flex min-w-0">
-            <LyptronLogo size={36} subtitle="Client Portal" textClassName="text-[18px]" />
+            <LyptronLogo subtitle="Client Portal" textClassName="text-[18px]" />
           </Link>
         </motion.div>
         <motion.div
@@ -227,8 +226,8 @@ function ClientLoginGate() {
             {/* Help line */}
             <p className="text-[12px] text-center mt-6 leading-relaxed" style={{ color: 'var(--cp-text-faint)' }}>
               Lost your code? Email{' '}
-              <a href={`mailto:${EMAIL_HELP}`} className="transition-colors hover:text-(--cp-text-secondary)" style={{ color: 'var(--cp-text-muted)' }}>
-                {EMAIL_HELP}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="transition-colors hover:text-(--cp-text-secondary)" style={{ color: 'var(--cp-text-muted)' }}>
+                {CONTACT_EMAIL}
               </a>
               {' '}and we&apos;ll resend it.
             </p>
@@ -258,7 +257,7 @@ function FullPageSplash() {
       <div className="relative flex items-center justify-center">
         <div className="absolute w-17 h-17 rounded-full border border-dashed border-(--cp-cyan) animate-spin [animation-duration:3s]" />
         <div className="absolute w-14 h-14 rounded-full border border-(--cp-cyan-border) animate-ping opacity-40 [animation-duration:1.5s]" />
-        <LyptronMark size={50} className="relative z-10 shadow-md" />
+        <LyptronMark className="relative z-10 shadow-md" />
       </div>
       <div className="flex flex-col gap-1">
         <span className="font-display font-bold text-[18px] tracking-tight text-(--cp-text)">Lyptron</span>

@@ -1,11 +1,12 @@
 'use client'
 import { useState } from 'react'
-import { FileText, Search, Download, FileSignature, Receipt, FolderOpen } from 'lucide-react'
+import { FileText, Search, Download, FileSignature, Receipt, FolderOpen, type LucideIcon } from 'lucide-react'
 import { PageHeader, EmptyState, Loading } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
 import { safeHttpUrl } from '@/lib/safeUrl'
+import type { DocumentRow as DocumentItem } from '@/lib/dbTypes'
 
-const ICON_MAP: Record<string, any> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   Contract: FileSignature,
   Proposal: FileText,
   Invoice: Receipt,
@@ -15,7 +16,7 @@ const ICON_MAP: Record<string, any> = {
   SOW: FileSignature,
 }
 
-function DocumentRow({ doc, signing = false }: { doc: any; signing?: boolean }) {
+function DocumentRow({ doc, signing = false }: { doc: DocumentItem; signing?: boolean }) {
   const DocIcon = ICON_MAP[doc.type] || (signing ? FileSignature : FileText)
   const date = doc.uploaded_at ? new Date(doc.uploaded_at) : null
   const fileUrl = safeHttpUrl(doc.file_url)
@@ -60,12 +61,12 @@ function DocumentRow({ doc, signing = false }: { doc: any; signing?: boolean }) 
 }
 
 export default function DocumentsPage() {
-  const { project, loading } = useClientPortalProject()
+  const { project, loading } = useClientProject()
   const documents = project?.documents ?? []
   const [search, setSearch] = useState('')
 
-  const onboardingDocs = documents.filter((d: any) => d.category === 'onboarding')
-  const otherDocs = documents.filter((d: any) => d.category !== 'onboarding')
+  const onboardingDocs = documents.filter((d) => d.category === 'onboarding')
+  const otherDocs = documents.filter((d) => d.category !== 'onboarding')
 
   const filteredOther = search
     ? otherDocs.filter((d) => d.title?.toLowerCase().includes(search.toLowerCase()) || d.type?.toLowerCase().includes(search.toLowerCase()))
@@ -103,7 +104,7 @@ export default function DocumentsPage() {
             Signing Agreements
           </h2>
           <div className="cp-card cp-list overflow-hidden">
-            {onboardingDocs.map((doc: any) => <DocumentRow key={doc.id} doc={doc} signing />)}
+            {onboardingDocs.map((doc) => <DocumentRow key={doc.id} doc={doc} signing />)}
           </div>
         </div>
       )}

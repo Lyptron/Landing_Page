@@ -199,7 +199,7 @@ export default function ClientPortalLayout({
   if (authorized && !loading && !project) {
     return (
       <div className="client-shell min-h-screen flex flex-col items-center justify-center bg-(--cp-bg) gap-4 px-6 text-center" data-theme="dark">
-        <LyptronMark size={50} />
+        <LyptronMark />
         <h1 className="font-display font-bold text-[22px] text-(--cp-text)">We couldn&apos;t open this project</h1>
         <p className="text-[14px] max-w-sm leading-relaxed text-(--cp-text-secondary)">
           The access code may have changed, or the connection dropped. Try again, or sign in with a new code.
@@ -281,7 +281,7 @@ export default function ClientPortalLayout({
               <Menu className="w-5 h-5" />
             </button>
             <Link href="/" aria-label="Lyptron home" className="lg:hidden shrink-0">
-              <LyptronMark size={28} />
+              <LyptronMark />
             </Link>
           </div>
 
@@ -305,7 +305,7 @@ function FullPageSplash() {
       <div className="relative flex items-center justify-center">
         <div className="absolute w-17 h-17 rounded-full border border-dashed border-(--cp-cyan) animate-spin [animation-duration:3s]" />
         <div className="absolute w-14 h-14 rounded-full border border-(--cp-cyan-border) animate-ping opacity-40 [animation-duration:1.5s]" />
-        <LyptronMark size={50} className="relative z-10 shadow-md" />
+        <LyptronMark className="relative z-10 shadow-md" />
       </div>
       <div className="flex flex-col gap-1">
         <span className="font-display font-bold text-[18px] tracking-tight text-(--cp-text)">Lyptron</span>

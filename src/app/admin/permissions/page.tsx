@@ -6,6 +6,8 @@ import { fetchAdminUsers, insertAdminUser, updateAdminUserRole, deleteAdminUser 
 import { ROLE_ROUTE_MAP, AdminRole } from '@/lib/adminRoles'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
+import { EMAIL_REGEX } from '@/lib/contact'
+import type { AdminUserRow } from '@/lib/dbTypes'
 
 const ROLES: { value: AdminRole; label: string }[] = [
   { value: 'founder', label: 'Founder' },
@@ -14,11 +16,10 @@ const ROLES: { value: AdminRole; label: string }[] = [
 ]
 
 const emptyForm = { email: '', role: 'admin' }
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function PermissionsPage() {
   const { user } = useAdminAuth()
-  const [users, setUsers] = useState<any[]>([])
+  const [users, setUsers] = useState<AdminUserRow[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [form, setForm] = useState(emptyForm)

@@ -1,11 +1,13 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Plus, Search, Trash2, Pencil, ListChecks, AlertTriangle, ShieldAlert, CheckCircle2, RefreshCw, FileText, UserPlus, ListTodo, Clock } from 'lucide-react'
+import { Plus, Search, Trash2, Pencil, ListChecks, AlertTriangle, ShieldAlert, CheckCircle2, RefreshCw, FileText, UserPlus, ListTodo, Clock, type LucideIcon } from 'lucide-react'
 import { fetchTasks, insertTask, updateTask, deleteTask, fetchClients, fetchLeads } from '@/lib/db'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { priorityStyle, slaRiskStyle } from '@/lib/badges'
 import { saveFailed } from '@/lib/saveFailed'
+import { PRIORITIES } from '@/lib/options'
+import type { ClientRow, LeadRow, TaskRow } from '@/lib/dbTypes'
 
 const STATUSES = [
   { value: 'open', label: 'Open' },
@@ -14,7 +16,7 @@ const STATUSES = [
   { value: 'done', label: 'Done' },
 ]
 
-const TYPE_META: Record<string, { label: string; icon: any }> = {
+const TYPE_META: Record<string, { label: string; icon: LucideIcon }> = {
   follow_up: { label: 'Follow-up', icon: RefreshCw },
   escalation: { label: 'Escalation', icon: AlertTriangle },
   document: { label: 'Document', icon: FileText },
@@ -22,12 +24,6 @@ const TYPE_META: Record<string, { label: string; icon: any }> = {
   general: { label: 'General', icon: ListTodo },
 }
 
-const PRIORITIES = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-  { value: 'critical', label: 'Critical' },
-]
 
 const TYPE_OPTIONS = Object.entries(TYPE_META).map(([value, meta]) => ({ value, label: meta.label }))
 
@@ -42,9 +38,9 @@ function formatDate(d: string | null) {
 }
 
 export default function TasksPage() {
-  const [tasks, setTasks] = useState<any[]>([])
-  const [clients, setClients] = useState<any[]>([])
-  const [leads, setLeads] = useState<any[]>([])
+  const [tasks, setTasks] = useState<TaskRow[]>([])
+  const [clients, setClients] = useState<ClientRow[]>([])
+  const [leads, setLeads] = useState<LeadRow[]>([])
   const [loading, setLoading] = useState(true)
   const [draggedTask, setDraggedTask] = useState<string | null>(null)
 
@@ -69,8 +65,8 @@ export default function TasksPage() {
     load()
   }, [])
 
-  const clientName = (id: string | null) => clients.find(c => c.id === id)?.company
-  const leadName = (id: string | null) => leads.find(l => l.id === id)?.company
+  const clientName = (id?: string | null) => clients.find(c => c.id === id)?.company
+  const leadName = (id?: string | null) => leads.find(l => l.id === id)?.company
 
   const assignees = useMemo(() => Array.from(new Set(tasks.map(t => t.assignee).filter(Boolean))), [tasks])
 
@@ -112,7 +108,7 @@ export default function TasksPage() {
     setModalOpen(true)
   }
 
-  function openEditModal(task: any) {
+  function openEditModal(task: TaskRow) {
     setEditingId(task.id)
     setForm({
       title: task.title || '',

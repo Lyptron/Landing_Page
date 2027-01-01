@@ -70,7 +70,7 @@ export default function Modal({ open, onClose, title, subtitle, children, width 
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -10 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`fixed top-[50%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full ${width} mx-4 z-101 overflow-hidden focus:outline-none`}
+            className={`fixed top-[50%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] ${width} max-h-[calc(100dvh-2rem)] z-101 flex flex-col overflow-hidden focus:outline-none`}
             style={{
               background: 'var(--cp-surface, #FFFFFF)',
               border: '1px solid var(--cp-border, rgba(0,0,0,0.08))',
@@ -79,7 +79,7 @@ export default function Modal({ open, onClose, title, subtitle, children, width 
             }}
           >
             {/* Header */}
-            <div className="flex items-start justify-between p-6 border-b" style={{ borderColor: 'var(--cp-border-soft, rgba(0,0,0,0.05))' }}>
+            <div className="flex items-start justify-between p-6 border-b shrink-0" style={{ borderColor: 'var(--cp-border-soft, rgba(0,0,0,0.05))' }}>
               <div>
                 <h2 id={titleId} className="font-display text-xl font-bold" style={{ color: 'var(--cp-text, #18181B)' }}>{title}</h2>
                 {subtitle && <p id={descId} className="text-[13px] mt-1" style={{ color: 'var(--cp-text-muted, rgba(24,24,27,0.45))' }}>{subtitle}</p>}
@@ -98,7 +98,7 @@ export default function Modal({ open, onClose, title, subtitle, children, width 
             </div>
 
             {/* Body */}
-            <div className="p-6">
+            <div className="p-6 overflow-y-auto">
               {children}
             </div>
           </motion.div>

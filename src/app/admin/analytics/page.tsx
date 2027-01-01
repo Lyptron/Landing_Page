@@ -23,21 +23,21 @@ export default function AnalyticsPage() {
 
       setStats({
         projects: projects.length,
-        activeProjects: projects.filter((p: any) => p.status === 'in-progress').length,
+        activeProjects: projects.filter((p) => p.status === 'in-progress').length,
         clients: clients.length,
         leads: leads.length,
-        pipelineValue: leads.reduce((acc: number, l: any) => acc + (l.value || 0), 0),
+        pipelineValue: leads.reduce((acc, l) => acc + (l.value || 0), 0),
         teamSize: team.length,
       })
 
       // Group projects by status
       const pByStatus: Record<string, number> = {}
-      projects.forEach((p: any) => { pByStatus[p.status || 'unknown'] = (pByStatus[p.status || 'unknown'] || 0) + 1 })
+      projects.forEach((p) => { pByStatus[p.status || 'unknown'] = (pByStatus[p.status || 'unknown'] || 0) + 1 })
       setProjectsByStatus(pByStatus)
 
       // Group leads by stage
       const lByStage: Record<string, number> = {}
-      leads.forEach((l: any) => { lByStage[l.stage || 'unknown'] = (lByStage[l.stage || 'unknown'] || 0) + 1 })
+      leads.forEach((l) => { lByStage[l.stage || 'unknown'] = (lByStage[l.stage || 'unknown'] || 0) + 1 })
       setLeadsByStage(lByStage)
 
       setLoading(false)

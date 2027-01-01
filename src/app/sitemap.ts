@@ -1,7 +1,6 @@
 import { MetadataRoute } from 'next'
 import { stories } from '@/data/stories'
-
-const SITE_URL = 'https://lyptron.com'
+import { SITE_URL } from '@/lib/seo'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()

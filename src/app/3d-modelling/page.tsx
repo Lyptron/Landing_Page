@@ -1,13 +1,16 @@
 import { services } from '@/data/services'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = services.find((s) => s.id === '3d-modelling')!
 
+const PATH = '/3d-modelling'
+const DESCRIPTION = 'Lyptron turns your 2D drawings into 3D models you can share as a link. Anyone can turn, measure and cut open the part. Gauges and fixtures designed too.'
+
 export const metadata = pageMetadata({
   title: '3D Modelling from 2D Drawings, Bengaluru',
-  description: 'Lyptron turns your 2D drawings into 3D models you can share as a link. Anyone can turn, measure and cut open the part. Gauges and fixtures designed too.',
-  path: '/3d-modelling',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -29,34 +32,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('3D Modelling Services', '/3d-modelling'),
-    {
-      '@type': 'Service',
-      name: '3D Modelling Services',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/3d-modelling`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function ThreeDModellingPage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="3D Modelling Services" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="3D Modelling Services" description={DESCRIPTION} faqs={faqs} />
 }

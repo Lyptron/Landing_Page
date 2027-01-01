@@ -1,13 +1,16 @@
 import { services } from '@/data/services'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = services.find((s) => s.id === 'mobile-dev')!
 
+const PATH = '/mobile-development'
+const DESCRIPTION = 'Lyptron builds iOS and Android apps with Flutter or React Native from one shared codebase, including offline use, and handles App Store and Play Store launch.'
+
 export const metadata = pageMetadata({
   title: 'Mobile App Development in Bengaluru',
-  description: 'Lyptron builds iOS and Android apps with Flutter or React Native from one shared codebase, including offline use, and handles App Store and Play Store launch.',
-  path: '/mobile-development',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -25,34 +28,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('Mobile App Development', '/mobile-development'),
-    {
-      '@type': 'Service',
-      name: 'Mobile App Development Services',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/mobile-development`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function MobileDevelopmentPage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="Mobile App Development" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="Mobile App Development" serviceName="Mobile App Development Services" description={DESCRIPTION} faqs={faqs} />
 }

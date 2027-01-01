@@ -1,27 +1,22 @@
 'use client'
 import { motion } from 'framer-motion'
-import { Sun, Moon, SunMoon, Sunrise, Sunset, MapPin, Clock, Monitor } from 'lucide-react'
-import { useThemeMode, GEOLOCATION_RATIONALE } from '@/hooks/useThemeMode'
-import type { AutoStrategy, ThemeMode } from '@/hooks/useThemeMode'
+import { Sun, Moon, SunMoon, Clock, Monitor } from 'lucide-react'
+import { useThemeMode } from '@/lib/theme/ThemeProvider'
+import type { AutoStrategy, ThemeMode } from '@/lib/theme/resolveTheme'
 
 const MODE_OPTIONS: { id: ThemeMode; label: string; desc: string; icon: typeof Sun }[] = [
-  { id: 'auto', label: 'Auto', desc: 'Switches with the sun (or your system)', icon: SunMoon },
+  { id: 'auto', label: 'Auto', desc: 'Switches by time of day (or your system)', icon: SunMoon },
   { id: 'light', label: 'Light', desc: 'Always use the light palette', icon: Sun },
   { id: 'dark', label: 'Dark', desc: 'Always use the dark palette', icon: Moon },
 ]
 
 const STRATEGY_OPTIONS: { id: AutoStrategy; label: string; desc: string; icon: typeof Sun }[] = [
-  { id: 'sunset', label: 'Sunset & Sunrise', desc: 'Dark from sunset to sunrise, based on your location', icon: Sunset },
   { id: 'fixed', label: 'Fixed Hours', desc: 'Dark from 7 PM to 7 AM', icon: Clock },
   { id: 'system', label: 'Match System', desc: 'Follows your device’s light/dark setting', icon: Monitor },
 ]
 
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-}
-
 export default function AppearanceTab() {
-  const { mode, strategy, resolved, sunTimes, reason, setMode, setStrategy } = useThemeMode()
+  const { mode, strategy, resolved, reason, setMode, setStrategy } = useThemeMode()
 
   return (
     <motion.div
@@ -32,7 +27,7 @@ export default function AppearanceTab() {
     >
       <div className="mb-6 border-b border-(--cp-border-soft) pb-6">
         <h2 className="font-display text-xl font-bold text-(--cp-text)">Appearance</h2>
-        <p className="text-[13px] text-(--cp-text-faint) mt-1">Choose how the admin panel looks, or let it follow the sun.</p>
+        <p className="text-[13px] text-(--cp-text-faint) mt-1">Choose how the admin panel looks, or let it switch by itself.</p>
       </div>
 
       <div className="flex flex-col gap-3 mb-8">
@@ -64,7 +59,7 @@ export default function AppearanceTab() {
       {mode === 'auto' && (
         <div className="flex flex-col gap-3 mb-8">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-(--cp-text-muted)">Auto Strategy</label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {STRATEGY_OPTIONS.map((opt) => {
               const isActive = strategy === opt.id
               return (
@@ -86,13 +81,6 @@ export default function AppearanceTab() {
               )
             })}
           </div>
-
-          {strategy === 'sunset' && (
-            <div className="flex items-start gap-3 p-4 rounded-xl mt-1" style={{ background: 'var(--cp-cyan-soft)', border: '1px solid var(--cp-cyan-border)' }}>
-              <MapPin className="w-4 h-4 text-(--cp-cyan) shrink-0 mt-0.5" />
-              <p className="text-[12px] text-(--cp-text-secondary) leading-relaxed">{GEOLOCATION_RATIONALE}</p>
-            </div>
-          )}
         </div>
       )}
 
@@ -104,12 +92,6 @@ export default function AppearanceTab() {
             <p className="text-[11px] text-(--cp-text-faint) mt-0.5">{reason}</p>
           </div>
         </div>
-        {mode === 'auto' && strategy === 'sunset' && sunTimes && !Number.isNaN(sunTimes.sunrise.getTime()) && !Number.isNaN(sunTimes.sunset.getTime()) && (
-          <div className="flex items-center gap-4 text-[11px] text-(--cp-text-muted)">
-            <span className="flex items-center gap-1.5"><Sunrise className="w-3.5 h-3.5" /> {formatTime(sunTimes.sunrise)}</span>
-            <span className="flex items-center gap-1.5"><Sunset className="w-3.5 h-3.5" /> {formatTime(sunTimes.sunset)}</span>
-          </div>
-        )}
       </div>
     </motion.div>
   )

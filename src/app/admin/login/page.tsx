@@ -6,8 +6,8 @@ import { motion } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { signInWithPassword } from '@/lib/supabase'
 import { LyptronMark } from '@/components/ui/LyptronLogo'
+import { EMAIL_REGEX } from '@/lib/contact'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function AdminLoginPage() {
   const router = useRouter()
@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
         className="mb-10 relative z-10"
       >
         <Link href="/" aria-label="Lyptron home" className="flex items-center gap-3">
-          <LyptronMark size={36} />
+          <LyptronMark />
           <span className="font-display font-bold text-xl tracking-tight" style={{ color: 'var(--cp-text)' }}>
             Lyptron<span style={{ color: 'var(--cp-cyan)' }}>.</span>
           </span>

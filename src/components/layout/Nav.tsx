@@ -1,303 +1,266 @@
 'use client'
-import { useState, useEffect, useCallback } from 'react'
-import { m, AnimatePresence } from 'framer-motion'
-import { Menu, X, ArrowRight } from 'lucide-react'
-import { useCursor } from '../providers/CursorProvider'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { toLogicalPathname } from '@/lib/portalPath'
-import Image from 'next/image'
+import { useCursor } from '../providers/CursorProvider'
+import { CHAPTERS } from '@/lib/constants'
+import { isPortalPath } from '@/lib/portalPath'
+import { scrollToSection } from '@/lib/scrollToSection'
+import Brand from './nav/Brand'
+import { NAV_LINKS, type NavId } from './nav/links'
+import type { Visit } from './nav/NavMenus'
+import { useNavStop } from './nav/useNavStop'
+import s from './nav/nav.module.css'
 
+// The menus and their pictures only load once someone reaches for the bar.
+const loadMenus = () => import('./nav/NavMenus')
+const loadPhone = () => import('./nav/NavPhone')
+const NavMenus = dynamic(loadMenus, { ssr: false })
+const NavPhone = dynamic(loadPhone, { ssr: false })
 
-/* ── Per-letter spin config — each letter has a unique character pool & timing ── */
-const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-const DIGITS = '0123456789'
-const SYMBOLS = '!@#$%&*+=?'
-const KATAKANA = 'アイウエオカキクケコサシスセソ'
-const BINARY = '01010110100101'
-const BLOCKS = '░▒▓█▄▀■□'
+/** Where the blue stop can rest: the name, a link, or the button. */
+type Place = 'hero' | NavId | 'cta'
+type Tone = 'quiet' | 'ivory' | 'gold'
 
-interface LetterStyle {
-  target: string
-  pool: string
-  inSpeed: number     // ms per tick while scrambling in
-  inTicks: number     // how many ticks before landing
-  outSpeed: number    // ms per tick while spinning back
-  outTicks: number    // how many ticks before disappearing
-}
+const topOf = (id: string) => document.getElementById(id)?.getBoundingClientRect().top
 
-const STYLES: LetterStyle[] = [
-  { target: 'L', pool: ALPHA,             inSpeed: 55, inTicks: 10, outSpeed: 40, outTicks: 8  },
-  { target: 'Y', pool: KATAKANA,          inSpeed: 70, inTicks: 14, outSpeed: 55, outTicks: 10 },
-  { target: 'P', pool: DIGITS + ALPHA,    inSpeed: 45, inTicks: 12, outSpeed: 35, outTicks: 7  },
-  { target: 'T', pool: BLOCKS,            inSpeed: 80, inTicks: 8,  outSpeed: 60, outTicks: 6  },
-  { target: 'R', pool: SYMBOLS + ALPHA,   inSpeed: 50, inTicks: 16, outSpeed: 45, outTicks: 9  },
-  { target: 'O', pool: BINARY + DIGITS,   inSpeed: 35, inTicks: 18, outSpeed: 30, outTicks: 12 },
-  { target: 'N', pool: ALPHA + KATAKANA,  inSpeed: 65, inTicks: 11, outSpeed: 50, outTicks: 8  },
-]
-
-function SlotLetter({ s, idx, trigger, className }: { s: LetterStyle; idx: number; trigger: number; className?: string }) {
-  const [char, setChar] = useState(' ')
-  const [phase, setPhase] = useState<'idle' | 'in' | 'settled' | 'out'>('idle')
-
-  const pick = useCallback(() => s.pool[Math.floor(Math.random() * s.pool.length)], [s.pool])
-
-  useEffect(() => {
-    let activeInterval: NodeJS.Timeout | null = null
-    let activeInInterval: NodeJS.Timeout | null = null
-
-    const timer = setTimeout(() => {
-      setPhase('out')
-      let t = 0
-      activeInterval = setInterval(() => {
-        t++
-        if (t >= s.outTicks) {
-          clearInterval(activeInterval!)
-          setChar(' ')
-          setPhase('idle')
-
-          // Start scramble-in
-          setPhase('in')
-          let t2 = 0
-          activeInInterval = setInterval(() => {
-            t2++
-            if (t2 >= s.inTicks) {
-              clearInterval(activeInInterval!)
-              setChar(s.target)
-              setPhase('settled')
-            } else {
-              setChar(pick())
-            }
-          }, s.inSpeed)
-
-        } else {
-          setChar(pick())
-        }
-      }, s.outSpeed)
-    }, idx * 60)
-
-    return () => {
-      clearTimeout(timer)
-      if (activeInterval) clearInterval(activeInterval)
-      if (activeInInterval) clearInterval(activeInInterval)
-    }
-  }, [trigger, idx, pick, s.outTicks, s.outSpeed, s.inTicks, s.inSpeed, s.target])
-
-  return (
-    <span
-      className={`inline-block w-[0.68em] text-center font-display font-black transition-all duration-150 ${className || ''}`}
-      style={{
-        color:
-          phase === 'settled' ? 'rgba(240,240,245,0.95)' :
-          phase === 'out'     ? 'rgba(240,240,245,0.2)' :
-          phase === 'in'      ? 'rgba(240,240,245,0.45)' :
-          'rgba(240,240,245,0)',
-        transform:
-          phase === 'in'  ? 'translateY(0.5px)' :
-          phase === 'out' ? 'translateY(-1px)' : 'none',
-      }}
-    >
-      {char === ' ' ? ' ' : char}
-    </span>
-  )
-}
-
-function LyptronLogo({ trigger }: { trigger: number }) {
-  return (
-    <span className="flex items-center text-[18px] sm:text-[26px] tracking-[0.2em] sm:tracking-[0.35em] select-none overflow-hidden">
-      {STYLES.map((s, i) => (
-        <SlotLetter key={i} s={s} idx={i} trigger={trigger} className={i === 5 ? 'mr-0.75' : ''} />
-      ))}
-      <span className="text-blue font-display font-black ml-0.75">.</span>
-    </span>
-  )
+/** Once the smooth scroll has reached the section, presses the control marked data-open={open} in it. */
+function pressOnArrival(section: string, open: string) {
+  const start = performance.now()
+  const timer = setInterval(() => {
+    const top = topOf(section)
+    const control = document.querySelector<HTMLElement>(`[data-open="${open}"]`)
+    const there = control && top !== undefined && Math.abs(top) < 4
+    if (there) control.click()
+    if (there || performance.now() - start > 8000) clearInterval(timer)
+  }, 80)
 }
 
 export default function Nav() {
+  return isPortalPath(usePathname()) ? null : <SiteNav />
+}
+
+function SiteNav() {
   const pathname = usePathname()
   const router = useRouter()
-  const logicalPathname = toLogicalPathname(pathname)
-  const isPortalRoute = logicalPathname.startsWith('/admin') || logicalPathname.startsWith('/client')
-  const [scrolled, setScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [logoScrambleTrigger, setLogoScrambleTrigger] = useState(0)
   const { setCursorState } = useCursor()
 
+  const root = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLElement>(null)
+  const wire = useRef<SVGSVGElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const firstTap = useRef(false)
+  const held = useRef<{ place: Place; section: string } | null>(null)
+  const waiting = useRef<{ section: string; open: string } | null>(null)
+
+  const [active, setActive] = useState<Place>('hero')
+  const [tone, setTone] = useState<Tone>('quiet')
+  const [moved, setMoved] = useState(false)
+  const [pointed, setPointed] = useState<Place | null>(null)
+  const [menu, setMenu] = useState<NavId | null>(null)
+  const [byKeyboard, setByKeyboard] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [phoneOpen, setPhoneOpen] = useState(false)
+  const [brandPlay, setBrandPlay] = useState(1)
+
+  useNavStop(bar, wire, pointed ?? active, pointed !== null)
+
   useEffect(() => {
-    if (isPortalRoute) return
-    const handleScroll = () => setScrolled(window.scrollY > 60)
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [isPortalRoute])
+    void loadMenus()
+    void loadPhone()
+    return () => clearTimeout(timer.current)
+  }, [])
 
-  if (isPortalRoute) {
-    return null
+  const close = useCallback(() => {
+    clearTimeout(timer.current)
+    setPointed(null)
+    setMenu(null)
+  }, [])
+  const closePhone = useCallback(() => setPhoneOpen(false), [])
+
+  const later = (ms: number, run: () => void) => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(run, ms)
+  }
+  const openMenu = (id: NavId, keyboard = false) => {
+    clearTimeout(timer.current)
+    setByKeyboard(keyboard)
+    setPointed(id)
+    setMenu(id)
   }
 
-  const navItems = [
-    { name: 'Who We Are', href: '#about' },
-    { name: 'Services', href: '#services' },
-    { name: 'Work', href: '#work' },
-    { name: 'Team', href: '#team' },
-    { name: 'Process', href: '#process' },
-  ]
-
-  const handleScrollTo = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, id: string) => {
-    setMobileMenuOpen(false)
+  const visit: Visit = (e, section, open) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return // opening a new tab
     e.preventDefault()
-    // Most fragments (#work, #team, #hero…) only exist on the home page, but
-    // service pages have their own #cta. Scroll if it's here, else go home.
-    const target = document.querySelector(id)
-    if (target) target.scrollIntoView({ behavior: 'smooth' })
-    else router.push(id === '#hero' ? '/' : `/${id}`)
+    close()
+    closePhone()
+    // Most sections only exist on the home page, but service pages have their own #cta.
+    if (document.getElementById(section) && (!open || pathname === '/')) {
+      held.current = { place: section === 'promises' ? 'about' : (section as Place), section }
+      scrollToSection(section)
+      if (open) pressOnArrival(section, open)
+      readPage()
+      return
+    }
+    waiting.current = open ? { section, open } : null
+    router.push(section === 'hero' ? '/' : `/#${section}`)
   }
+
+  // Which section is on screen, and how loud the button should be.
+  const readPage = () => {
+    let place = CHAPTERS.reduce<Place>((last, { id }) => ((topOf(id) ?? Infinity) <= window.innerHeight * 0.45 ? id : last), 'hero')
+    // After a click, keep the stop on its target until the page arrives or the visitor scrolls.
+    if (held.current) {
+      if (Math.abs(topOf(held.current.section) ?? 0) < 4) held.current = null
+      else place = held.current.place
+    }
+    const pageButton = document.querySelector('main a[href="#cta"]')
+    setActive(place)
+    setMoved(window.scrollY > 40)
+    setTone(place === 'pricing' || place === 'cta' ? 'gold' : pageButton && pageButton.getBoundingClientRect().bottom > 100 ? 'quiet' : 'ivory')
+  }
+  const onScroll = useEffectEvent(readPage)
+
+  useEffect(() => {
+    let frame = 0
+    const read = () => { frame ||= requestAnimationFrame(() => { frame = 0; onScroll() }) }
+    const release = () => { held.current = null; read() }
+    const input = ['wheel', 'touchstart', 'keydown'] as const
+    read()
+    const settled = setTimeout(read, 500) // a new page's sections mount a moment later
+    window.addEventListener('scroll', read, { passive: true })
+    window.addEventListener('resize', read)
+    input.forEach((type) => window.addEventListener(type, release, { passive: true }))
+
+    if (pathname === '/' && waiting.current) {
+      pressOnArrival(waiting.current.section, waiting.current.open)
+      waiting.current = null
+    }
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(settled)
+      window.removeEventListener('scroll', read)
+      window.removeEventListener('resize', read)
+      input.forEach((type) => window.removeEventListener(type, release))
+    }
+  }, [pathname])
+
+  // A menu stays while the pointer is anywhere on its stage, and closes below it, on scroll, or on a press elsewhere.
+  useEffect(() => {
+    if (!pointed) return
+    let leaving = false
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      const floor = menu ? stage.current!.offsetHeight : bar.current!.getBoundingClientRect().bottom + 10
+      const below = e.clientY > floor
+      if (below === leaving) return
+      leaving = below
+      clearTimeout(timer.current)
+      if (below) timer.current = setTimeout(close, 200)
+    }
+    const onLeave = () => { timer.current = setTimeout(close, 400) }
+    const onPress = (e: PointerEvent) => { if (!root.current!.contains(e.target as Node)) close() }
+    const page = document.documentElement
+    document.addEventListener('pointermove', onMove, { passive: true })
+    document.addEventListener('pointerdown', onPress)
+    page.addEventListener('mouseleave', onLeave)
+    if (menu) window.addEventListener('wheel', close, { passive: true })
+    return () => {
+      document.removeEventListener('pointermove', onMove)
+      document.removeEventListener('pointerdown', onPress)
+      page.removeEventListener('mouseleave', onLeave)
+      window.removeEventListener('wheel', close)
+    }
+  }, [pointed, menu, close])
 
   return (
-    <>
-      <m.header
-        className={`fixed top-0 left-0 right-0 z-100 transition-all duration-500 ${
-          scrolled
-            ? 'h-16 bg-[rgba(5,5,5,0.85)] border-b border-white/8 backdrop-blur-sm'
-            : 'h-18 bg-transparent border-b border-transparent'
-        }`}
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="w-full h-full px-6 lg:px-10 flex items-center justify-between">
+    <div
+      ref={root}
+      className={s.nav}
+      onMouseOver={(e) => setCursorState((e.target as Element).closest('a, button') ? 'hover' : 'default')}
+      onMouseLeave={() => setCursorState('default')}
+      onPointerOver={() => setReady(true)}
+      onFocus={() => setReady(true)}
+      onBlur={(e) => { if (menu && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close() }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !menu) return
+        root.current?.querySelector<HTMLElement>(`[data-link="${menu}"]`)?.focus()
+        close()
+      }}
+    >
+      <div className={`${s.scrim} ${menu ? s.open : ''}`} />
 
-          {/* Logo — GIF + animated text */}
-          <button
-            onClick={(e) => handleScrollTo(e, '#hero')}
-            className="flex items-center gap-4 bg-transparent border-none p-0 cursor-none"
-            onMouseEnter={() => {
-              setCursorState('hover')
-              setLogoScrambleTrigger(prev => prev + 1)
-            }}
-            onMouseLeave={() => setCursorState('default')}
-          >
-            {/* Two pre-rendered variants swapped via the dark: variant (matches
-                [data-theme="dark"] on <html>, set pre-paint — no JS flicker).
-                Same artwork, line color only: white in dark mode, black in light. */}
-            <Image
-              src="/images/logo.gif"
-              alt="Lyptron"
-              width={31}
-              height={38}
-              unoptimized
-              className="rounded-lg hidden dark:block"
-            />
-            <Image
-              src="/images/logo-light.gif"
-              alt="Lyptron"
-              width={31}
-              height={38}
-              unoptimized
-              className="rounded-lg dark:hidden"
-            />
-            <LyptronLogo trigger={logoScrambleTrigger} />
-          </button>
+      <header ref={bar} className={`${s.bar} ${moved ? s.moved : ''}`}>
+        <Link className={s.brand} href="/" aria-label="Lyptron, back to top" onClick={(e) => visit(e, 'hero')} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setBrandPlay((n) => n + 1) }}>
+          <Brand play={brandPlay} />
+        </Link>
 
-          {/* Desktop nav — centered */}
-          <nav className="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.name}
-                href={`/${item.href}`}
-                onClick={(e) => handleScrollTo(e, item.href)}
-                className="relative px-4 py-2 font-body text-[13px] text-white/62 hover:text-white/95 uppercase tracking-wider transition-colors duration-300 select-none cursor-none rounded-lg hover:bg-white/4"
-                onMouseEnter={() => setCursorState('hover')}
-                onMouseLeave={() => setCursorState('default')}
-              >
-                {item.name}
-              </a>
-            ))}
-          </nav>
-
-          {/* CTA */}
-          <div className="hidden sm:flex items-center gap-3">
-            <button
-              onClick={(e) => handleScrollTo(e, '#cta')}
-              className="group relative overflow-hidden inline-flex items-center justify-center font-body font-medium text-[13px] text-bg bg-white hover:bg-white/90 rounded-full py-2.5 px-6 transition-all duration-300 cursor-none"
-              onMouseEnter={() => setCursorState('hover')}
-              onMouseLeave={() => setCursorState('default')}
+        <nav className={s.links} aria-label="Main">
+          {NAV_LINKS.map(({ id, name }) => (
+            <Link
+              key={id}
+              prefetch={false}
+              href={`/#${id}`}
+              data-link={id}
+              aria-current={active === id ? 'location' : undefined}
+              aria-expanded={menu === id}
+              aria-controls={`nav-menu-${id}`}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') later(110, () => openMenu(id)) }}
+              onPointerLeave={(e) => { if (e.pointerType === 'mouse') clearTimeout(timer.current) }} // only passing by
+              // On a touch screen the first tap opens the menu and the second goes to the section.
+              onPointerDown={(e) => { firstTap.current = e.pointerType !== 'mouse' && menu !== id }}
+              onClick={(e) => {
+                if (!firstTap.current) return visit(e, id)
+                firstTap.current = false
+                e.preventDefault()
+                openMenu(id)
+              }}
+              onFocus={(e) => {
+                if (!e.currentTarget.matches(':focus-visible')) return
+                setPointed(id)
+                if (menu !== id) setMenu(null)
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowDown') return
+                e.preventDefault()
+                openMenu(id, true)
+              }}
             >
-              <span className="relative z-10 flex items-center gap-1.5">
-                Get in touch
-                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </span>
-            </button>
-          </div>
+              {name}<span className={s.stop} data-stop={id} />
+            </Link>
+          ))}
+        </nav>
 
-          {/* Mobile toggle */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-white/74 hover:text-white cursor-none transition-colors"
-            aria-label="Toggle menu"
-            onMouseEnter={() => setCursorState('hover')}
-            onMouseLeave={() => setCursorState('default')}
+        <div className={s.side}>
+          <Link
+            className={s.cta}
+            prefetch={false}
+            href="/#cta"
+            data-tone={tone}
+            onClick={(e) => visit(e, 'cta')}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') later(90, () => { setPointed('cta'); setMenu(null) }) }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') later(240, close) }}
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            Get in touch
+            <i /><i className={s.lit} />
+            <span className={s.stop} data-stop="cta" />
+          </Link>
+          <button type="button" className={s.toggle} aria-haspopup="dialog" onClick={() => setPhoneOpen(true)}>Menu</button>
         </div>
-      </m.header>
 
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <m.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Main navigation"
-            className="fixed inset-0 z-101 bg-bg flex flex-col overflow-y-auto overscroll-contain px-8 pt-24 pb-10 md:hidden"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-          >
-            <div className="fixed top-0 left-0 right-0 h-18 flex items-center justify-end px-6">
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                className="p-2 text-white/74 hover:text-white"
-                aria-label="Close menu"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
+        <svg ref={wire} className={s.wire} aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => <path key={i} />)}
+          <circle /><circle r="4" />
+        </svg>
+      </header>
 
-            <div className="flex flex-col gap-1 m-auto w-full">
-              {navItems.map((item, idx) => (
-                <m.a
-                  key={item.name}
-                  href={`/${item.href}`}
-                  onClick={(e) => handleScrollTo(e, item.href)}
-                  className="font-display font-bold text-[clamp(28px,7vw,42px)] text-white/80 hover:text-white tracking-tight py-2 transition-colors"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.5, delay: 0.1 + idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {item.name}
-                </m.a>
-              ))}
-            </div>
+      <div ref={stage} className={`${s.stage} ${menu ? s.open : ''}`}>
+        {ready && <NavMenus open={menu} takeFocus={byKeyboard} visit={visit} onLeave={close} />}
+      </div>
 
-            <m.div
-              className="mt-10"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <button
-                onClick={(e) => handleScrollTo(e, '#cta')}
-                className="w-full flex items-center justify-between p-4 rounded-xl bg-white text-bg font-display font-bold text-lg"
-              >
-                Start a Project
-                <ArrowRight className="w-5 h-5" />
-              </button>
-            </m.div>
-          </m.div>
-        )}
-      </AnimatePresence>
-    </>
+      {ready && <NavPhone open={phoneOpen} active={active} visit={visit} onClose={closePhone} />}
+    </div>
   )
 }

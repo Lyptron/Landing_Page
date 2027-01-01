@@ -1,7 +1,7 @@
 'use client'
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
 import { fetchProjectByAccessCode } from '@/lib/db'
-import type { ProjectRow } from '@/lib/db-types'
+import type { ProjectRow } from '@/lib/dbTypes'
 
 type ClientProjectValue = {
   project: ProjectRow | null

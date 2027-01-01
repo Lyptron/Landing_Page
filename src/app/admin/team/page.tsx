@@ -6,6 +6,7 @@ import { fetchTeamHierarchy, fetchMemberProjects, insertTeamMember, updateTeamMe
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { saveFailed } from '@/lib/saveFailed'
+import type { ProjectTeamRow, TeamMemberRow } from '@/lib/dbTypes'
 
 const emptyForm = { name: '', initials: '', email: '', role: '', title: '', department: '' }
 
@@ -22,10 +23,10 @@ const deriveInitials = (name: string) => {
 export default function TeamHierarchyPage() {
   const { user } = useAdminAuth()
   const isFounder = user?.role === 'founder'
-  const [members, setMembers] = useState<any[]>([])
+  const [members, setMembers] = useState<TeamMemberRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [selected, setSelected] = useState<any | null>(null)
-  const [memberProjects, setMemberProjects] = useState<any[]>([])
+  const [selected, setSelected] = useState<TeamMemberRow | null>(null)
+  const [memberProjects, setMemberProjects] = useState<ProjectTeamRow[]>([])
 
   const [modalOpen, setModalOpen] = useState(false)
   const [form, setForm] = useState(emptyForm)
@@ -63,10 +64,10 @@ export default function TeamHierarchyPage() {
     loadMemberDetails()
   }, [selected])
 
-  const grouped = members.reduce((acc: Record<string, any[]>, m) => {
+  const grouped = members.reduce((acc: Record<string, TeamMemberRow[]>, m) => {
     let dept = m.department
     if (!dept) {
-      const assignedProjects = (m.project_team || []).map((pt: any) => {
+      const assignedProjects = (m.project_team || []).map((pt) => {
         const proj = Array.isArray(pt.projects) ? pt.projects[0] : pt.projects
         return proj?.name
       }).filter(Boolean)
@@ -185,7 +186,7 @@ export default function TeamHierarchyPage() {
                       )}
                       {m.project_team && m.project_team.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2.5 pt-2 border-t border-(--cp-border-soft)">
-                          {m.project_team.map((pt: any) => {
+                          {m.project_team.map((pt) => {
                             const proj = Array.isArray(pt.projects) ? pt.projects[0] : pt.projects
                             if (!proj) return null
                             return (

@@ -48,11 +48,3 @@ export function clientTierStyle(tier: string | null | undefined): BadgeStyle {
     default: return { ...NEUTRAL, label: 'Starter' }
   }
 }
-
-export function projectHealthStyle(health: string | null | undefined): BadgeStyle {
-  switch (health) {
-    case 'at-risk': return { label: 'At Risk', color: 'var(--cp-amber)', bg: 'var(--cp-amber-soft)', border: 'var(--cp-amber-border)' }
-    case 'delayed': return { label: 'Delayed', color: 'var(--cp-red)', bg: 'var(--cp-red-soft)', border: 'var(--cp-red-border)' }
-    default: return { label: 'On Track', color: 'var(--cp-emerald)', bg: 'var(--cp-emerald-soft)', border: 'var(--cp-emerald-border)' }
-  }
-}

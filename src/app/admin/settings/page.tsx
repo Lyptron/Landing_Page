@@ -6,7 +6,6 @@ import Image from 'next/image'
 import {
   User,
   Building2,
-  Bell,
   Shield,
   Blocks,
   CheckCircle2,
@@ -37,10 +36,11 @@ import {
   resetAllLeads,
   factoryResetAgency,
 } from '@/lib/db'
-import { newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
+import { accessCodeProblem, newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
 import Modal from '@/components/ui/Modal'
 import { useSetLogoUrl } from '@/lib/LogoContext'
 import { saveFailed } from '@/lib/saveFailed'
+import type { ProjectRow } from '@/lib/dbTypes'
 
 const AppearanceTab = dynamic(() => import('./AppearanceTab'), { ssr: false })
 
@@ -49,26 +49,10 @@ const TABS = [
   { id: 'access-codes', label: 'Client Codes', icon: Key },
   { id: 'profile', label: 'My Profile', icon: User },
   { id: 'integrations', label: 'Integrations', icon: Blocks },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'appearance', label: 'Appearance', icon: SunMoon },
   { id: 'danger', label: 'Danger Zone', icon: AlertTriangle },
 ]
-
-const NOTIFICATION_ITEMS = [
-  { key: 'new_inquiry', label: 'New client inquiry', desc: 'When someone submits the contact form', default: true },
-  { key: 'feedback_submitted', label: 'Client feedback submitted', desc: 'When a client sends feedback via portal', default: true },
-  { key: 'payment_received', label: 'Payment received', desc: 'When a client makes a payment', default: true },
-  { key: 'approval_requested', label: 'Approval requested', desc: 'When a client approves or rejects a deliverable', default: false },
-] as const
-
-type NotificationKey = (typeof NOTIFICATION_ITEMS)[number]['key']
-type NotificationPrefs = Record<NotificationKey, boolean>
-
-const DEFAULT_NOTIFICATIONS: NotificationPrefs = NOTIFICATION_ITEMS.reduce(
-  (acc, item) => ({ ...acc, [item.key]: item.default }),
-  {} as NotificationPrefs
-)
 
 export default function SettingsPage() {
   const { user } = useAdminAuth()
@@ -76,7 +60,7 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState(() => (
     typeof window !== 'undefined' && window.location.hash === '#appearance' ? 'appearance' : 'general'
   ))
-  const [projects, setProjects] = useState<any[]>([])
+  const [projects, setProjects] = useState<ProjectRow[]>([])
   const [loading, setLoading] = useState(false)
   const [newCodeProject, setNewCodeProject] = useState<string | null>(null)
   const [customCode, setCustomCode] = useState('')
@@ -92,10 +76,6 @@ export default function SettingsPage() {
   const [savingProfile, setSavingProfile] = useState(false)
   const [profileSaved, setProfileSaved] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
-  const [notifications, setNotifications] = useState<NotificationPrefs>(DEFAULT_NOTIFICATIONS)
-  const [savingNotifications, setSavingNotifications] = useState(false)
-  const [notificationsSaved, setNotificationsSaved] = useState(false)
-  const [notificationsError, setNotificationsError] = useState<string | null>(null)
   const [dangerAction, setDangerAction] = useState<null | 'finance' | 'projects' | 'leads' | 'factory'>(null)
   const [dangerBusy, setDangerBusy] = useState(false)
   const [dangerError, setDangerError] = useState<string | null>(null)
@@ -111,9 +91,6 @@ export default function SettingsPage() {
         if (data.contact_email) setAgencyEmail(data.contact_email)
         if (data.website) setAgencyWebsite(data.website)
         if (data.logo_url) setLogoUrl(data.logo_url)
-        if (data.notifications && typeof data.notifications === 'object') {
-          setNotifications({ ...DEFAULT_NOTIFICATIONS, ...data.notifications })
-        }
       }
     }
     loadSettings()
@@ -172,24 +149,6 @@ export default function SettingsPage() {
     setSavingProfile(false)
   }
 
-  function toggleNotification(key: NotificationKey) {
-    setNotifications((prev) => ({ ...prev, [key]: !prev[key] }))
-  }
-
-  async function handleSaveNotifications() {
-    setSavingNotifications(true)
-    setNotificationsSaved(false)
-    setNotificationsError(null)
-    const { error } = await upsertAgencySettings({ notifications })
-    if (error) {
-      setNotificationsError("Couldn't save notification preferences. Try again.")
-    } else {
-      setNotificationsSaved(true)
-      setTimeout(() => setNotificationsSaved(false), 2200)
-    }
-    setSavingNotifications(false)
-  }
-
   function openDanger(action: 'finance' | 'projects' | 'leads' | 'factory') {
     setDangerError(null)
     setDangerDone(null)
@@ -239,6 +198,7 @@ export default function SettingsPage() {
   }
 
   async function handleGenerateCode(projectId: string) {
+    if (saveFailed(accessCodeProblem(customCode), 'use this code')) return
     const custom = normalizeAccessCode(customCode)
     const code = custom || newAccessCode()
     const { error } = await generateAccessCode(projectId, code)
@@ -446,7 +406,7 @@ export default function SettingsPage() {
                               <span className="font-mono text-[15px] font-bold text-(--cp-cyan) tracking-[0.2em]">{project.access_code}</span>
                             </div>
                             <button
-                              onClick={() => copyToClipboard(project.access_code, project.id)}
+                              onClick={() => copyToClipboard(project.access_code || '', project.id)}
                               className="p-3 rounded-xl text-(--cp-text-faint) hover:text-(--cp-text-secondary) hover:bg-(--cp-surface-strong) transition-all"
                               title="Copy code"
                             >
@@ -473,7 +433,7 @@ export default function SettingsPage() {
                               type="text"
                               placeholder="Custom code (or leave blank for random)"
                               value={customCode}
-                              onChange={(e) => setCustomCode(e.target.value.toUpperCase())}
+                              onChange={(e) => setCustomCode(normalizeAccessCode(e.target.value))}
                               className="flex-1 px-4 py-3 rounded-xl text-[13px] text-(--cp-text) font-mono tracking-widest outline-none"
                               style={{ background: 'var(--cp-surface-strong)', border: '1px solid var(--cp-border)' }}
                               onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--cp-border-strong)' }}
@@ -688,58 +648,6 @@ export default function SettingsPage() {
             </motion.div>
           )}
 
-          {/* ─── NOTIFICATIONS TAB ─── */}
-          {activeTab === 'notifications' && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="premium-card p-6 md:p-8 rounded-3xl shadow-2xl relative overflow-hidden"
-            >
-              <div className="mb-6 border-b border-(--cp-border-soft) pb-6">
-                <h2 className="font-display text-xl font-bold text-(--cp-text)">Notification Preferences</h2>
-                <p className="text-[13px] text-(--cp-text-faint) mt-1">Choose what notifications you want to receive.</p>
-              </div>
-
-              <div className="flex flex-col gap-5">
-                {NOTIFICATION_ITEMS.map((item) => (
-                  <div key={item.key} className="flex items-center justify-between p-4 bg-(--cp-surface-strong) border border-(--cp-border-soft) rounded-xl">
-                    <div>
-                      <h4 className="text-[13px] font-medium text-(--cp-text)">{item.label}</h4>
-                      <p className="text-[11px] text-(--cp-text-faint) mt-0.5">{item.desc}</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={!!notifications[item.key]}
-                        onChange={() => toggleNotification(item.key)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-10 h-5 bg-(--cp-border) peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-(--cp-bg) after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-(--cp-text-muted) after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[color-mix(in_srgb,var(--cp-cyan)_30%,transparent)] peer-checked:after:bg-(--cp-cyan)" />
-                    </label>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-(--cp-border-soft) flex items-center justify-end gap-3">
-                {notificationsError && (
-                  <span className="text-[12px] text-(--cp-red)" role="alert">{notificationsError}</span>
-                )}
-                {notificationsSaved && (
-                  <span className="flex items-center gap-1.5 text-[12px] text-(--cp-emerald)">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Saved
-                  </span>
-                )}
-                <button
-                  onClick={handleSaveNotifications}
-                  disabled={savingNotifications}
-                  className="px-6 py-2.5 bg-(--cp-cyan) text-white font-semibold text-[13px] rounded-full hover:bg-(--cp-cyan-strong) transition-all shadow-[0_0_20px_color-mix(in_srgb,var(--cp-cyan)_30%,transparent)] disabled:opacity-50"
-                >
-                  {savingNotifications ? 'Saving…' : 'Save Preferences'}
-                </button>
-              </div>
-            </motion.div>
-          )}
-
           {/* ─── SECURITY TAB ─── */}
           {activeTab === 'security' && (
             <motion.div
@@ -767,13 +675,6 @@ export default function SettingsPage() {
                   <p className="text-[13px] text-(--cp-text-secondary)">
                     Signed in as <span className="font-mono text-(--cp-cyan) opacity-70">{user?.email}</span>
                     {user?.avatar_url ? ' via Google OAuth' : ' via email/password'}
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-2xl border border-(--cp-border-soft)" style={{ background: 'var(--cp-surface-strong)' }}>
-                  <h4 className="text-[14px] font-bold text-(--cp-text) mb-2">Row Level Security</h4>
-                  <p className="text-[12px] text-(--cp-text-faint) leading-relaxed">
-                    RLS is enabled on all tables with permissive policies. For production, tighten these policies in your Supabase dashboard to restrict access based on authenticated users.
                   </p>
                 </div>
               </div>
@@ -826,7 +727,7 @@ export default function SettingsPage() {
                   {
                     id: 'projects' as const,
                     label: 'Reset all project data',
-                    desc: 'Wipe milestones, documents, meetings, feedback, gallery, approvals, deployments, activity, and announcements for every project. Projects + clients stay.',
+                    desc: 'Wipe payments, project invoices, milestones, documents, meetings, feedback, gallery, approvals, deployments, activity, and announcements for every project. Projects, clients, and invoices with no project stay.',
                     icon: RotateCcw,
                     cta: 'Reset project data',
                   },
@@ -840,7 +741,7 @@ export default function SettingsPage() {
                   {
                     id: 'factory' as const,
                     label: 'Factory reset agency',
-                    desc: 'Nuke every client, project, payment, document, meeting, lead, inquiry, campaign, and task. Roadmap items, admin users, agency settings, team members survive.',
+                    desc: 'Nuke every client, project, payment, invoice, document, meeting, lead, inquiry, campaign, and task. Roadmap items, admin users, agency settings, team members survive.',
                     icon: Skull,
                     cta: 'Factory reset',
                     severe: true,
@@ -916,12 +817,12 @@ export default function SettingsPage() {
             'Permanently wipe the entire agency database?'
           const body =
             dangerAction === 'finance'
-              ? 'Affects every payment, expense, and subscription row. Clients, projects, and other data are untouched. This cannot be undone.'
+              ? 'Affects every payment, invoice, expense, and subscription row. Clients, projects, and other data are untouched. This cannot be undone.'
               : dangerAction === 'projects'
-              ? 'Clears payments, milestones, approvals, documents, meetings, feedback, gallery, deployments, activity, announcements, and team assignments — for every project. Projects themselves and clients stay. This cannot be undone.'
+              ? 'Clears payments, project invoices, milestones, approvals, documents, meetings, feedback, gallery, deployments, activity, announcements, and team assignments — for every project. Projects, clients, and invoices with no project stay. This cannot be undone.'
               : dangerAction === 'leads'
               ? 'Deletes every inquiry and lead. Campaigns, tasks, and clients are not touched. This cannot be undone.'
-              : 'This will delete every client, every project, every payment, every document, every meeting, every lead, every inquiry, every campaign, and every task. Roadmap items, admin users, agency settings, and team members survive. This cannot be undone.'
+              : 'This will delete every client, every project, every payment, every invoice, every document, every meeting, every lead, every inquiry, every campaign, and every task. Roadmap items, admin users, agency settings, and team members survive. This cannot be undone.'
           const cta =
             dangerAction === 'finance' ? 'Reset finance' :
             dangerAction === 'projects' ? 'Reset project data' :

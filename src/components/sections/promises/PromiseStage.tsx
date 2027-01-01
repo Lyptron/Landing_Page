@@ -72,7 +72,7 @@ export default function PromiseStage({ active, onActive, lowPerf }: { active: nu
 
       <div className={s.tabs}>
         {PROMISES.map((p, i) => (
-          <button key={p.label} type="button" aria-pressed={i === active} aria-controls={`promise-${i}`} className={auto && inView ? s.timed : ''} onClick={() => { takeOver(); show(i) }}>
+          <button key={p.label} data-open={`promise-${i}`} type="button" aria-pressed={i === active} aria-controls={`promise-${i}`} className={auto && inView ? s.timed : ''} onClick={() => { takeOver(); show(i) }}>
             {p.label}
           </button>
         ))}

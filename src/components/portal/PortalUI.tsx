@@ -1,6 +1,5 @@
 'use client'
-import Link from 'next/link'
-import { CheckCircle2, AlertTriangle, OctagonAlert, ArrowUpRight, Circle, Clock, type LucideIcon } from 'lucide-react'
+import { CheckCircle2, AlertTriangle, OctagonAlert, Circle, Clock, type LucideIcon } from 'lucide-react'
 import { LyptronMark } from '@/components/ui/LyptronLogo'
 
 export type PortalTone = 'cyan' | 'emerald' | 'amber' | 'violet' | 'red' | 'neutral'
@@ -100,45 +99,12 @@ export function Loading() {
       <div className="relative flex items-center justify-center">
         <div className="absolute w-15 h-15 rounded-full border border-dashed border-(--cp-cyan) animate-spin [animation-duration:3s]" />
         <div className="absolute w-12 h-12 rounded-full border border-(--cp-cyan-border) animate-ping opacity-40 [animation-duration:1.5s]" />
-        <LyptronMark size={44} className="relative z-10 shadow-sm" />
+        <LyptronMark className="relative z-10 shadow-sm" />
       </div>
       <span className="text-[10px] font-mono tracking-[0.16em] uppercase text-(--cp-text-faint) animate-pulse">
         Updating workspace...
       </span>
     </div>
-  )
-}
-
-/** Quick-action tile linking to another portal section. */
-export function QuickAction({
-  icon: Icon,
-  label,
-  href,
-  tone = 'cyan',
-}: {
-  icon: LucideIcon
-  label: string
-  href: string
-  tone?: PortalTone
-}) {
-  return (
-    <Link href={href} className="block h-full">
-      <div className="group cp-card cp-card-hover h-full flex flex-col gap-5 p-4 cursor-pointer">
-        <div className="flex items-center justify-between">
-          <Icon
-            className="w-4.5 h-4.5 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
-            style={{ color: TONE_TEXT[tone] }}
-          />
-          <ArrowUpRight
-            className="w-4 h-4 shrink-0 opacity-0 -translate-x-1 translate-y-1 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 group-hover:translate-x-0 group-hover:translate-y-0"
-            style={{ color: 'var(--cp-text-faint)' }}
-          />
-        </div>
-        <span className="text-[13.5px] font-semibold" style={{ color: 'var(--cp-text-secondary)' }}>
-          {label}
-        </span>
-      </div>
-    </Link>
   )
 }
 

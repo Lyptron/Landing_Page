@@ -6,10 +6,9 @@ import { useLowPerfMode } from '@/hooks/useLowPerfMode'
 import PromiseStage from './promises/PromiseStage'
 import { PROMISES } from './promises/promises'
 
-// Three.js + R3F are ~600KB minified — only fetched and rendered on
-// desktops that can actually handle the wireframe globe. Skipped entirely
-// on phones, touch devices, and prefers-reduced-m.
-const WhoWeAreCanvas = dynamic(() => import('../canvas/WhoWeAreCanvas'), {
+// Three.js is about 190 KB, so the globe only loads on desktops that can handle it:
+// not on phones, touch devices, or when reduced motion is on.
+const GlobeCanvas = dynamic(() => import('../canvas/GlobeCanvas'), {
   ssr: false,
   loading: () => null,
 })
@@ -28,8 +27,6 @@ export default function WhoWeAre() {
     target: sectionRef,
     offset: ['start end', 'end start'],
   })
-
-  // const globeScale = useTransform(scrollYProgress, [0, 0.3, 0.7], [0.5, 1.1, 1.3])
 
   const headlineRef = useRef<HTMLDivElement>(null)
   const headlineInView = useInView(headlineRef, { once: true, margin: '-80px' })
@@ -67,7 +64,7 @@ export default function WhoWeAre() {
           opacity: useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.05, 0.15, 0.15, 0.05])
         }}
       >
-        {sectionInView && !lowPerf && <WhoWeAreCanvas />}
+        {sectionInView && !lowPerf && <GlobeCanvas />}
       </m.div>
 
       {/* Warm spotlight */}
@@ -163,6 +160,8 @@ export default function WhoWeAre() {
 
           {/* The space above keeps the artwork clear of the globe */}
           <div className={lowPerf ? '' : 'md:mt-87.5'}>
+            {/* The navbar's promise links land here, with room for the bar. */}
+            <div id="promises" className="relative -top-28" />
             <PromiseStage active={promise} onActive={setPromise} lowPerf={lowPerf} />
           </div>
 

@@ -1,13 +1,16 @@
 import { services } from '@/data/services'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = services.find((s) => s.id === 'ui-ux-design')!
 
+const PATH = '/ui-ux-design'
+const DESCRIPTION = 'Lyptron designs detailed user journeys and robust Figma design systems that map directly to developer-ready Tailwind configurations.'
+
 export const metadata = pageMetadata({
   title: 'UI/UX Design Services in Bengaluru',
-  description: 'Lyptron designs detailed user journeys and robust Figma design systems that map directly to developer-ready Tailwind configurations.',
-  path: '/ui-ux-design',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -25,34 +28,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('UI/UX Design Services', '/ui-ux-design'),
-    {
-      '@type': 'Service',
-      name: 'UI/UX Design Services',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/ui-ux-design`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function UiUxDesignPage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="UI/UX Design Services" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="UI/UX Design Services" description={DESCRIPTION} faqs={faqs} />
 }

@@ -2,13 +2,14 @@
 import { motion } from 'framer-motion'
 import { Wallet, ArrowUpRight } from 'lucide-react'
 import { PageHeader, EmptyState, Loading, Badge } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
+import type { PaymentRow } from '@/lib/dbTypes'
 
 const fmt = (n: number) => `₹${n.toLocaleString('en-IN')}`
 
 export default function FinancePage() {
-  const { project, loading } = useClientPortalProject()
-  const payments: any[] = project?.payments ?? []
+  const { project, loading } = useClientProject()
+  const payments: PaymentRow[] = project?.payments ?? []
   const invoices = payments
   const totalPayments = payments.reduce((s, p) => s + (p.amount || 0), 0)
   const totalValue = project?.contract_value || totalPayments

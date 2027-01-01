@@ -1,14 +1,13 @@
 import { Inter, IBM_Plex_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
-import { GoogleAnalytics } from '@next/third-parties/google'
-import { LenisProvider } from '@/components/providers/LenisProvider'
 import { CursorProvider } from '@/components/providers/CursorProvider'
 import CursorMount from '@/components/ui/CursorMount'
 import { LazyMotion, domAnimation } from 'framer-motion'
-import ScrollProgress from '@/components/layout/ScrollProgress'
 import Nav from '@/components/layout/Nav'
+import PageTransition from '@/components/layout/PageTransition'
 import WhatsAppButton from '@/components/layout/WhatsAppButton'
-import GlowOrbs from '@/components/ui/GlowOrbs'
+import SiteAnalytics from '@/components/layout/SiteAnalytics'
+import { noFlashScript } from '@/lib/theme/resolveTheme'
 import { SITE_URL, OG_IMAGE } from '@/lib/seo'
 import { CONTACT_EMAIL } from '@/lib/contact'
 import '@/app/globals.css'
@@ -54,6 +53,17 @@ const inter = Inter({
   preload: false,
 })
 
+// Only the ₹ sign, cut from Inter. Google keeps it in an 85 KB file of extra characters.
+const interRupee = localFont({
+  src: '../../public/fonts/Inter-Rupee.woff2',
+  weight: '100 900',
+  variable: '--font-inter-rupee',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+20B9' }],
+})
+
 // IBM Plex Mono is only used for small labels / eyebrows — not critical for paint.
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
@@ -62,40 +72,6 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: 'swap',
   preload: false,
 })
-
-const NO_FLASH_SCRIPT = `(function () {
-  try {
-    var mode = localStorage.getItem('lyptron.theme.mode') || 'dark';
-    var theme;
-    if (mode === 'light' || mode === 'dark') {
-      theme = mode;
-    } else {
-      var strategy = localStorage.getItem('lyptron.theme.auto.strategy') || 'sunset';
-      var now = new Date();
-      var fixedTheme = (now.getHours() < 7 || now.getHours() >= 19) ? 'dark' : 'light';
-      if (strategy === 'system') {
-        theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-      } else if (strategy === 'sunset') {
-        var raw = localStorage.getItem('lyptron.theme.sunTimes');
-        theme = fixedTheme;
-        if (raw) {
-          var cached = JSON.parse(raw);
-          var sunrise = new Date(cached.sunrise);
-          var sunset = new Date(cached.sunset);
-          if (!isNaN(sunrise.getTime()) && !isNaN(sunset.getTime())) {
-            var nowMin = now.getHours() * 60 + now.getMinutes();
-            var sunriseMin = sunrise.getHours() * 60 + sunrise.getMinutes();
-            var sunsetMin = sunset.getHours() * 60 + sunset.getMinutes();
-            theme = (nowMin < sunriseMin || nowMin >= sunsetMin) ? 'dark' : 'light';
-          }
-        }
-      } else {
-        theme = fixedTheme;
-      }
-    }
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {}
-})();`
 
 const SITE_NAME = 'Lyptron'
 const TITLE = 'Lyptron — Apps, Websites, 3D & Marketing Studio in Bengaluru'
@@ -159,11 +135,15 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/images/favicon.ico', sizes: '48x48' },
-      { url: '/images/favicon-96x96.png', sizes: '96x96', type: 'image/png' }
+      // ?v= gets past browsers that still hold the old boxed icon.
+      { url: '/images/favicon.ico?v=2', sizes: '48x48' },
+      // Black lines on light browsers, white lines on dark ones. Two files, because the site's own
+      // dark color-scheme can leak into a media query inside a single SVG.
+      { url: '/images/favicon-black.svg', sizes: 'any', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' },
+      { url: '/images/favicon-white.svg', sizes: 'any', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' }
     ],
     apple: [
-      { url: '/images/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
+      { url: '/images/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }
     ]
   },
   manifest: '/images/site.webmanifest',
@@ -266,7 +246,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // Font variables must sit on <html>: --font-display is resolved at :root, so
     // with them on <body> it was empty and every heading fell back to Inter.
-    <html lang="en" className={`${satoshi.variable} ${inter.variable} ${ibmPlexMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${satoshi.variable} ${inter.variable} ${interRupee.variable} ${ibmPlexMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Warm DNS + TLS to Google Analytics before its script tag actually runs. */}
         {GA_ID && (
@@ -276,30 +256,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
         <script
-          dangerouslySetInnerHTML={{ __html: NO_FLASH_SCRIPT }}
+          dangerouslySetInnerHTML={{ __html: noFlashScript('dark') }}
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
       </head>
-      <body className="bg-bg text-[--text-primary] antialiased">
+      <body className="bg-bg text-(--text-primary) antialiased">
         {/* LazyMotion + domAnimation lets the marketing pages' <m.* /> components
             ship only the basic animation features instead of the full motion bundle.
             Admin/client portal pages that use <motion.* /> directly are unaffected. */}
         <LazyMotion features={domAnimation} strict={false}>
-          <LenisProvider>
-            <CursorProvider>
-              <GlowOrbs />
-              <CursorMount />
-              <ScrollProgress />
-              <Nav />
-              {children}
-              <WhatsAppButton />
-            </CursorProvider>
-          </LenisProvider>
+          <CursorProvider>
+            <CursorMount />
+            <Nav />
+            <PageTransition>{children}</PageTransition>
+            <WhatsAppButton />
+          </CursorProvider>
         </LazyMotion>
-        {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
+        {GA_ID && <SiteAnalytics gaId={GA_ID} />}
       </body>
     </html>
   )

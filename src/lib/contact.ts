@@ -5,29 +5,25 @@ export const WHATSAPP_HREF = `https://wa.me/919036580019?text=${encodeURICompone
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /**
- * `stored` is what goes into inquiries.project_type. The newer choices are
- * saved as 'other' (with the label kept in the description), so they can't be
- * rejected if the column only accepts the original values.
+ * The services people can ask for, in the order they are shown. `service` is the id in data/services.ts.
+ * `stored` is what goes into inquiries.project_type. Some are saved as 'other' (the names are always kept
+ * in the description), so they can't be rejected if the column only accepts the original values.
  */
 export const PROJECT_TYPES = [
-  { value: 'web', label: 'Website or Web App', stored: 'web' },
-  { value: 'saas', label: 'SaaS Platform', stored: 'saas' },
-  { value: 'mobile', label: 'Mobile App', stored: 'mobile' },
-  { value: 'software', label: 'Custom / Desktop Software', stored: 'other' },
-  { value: 'ai', label: 'AI / Automation', stored: 'ai' },
-  { value: 'design', label: 'Design & Branding', stored: 'design' },
-  { value: '3d', label: '3D Modelling', stored: 'other' },
-  { value: 'cloud', label: 'Cloud & Infrastructure', stored: 'other' },
-  { value: 'marketing', label: 'SEO & Marketing', stored: 'other' },
-  { value: 'other', label: 'Something else', stored: 'other' },
+  { value: 'mobile', label: 'Mobile apps', service: 'mobile-dev', stored: 'mobile' },
+  { value: 'webapp', label: 'Web apps', service: 'web-apps', stored: 'web' },
+  { value: 'web', label: 'Websites', service: 'web-dev', stored: 'web' },
+  { value: 'software', label: 'Custom software', service: 'custom-software', stored: 'other' },
+  { value: 'ai', label: 'AI integration', service: 'ai-automation', stored: 'ai' },
+  { value: 'design', label: 'UI/UX design', service: 'ui-ux-design', stored: 'design' },
+  { value: '3d', label: '3D modelling', service: '3d-modelling', stored: 'other' },
+  { value: 'cloud', label: 'Cloud', service: 'cloud-devops', stored: 'other' },
+  { value: 'marketing', label: 'Marketing', service: 'marketing', stored: 'other' },
 ] as const
 
 export type ProjectType = (typeof PROJECT_TYPES)[number]['value']
 
-export const CONTACT_EVENT = 'lyptron:contact'
-
-/** Scrolls to the contact form on this page, optionally preselecting a project type. */
-export function openContactForm(type?: ProjectType) {
-  window.dispatchEvent(new CustomEvent(CONTACT_EVENT, { detail: type }))
+/** Scrolls to the contact form on this page. */
+export function scrollToContactForm() {
   document.getElementById('cta')?.scrollIntoView({ behavior: 'smooth' })
 }

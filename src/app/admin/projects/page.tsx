@@ -3,14 +3,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Plus, Calendar, CheckCircle2, AlertCircle, Clock, Search } from 'lucide-react'
 import Link from 'next/link'
-import { fetchProjectsKanban, fetchClients, insertProject, updateProject, insertClient } from '@/lib/db'
-import { newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
+import { fetchProjectsKanban, fetchClients, updateProject } from '@/lib/db'
 import { optimistic } from '@/lib/optimistic'
-import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
+import { PROJECT_STAGES as STAGES } from '@/lib/options'
+import NewProjectModal from '@/components/admin/NewProjectModal'
+import type { ClientRow, ProjectRow } from '@/lib/dbTypes'
 
-const STAGES = ['Backlog', 'Design', 'Development', 'Review', 'Completed']
-
-type Client = { id: string; company: string; email?: string }
 type Project = {
   id: string
   name: string
@@ -23,40 +21,29 @@ type Project = {
   client_id?: string | null
   client_email?: string | null
   client_name?: string | null
-  clients?: Client | null
+  clients?: ClientRow | null
   team?: string[]
 }
 
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([])
-  const [clients, setClients] = useState<Client[]>([])
+  const [clients, setClients] = useState<ClientRow[]>([])
   const [draggedProject, setDraggedProject] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
+  const [newStage, setNewStage] = useState(STAGES[0])
   const [search, setSearch] = useState('')
   const [viewMode, setViewMode] = useState<'kanban' | 'table'>('kanban')
-
-  const [formName, setFormName] = useState('')
-  const [formClientName, setFormClientName] = useState('')
-  const [formClientEmail, setFormClientEmail] = useState('')
-  const [formClientId, setFormClientId] = useState('')
-  const [formDesc, setFormDesc] = useState('')
-  const [formStage, setFormStage] = useState('Backlog')
-  const [formCode, setFormCode] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [createNewClient, setCreateNewClient] = useState(false)
-  const [formContactPerson, setFormContactPerson] = useState('')
-  const [error, setError] = useState('')
 
   useEffect(() => {
     async function load() {
       const [proj, cli] = await Promise.all([fetchProjectsKanban(), fetchClients()])
       if (!proj.error && proj.data) {
         setProjects(
-          proj.data.map((p: any) => ({
+          (proj.data as ProjectRow[]).map((p) => ({
             ...p,
-            team: p.project_team?.map((pt: any) => {
+            team: p.project_team?.map((pt) => {
               const tm = Array.isArray(pt.team_members) ? pt.team_members[0] : pt.team_members
               return tm?.initials || '??'
             }) || [],
@@ -69,23 +56,6 @@ export default function ProjectsPage() {
     load()
   }, [])
 
-  // Auto-fill a crypto-secure access code once the admin has named
-  // the project. Deriving the code from the name (previous behavior)
-  // made codes trivially guessable — see src/lib/accessCode.ts.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (formName && !formCode) setFormCode(newAccessCode())
-  }, [formName]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const handleSelectClient = (clientId: string) => {
-    setFormClientId(clientId)
-    const client = clients.find((c) => c.id === clientId)
-    if (client) {
-      setFormClientName(client.company)
-      setFormClientEmail(client.email || '')
-    }
-  }
-
   const handleDragStart = (e: React.DragEvent, id: string) => {
     setDraggedProject(id)
     e.dataTransfer.effectAllowed = 'move'
@@ -94,96 +64,18 @@ export default function ProjectsPage() {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
   }
-  const handleDrop = async (e: React.DragEvent, stage: string) => {
-    e.preventDefault()
-    if (!draggedProject) return
-    const id = draggedProject
-    setDraggedProject(null)
-    await optimistic(
+  const moveTo = (id: string, stage: string) =>
+    optimistic(
       setProjects,
       (prev) => prev.map((p) => (p.id === id ? { ...p, stage } : p)),
-      () => updateProject(id, { stage })
+      () => updateProject(id, { stage }),
+      'move this project',
     )
-  }
-
-  const handleAddProject = async () => {
-    if (!formName || (!formClientId && !createNewClient) || (createNewClient && !formClientName)) {
-      setError('Project Name and Client details are required.')
-      return
-    }
-    setSaving(true)
-    setError('')
-
-    let linkedClientId = formClientId || null
-    let clientEmail = null
-    let clientName = null
-
-    if (createNewClient && !linkedClientId) {
-      const { data: newClient, error: clientError } = await insertClient({
-        company: formClientName,
-        contact: formContactPerson || 'Primary Contact',
-        email: formClientEmail,
-      })
-      if (clientError) {
-        setError('Failed to create client: ' + (clientError as any).message)
-        setSaving(false)
-        return
-      }
-      if (newClient) {
-        linkedClientId = newClient.id
-        clientEmail = newClient.email
-        clientName = newClient.company
-        setClients((prev) => [newClient, ...prev])
-      }
-    } else if (linkedClientId) {
-      const client = clients.find((c) => c.id === linkedClientId)
-      clientEmail = client?.email
-      clientName = client?.company
-    }
-
-    const { data, error: projectError } = await insertProject({
-      name: formName,
-      client_name: clientName || formClientName,
-      client_email: clientEmail || formClientEmail || undefined,
-      client_id: linkedClientId,
-      status: 'starting',
-      progress: 0,
-      description: formDesc || undefined,
-      access_code: formCode || newAccessCode(),
-      stage: formStage,
-    })
-
-    if (projectError) {
-      setError('Failed to create project: ' + (projectError as any).message)
-      setSaving(false)
-      return
-    }
-
-    if (data) {
-      const finalClientObj = linkedClientId
-        ? (clients.find((c) => c.id === linkedClientId) || (createNewClient ? { id: linkedClientId, company: formClientName, email: formClientEmail } : null))
-        : null
-      setProjects([
-        {
-          ...(data as any),
-          team: [],
-          clients: finalClientObj,
-        },
-        ...projects,
-      ])
-    }
-    setFormName('')
-    setFormClientName('')
-    setFormClientEmail('')
-    setFormClientId('')
-    setFormDesc('')
-    setFormCode('')
-    setFormStage('Backlog')
-    setCreateNewClient(false)
-    setFormContactPerson('')
-    setError('')
-    setSaving(false)
-    setModalOpen(false)
+  const handleDrop = (e: React.DragEvent, stage: string) => {
+    e.preventDefault()
+    if (!draggedProject) return
+    moveTo(draggedProject, stage)
+    setDraggedProject(null)
   }
 
   const filteredProjects = useMemo(() => {
@@ -260,7 +152,7 @@ export default function ProjectsPage() {
           </div>
 
           <button
-            onClick={() => setModalOpen(true)}
+            onClick={() => { setNewStage(STAGES[0]); setModalOpen(true) }}
             className="flex items-center gap-1.5 px-4 py-2 font-medium text-[12.5px] rounded-xl transition-colors cursor-pointer"
             style={{
               background: 'var(--cp-cyan-soft)',
@@ -521,7 +413,7 @@ export default function ProjectsPage() {
                 <div className="px-2.5 py-2" style={{ borderTop: '1px solid var(--cp-border-soft)' }}>
                   <button
                     onClick={() => {
-                      setFormStage(stage)
+                      setNewStage(stage)
                       setModalOpen(true)
                     }}
                     className="w-full py-1.5 flex items-center justify-center gap-1.5 text-[10.5px] rounded-lg transition-colors cursor-pointer"
@@ -591,11 +483,7 @@ export default function ProjectsPage() {
                     <td className="p-3">
                       <select
                         value={project.stage}
-                        onChange={async (e) => {
-                          const val = e.target.value
-                          setProjects(projects.map(p => p.id === project.id ? { ...p, stage: val } : p))
-                          await updateProject(project.id, { stage: val })
-                        }}
+                        onChange={(e) => moveTo(project.id, e.target.value)}
                         className="bg-transparent border-none outline-none text-[12px] font-medium cursor-pointer"
                         style={{ color: 'var(--cp-text-secondary)' }}
                       >
@@ -696,171 +584,14 @@ export default function ProjectsPage() {
       )}
 
       {/* New Project Modal */}
-      <Modal
+      <NewProjectModal
         open={modalOpen}
-        onClose={() => {
-          setModalOpen(false)
-          setError('')
-        }}
-        title="New Project"
-        subtitle="Create a project, specify client details, and assign a portal access code."
-      >
-        <div className="flex flex-col gap-4">
-          {error && (
-            <div
-              className="p-3 text-[12.5px] rounded-xl border"
-              style={{
-                borderColor: 'var(--cp-red-border)',
-                background: 'var(--cp-red-soft)',
-                color: 'var(--cp-text)',
-              }}
-            >
-              {error}
-            </div>
-          )}
-
-          <ModalInput
-            label="Project Name"
-            value={formName}
-            onChange={setFormName}
-            placeholder="e.g. Nirman"
-            required
-          />
-
-          {/* CRM Client Link Selection or Inline Registration */}
-          <div className="flex flex-col gap-2">
-            <div className="flex justify-between items-baseline">
-              <label className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--cp-text-muted)' }}>
-                Client Link
-              </label>
-              <button
-                type="button"
-                onClick={() => {
-                  setCreateNewClient(!createNewClient)
-                  setFormClientId('')
-                  setFormClientName('')
-                  setFormClientEmail('')
-                  setFormContactPerson('')
-                }}
-                className="text-[11px] cursor-pointer"
-                style={{ color: 'var(--cp-cyan)', background: 'transparent', border: 'none' }}
-              >
-                {createNewClient ? '— Select Existing' : '+ Register New Client'}
-              </button>
-            </div>
-
-            {createNewClient ? (
-              <div className="flex flex-col gap-3 p-3.5 rounded-xl border border-(--cp-border-soft)" style={{ background: 'var(--cp-bg-soft)' }}>
-                <ModalInput
-                  label="Client Company"
-                  value={formClientName}
-                  onChange={setFormClientName}
-                  placeholder="Acme Corp"
-                  required
-                />
-                <ModalInput
-                  label="Contact Person"
-                  value={formContactPerson}
-                  onChange={setFormContactPerson}
-                  placeholder="John Doe"
-                  required
-                />
-                <ModalInput
-                  label="Client Email"
-                  value={formClientEmail}
-                  onChange={setFormClientEmail}
-                  placeholder="contact@acme.com"
-                  type="email"
-                />
-              </div>
-            ) : (
-              clients.length === 0 ? (
-                <div
-                  className="px-4 py-3 rounded-xl text-[12.5px]"
-                  style={{
-                    background: 'var(--cp-bg-soft)',
-                    border: '1px solid var(--cp-border)',
-                    color: 'var(--cp-text-muted)',
-                  }}
-                >
-                  No clients yet —{' '}
-                  <button
-                    type="button"
-                    onClick={() => setCreateNewClient(true)}
-                    className="underline cursor-pointer"
-                    style={{ color: 'var(--cp-cyan)', background: 'transparent', border: 'none', padding: 0 }}
-                  >
-                    register a client first
-                  </button>
-                  .
-                </div>
-              ) : (
-                <select
-                  value={formClientId}
-                  onChange={(e) => handleSelectClient(e.target.value)}
-                  className="px-4 py-3 rounded-xl text-[13px] outline-none appearance-none cursor-pointer [&>option]:bg-(--cp-bg-elevated) [&>option]:text-(--cp-text) w-full"
-                  style={{
-                    background: 'var(--cp-bg-soft)',
-                    border: '1px solid var(--cp-border)',
-                    color: 'var(--cp-text)',
-                  }}
-                >
-                  <option value="">— Select a client —</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.company}
-                      {c.email ? ` · ${c.email}` : ''}
-                    </option>
-                  ))}
-                </select>
-              )
-            )}
-          </div>
-
-          <ModalInput
-            label="Access Code"
-            value={formCode}
-            onChange={(v) => setFormCode(normalizeAccessCode(v))}
-            placeholder="Auto-generated when you name the project"
-          />
-          <ModalInput
-            label="Description"
-            value={formDesc}
-            onChange={setFormDesc}
-            placeholder="Brief project description…"
-          />
-          <ModalSelect
-            label="Initial Stage"
-            value={formStage}
-            onChange={setFormStage}
-            options={STAGES.map((s) => ({ value: s, label: s }))}
-          />
-
-          <div
-            className="flex justify-end gap-3 pt-4"
-            style={{ borderTop: '1px solid var(--cp-border-soft)' }}
-          >
-            <button
-              onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl text-[12px] font-medium transition-colors text-(--cp-text-muted) hover:text-(--cp-text)"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleAddProject}
-              disabled={saving || !formName || !formClientName}
-              className="px-5 py-2 font-medium text-[12px] rounded-xl transition-colors disabled:opacity-30 cursor-pointer"
-              style={{
-                background: 'var(--cp-cyan-soft)',
-                color: 'var(--cp-cyan)',
-                border: '1px solid var(--cp-cyan-border)',
-              }}
-            >
-              {saving ? 'Creating…' : 'Create Project'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        stage={newStage}
+        onClose={() => setModalOpen(false)}
+        clients={clients}
+        onClientAdded={(client) => setClients((prev) => [client, ...prev])}
+        onCreated={(project) => setProjects((prev) => [{ ...project, team: [] } as Project, ...prev])}
+      />
     </div>
   )
 }

@@ -5,11 +5,12 @@ import { Image as ImageIcon, X, ImageOff, Upload } from 'lucide-react'
 import Image from 'next/image'
 import { submitClientGalleryItem, uploadGalleryImage } from '@/lib/db'
 import { PageHeader, EmptyState, Loading } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
+import type { GalleryItemRow } from '@/lib/dbTypes'
 
-function groupByWeek(images: any[]) {
-  const grouped: Record<string, any> = {}
-  images.forEach((img: any) => {
+function groupByWeek(images: GalleryItemRow[]) {
+  const grouped: Record<string, { week: string; date: string; images: GalleryItemRow[] }> = {}
+  images.forEach((img) => {
     const key = img.week_label || 'General'
     if (!grouped[key]) {
       grouped[key] = {
@@ -24,10 +25,10 @@ function groupByWeek(images: any[]) {
 }
 
 export default function ClientGalleryPage() {
-  const { project, loading, code } = useClientPortalProject()
+  const { project, loading, code } = useClientProject()
   const resource = project?.gallery
   const projectId = project?.id ?? null
-  const [images, setImages] = useState<any[]>([])
+  const [images, setImages] = useState<GalleryItemRow[]>([])
   const [selectedImage, setSelectedImage] = useState<{ url: string; title: string } | null>(null)
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -51,7 +52,7 @@ export default function ClientGalleryPage() {
     }
     // DB insert routes through the code-authenticated RPC — project_id
     // is resolved server-side, callers can't spoof it. See
-    // submit_client_gallery_item in supabase-schema.sql.
+    // submit_client_gallery_item in the database.
     const { data, error: writeErr } = await submitClientGalleryItem({
       code,
       title: file.name.replace(/\.[^.]+$/, ''),
@@ -106,23 +107,23 @@ export default function ClientGalleryPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {section.images.map((img: any, iIdx: number) => (
+                {section.images.map((img, iIdx) => (
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: sIdx * 0.05 + iIdx * 0.04 }}
                     key={img.id}
                     className="group cursor-pointer flex flex-col gap-2"
-                    onClick={() => setSelectedImage({ url: img.image_url || img.url, title: img.title })}
+                    onClick={() => setSelectedImage({ url: img.image_url, title: img.title || '' })}
                   >
                     <div
                       className="relative aspect-video overflow-hidden transition-colors"
                       style={{ background: 'var(--cp-surface)' }}
                     >
-                      {(img.image_url || img.url) ? (
+                      {img.image_url ? (
                         <Image
-                          src={img.image_url || img.url}
-                          alt={img.title}
+                          src={img.image_url}
+                          alt={img.title || ''}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                           className="object-cover"

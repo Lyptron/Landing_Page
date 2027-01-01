@@ -2,24 +2,16 @@
 import { motion } from 'framer-motion'
 import { Hammer, Globe, FlaskConical, Activity, ExternalLink } from 'lucide-react'
 import { PageHeader, EmptyState, Loading, SectionLabel, Badge } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
+import { timeAgo } from '@/lib/dates'
 import { safeHttpUrl } from '@/lib/safeUrl'
 
-function timeAgo(date: string) {
-  const diff = Date.now() - new Date(date).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `${hrs}h ago`
-  return `${Math.floor(hrs / 24)}d ago`
-}
-
 export default function ClientDevelopmentPage() {
-  const { project, loading } = useClientPortalProject()
+  const { project, loading } = useClientProject()
   const updates = (project?.activities ?? [])
-    .filter((a: any) => a.type === 'commit')
+    .filter((a) => a.type === 'commit')
     .slice(0, 10)
-    .map((a: any) => ({ id: a.id, msg: a.action_text, dev: a.actor_name, time: timeAgo(a.created_at) }))
+    .map((a) => ({ id: a.id, msg: a.action_text, dev: a.actor_name, time: timeAgo(a.created_at) }))
   const deployments = project?.deployments ?? []
 
   if (loading) return <Loading />

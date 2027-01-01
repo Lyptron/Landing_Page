@@ -2,8 +2,6 @@ import { Service } from '@/types'
 
 export const seoServiceContent: Service = {
   id: 'seo-services',
-  number: '07',
-  icon: '🔍',
   name: 'SEO Services',
   tagline: 'Rank higher, get found, convert more.',
   desc: 'We run full technical SEO audits, on-page optimization, and content strategy to get your site indexed, ranked, and converting — backed by the same engineering team that builds your product.',

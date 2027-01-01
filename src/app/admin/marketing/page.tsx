@@ -9,6 +9,8 @@ import { priorityStyle, qualityColor, followupUrgency } from '@/lib/badges'
 import Modal, { ModalSelect, ModalInput } from '@/components/ui/Modal'
 import { useChartTheme } from '@/lib/theme/chartTheme'
 import { saveFailed } from '@/lib/saveFailed'
+import { LEAD_STAGES as STAGES, PRIORITIES } from '@/lib/options'
+import type { CampaignRow, LeadRow, MarketingTaskRow } from '@/lib/dbTypes'
 
 const SourceBarChart = dynamic(
   () => import('./Charts').then((m) => ({ default: m.SourceBarChart })),
@@ -19,24 +21,17 @@ const LeadFunnelChart = dynamic(
   { ssr: false, loading: () => <div className="h-full w-full" /> },
 )
 
-const STAGES = ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Negotiation', 'Converted', 'Lost']
 
 const STAGE_OPTIONS = STAGES.map(s => ({ value: s, label: s }))
-const PRIORITY_OPTIONS = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-  { value: 'critical', label: 'Critical' },
-]
 
 export default function MarketingDashboard() {
-  const [leads, setLeads] = useState<any[]>([])
-  const [campaigns, setCampaigns] = useState<any[]>([])
-  const [tasks, setTasks] = useState<any[]>([])
+  const [leads, setLeads] = useState<LeadRow[]>([])
+  const [campaigns, setCampaigns] = useState<CampaignRow[]>([])
+  const [tasks, setTasks] = useState<MarketingTaskRow[]>([])
   const [loading, setLoading] = useState(true)
 
   // Edit Lead State
-  const [selectedLead, setSelectedLead] = useState<any>(null)
+  const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [form, setForm] = useState({ stage: 'New', priority: 'medium', quality_score: '50', next_followup_at: '' })
@@ -58,7 +53,7 @@ export default function MarketingDashboard() {
     loadData()
   }, [])
 
-  const openEditModal = (lead: any) => {
+  const openEditModal = (lead: LeadRow) => {
     setSelectedLead(lead)
     setForm({
       stage: lead.stage || 'New',
@@ -306,7 +301,7 @@ export default function MarketingDashboard() {
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
             <ModalSelect label="Stage" value={form.stage} onChange={(v) => setForm({ ...form, stage: v })} options={STAGE_OPTIONS} />
-            <ModalSelect label="Priority" value={form.priority} onChange={(v) => setForm({ ...form, priority: v })} options={PRIORITY_OPTIONS} />
+            <ModalSelect label="Priority" value={form.priority} onChange={(v) => setForm({ ...form, priority: v })} options={PRIORITIES} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <ModalInput label="Quality Score (0-100)" value={form.quality_score} onChange={(v) => setForm({ ...form, quality_score: v })} placeholder="50" type="number" />

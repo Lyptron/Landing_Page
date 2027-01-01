@@ -3,26 +3,22 @@ import { useEffect, useState } from 'react'
 import {
   fetchProjects,
   fetchClients,
-  insertProject,
   insertMilestone,
   updateProject,
   updateMilestone,
-  insertClient,
 } from '@/lib/db'
-import { newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
 import { optimistic } from '@/lib/optimistic'
 import { Plus, FolderKanban, ArrowUpRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
+import Modal, { ModalInput } from '@/components/ui/Modal'
+import NewProjectModal from '@/components/admin/NewProjectModal'
+import type { ClientRow, ProjectRow } from '@/lib/dbTypes'
 
-const STAGES = ['Backlog', 'Design', 'Development', 'Review', 'Completed']
-
-type Client = { id: string; company: string; email?: string }
 
 export default function AdminDashboard() {
-  const [projects, setProjects] = useState<any[]>([])
-  const [clients, setClients] = useState<Client[]>([])
+  const [projects, setProjects] = useState<ProjectRow[]>([])
+  const [clients, setClients] = useState<ClientRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -30,16 +26,8 @@ export default function AdminDashboard() {
   const [milestoneModalOpen, setMilestoneModalOpen] = useState(false)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
 
-  const [formProjectName, setFormProjectName] = useState('')
-  const [formClientId, setFormClientId] = useState('')
-  const [formStage, setFormStage] = useState('Backlog')
-  const [formCode, setFormCode] = useState('')
   const [formMilestoneName, setFormMilestoneName] = useState('')
   const [saving, setSaving] = useState(false)
-  const [createNewClient, setCreateNewClient] = useState(false)
-  const [formClientCompany, setFormClientCompany] = useState('')
-  const [formContactPerson, setFormContactPerson] = useState('')
-  const [formClientEmailText, setFormClientEmailText] = useState('')
 
   useEffect(() => {
     async function loadData() {
@@ -51,12 +39,7 @@ export default function AdminDashboard() {
     loadData()
   }, [])
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (formProjectName && !formCode) setFormCode(newAccessCode())
-  }, [formProjectName]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const clientLabel = (proj: any) => {
+  const clientLabel = (proj: ProjectRow) => {
     if (proj.client_id) {
       const found = clients.find((c) => c.id === proj.client_id)
       if (found) return found.company
@@ -73,13 +56,14 @@ export default function AdminDashboard() {
           p.id === projectId
             ? {
                 ...p,
-                milestones: (p.milestones || []).map((m: any) =>
+                milestones: (p.milestones || []).map((m) =>
                   m.id === milestoneId ? { ...m, status: newStatus } : m
                 ),
               }
             : p
         ),
-      () => updateMilestone(milestoneId, { status: newStatus })
+      () => updateMilestone(milestoneId, { status: newStatus }),
+      'change this milestone',
     )
   }
 
@@ -111,7 +95,8 @@ export default function AdminDashboard() {
     await optimistic(
       setProjects,
       (prev) => prev.map((p) => (p.id === projectId ? { ...p, progress } : p)),
-      () => updateProject(projectId, { progress })
+      () => updateProject(projectId, { progress }),
+      'save the progress',
     )
   }
 
@@ -119,66 +104,9 @@ export default function AdminDashboard() {
     await optimistic(
       setProjects,
       (prev) => prev.map((p) => (p.id === projectId ? { ...p, status } : p)),
-      () => updateProject(projectId, { status })
+      () => updateProject(projectId, { status }),
+      'change the project status',
     )
-  }
-
-  const addProjectHandler = async () => {
-    if (!formProjectName || (!formClientId && !createNewClient)) return
-    setSaving(true)
-    setError(null)
-
-    let targetClientId = formClientId || null
-    let clientEmail = null
-
-    if (createNewClient && !targetClientId) {
-      const { data: newClient, error: clientError } = await insertClient({
-        company: formClientCompany,
-        contact: formContactPerson || 'Primary Contact',
-        email: formClientEmailText,
-      })
-      if (clientError) {
-        setError(`Could not create client: ${clientError.message}`)
-        setSaving(false)
-        return
-      }
-      if (newClient) {
-        targetClientId = newClient.id
-        clientEmail = newClient.email
-        setClients((prev) => [newClient, ...prev])
-      }
-    } else if (targetClientId) {
-      const client = clients.find((c) => c.id === targetClientId) || null
-      clientEmail = client?.email
-    }
-
-    const { data, error: insertError } = await insertProject({
-      name: formProjectName,
-      client_id: targetClientId,
-      client_email: clientEmail || undefined,
-      status: 'starting',
-      progress: 0,
-      access_code: formCode || newAccessCode(),
-      stage: formStage,
-      description: 'New project setup...',
-    })
-    if (insertError || !data) {
-      setError(insertError?.message || 'Could not create project. Please try again.')
-      setSaving(false)
-      return
-    }
-    const newProj = { ...data, milestones: [], payments: [] }
-    setProjects((prev) => [newProj, ...prev])
-    setFormProjectName('')
-    setFormClientId('')
-    setFormCode('')
-    setFormStage('Backlog')
-    setCreateNewClient(false)
-    setFormClientCompany('')
-    setFormContactPerson('')
-    setFormClientEmailText('')
-    setSaving(false)
-    setProjectModalOpen(false)
   }
 
   const kpis = [
@@ -450,8 +378,8 @@ export default function AdminDashboard() {
                   </button>
                 </div>
                 <div className="flex flex-col gap-1">
-                  {proj.milestones?.length > 0 ? (
-                    proj.milestones.map((m: any) => (
+                  {proj.milestones?.length ? (
+                    proj.milestones.map((m) => (
                       <button
                         key={m.id}
                         onClick={() => toggleMilestone(proj.id, m.id, m.status)}
@@ -492,144 +420,13 @@ export default function AdminDashboard() {
       )}
 
       {/* Modals */}
-      <Modal
+      <NewProjectModal
         open={projectModalOpen}
-        onClose={() => { setError(null); setProjectModalOpen(false) }}
-        title="New Project"
-        subtitle="Create a project and link it to an existing client."
-      >
-        <div className="flex flex-col gap-4">
-          <ModalInput
-            label="Project Name"
-            value={formProjectName}
-            onChange={setFormProjectName}
-            placeholder="e.g. Nirman"
-            required
-          />
-          <div className="flex flex-col gap-2">
-            <div className="flex justify-between items-center">
-              <label className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--cp-text-muted)' }}>
-                Client <span style={{ color: 'var(--cp-red)' }}>*</span>
-              </label>
-              <button
-                type="button"
-                onClick={() => {
-                  setCreateNewClient(!createNewClient)
-                  setFormClientId('')
-                }}
-                className="text-[11px] cursor-pointer"
-                style={{ color: 'var(--cp-cyan)', background: 'transparent', border: 'none' }}
-              >
-                {createNewClient ? '— Select Existing' : '+ Register New Client'}
-              </button>
-            </div>
-
-            {createNewClient ? (
-              <div className="flex flex-col gap-3 p-3.5 rounded-xl border border-(--cp-border-soft)" style={{ background: 'var(--cp-bg-soft)' }}>
-                <ModalInput
-                  label="Client Company"
-                  value={formClientCompany}
-                  onChange={setFormClientCompany}
-                  placeholder="Acme Corp"
-                  required
-                />
-                <ModalInput
-                  label="Contact Person"
-                  value={formContactPerson}
-                  onChange={setFormContactPerson}
-                  placeholder="John Doe"
-                  required
-                />
-                <ModalInput
-                  label="Client Email"
-                  value={formClientEmailText}
-                  onChange={setFormClientEmailText}
-                  placeholder="contact@acme.com"
-                />
-              </div>
-            ) : (
-              clients.length === 0 ? (
-                <div
-                  className="px-4 py-3 rounded-xl text-[12.5px]"
-                  style={{
-                    background: 'var(--cp-bg-soft)',
-                    border: '1px solid var(--cp-border)',
-                    color: 'var(--cp-text-muted)',
-                  }}
-                >
-                  No clients yet —{' '}
-                  <button
-                    type="button"
-                    onClick={() => setCreateNewClient(true)}
-                    className="underline cursor-pointer"
-                    style={{ color: 'var(--cp-cyan)', background: 'transparent', border: 'none', padding: 0 }}
-                  >
-                    register a client first
-                  </button>
-                  .
-                </div>
-              ) : (
-                <select
-                  value={formClientId}
-                  onChange={(e) => setFormClientId(e.target.value)}
-                  className="px-4 py-3 rounded-xl text-[13px] outline-none appearance-none cursor-pointer [&>option]:bg-(--cp-bg-elevated) [&>option]:text-(--cp-text) w-full"
-                  style={{
-                    background: 'var(--cp-bg-soft)',
-                    border: '1px solid var(--cp-border)',
-                    color: 'var(--cp-text)',
-                  }}
-                >
-                  <option value="">— Select a client —</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.company}
-                      {c.email ? ` · ${c.email}` : ''}
-                    </option>
-                  ))}
-                </select>
-              )
-            )}
-          </div>
-          <ModalInput
-            label="Access Code"
-            value={formCode}
-            onChange={(v) => setFormCode(normalizeAccessCode(v))}
-            placeholder="Auto-generated when you name the project"
-          />
-          <ModalSelect
-            label="Initial Stage"
-            value={formStage}
-            onChange={setFormStage}
-            options={STAGES.map((s) => ({ value: s, label: s }))}
-          />
-
-          {error && <p role="alert" className="text-[12px]" style={{ color: 'var(--cp-red)' }}>{error}</p>}
-
-          <div
-            className="flex justify-end gap-3 pt-4"
-            style={{ borderTop: '1px solid var(--cp-border-soft)' }}
-          >
-            <button
-              onClick={() => { setError(null); setProjectModalOpen(false) }}
-              className="px-4 py-2 rounded-xl text-[12px] font-medium transition-colors text-(--cp-text-muted) hover:text-(--cp-text)"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={addProjectHandler}
-              disabled={saving || !formProjectName || (!formClientId && !createNewClient) || (createNewClient && (!formClientCompany || !formContactPerson))}
-              className="px-5 py-2 font-medium text-[12px] rounded-xl transition-colors disabled:opacity-30 cursor-pointer"
-              style={{
-                background: 'var(--cp-cyan-soft)',
-                color: 'var(--cp-cyan)',
-                border: '1px solid var(--cp-cyan-border)',
-              }}
-            >
-              {saving ? 'Creating…' : 'Create'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+        onClose={() => setProjectModalOpen(false)}
+        clients={clients}
+        onClientAdded={(client) => setClients((prev) => [client, ...prev])}
+        onCreated={(project) => setProjects((prev) => [{ ...project, milestones: [] }, ...prev])}
+      />
 
       <Modal
         open={milestoneModalOpen}

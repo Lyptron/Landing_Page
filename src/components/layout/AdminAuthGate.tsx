@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
-import EnterpriseAdminLayout from './EnterpriseAdminLayout'
+import AdminLayout from './AdminLayout'
 import { canAccessRoute, getFallbackRoute } from '@/lib/adminRoles'
 import { toLogicalPathname } from '@/lib/portalPath'
 import { LyptronMark } from '@/components/ui/LyptronLogo'
@@ -48,7 +48,7 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
         <div className="relative flex items-center justify-center">
           <div className="absolute w-17 h-17 rounded-full border border-dashed border-(--cp-cyan) animate-spin [animation-duration:3s]" />
           <div className="absolute w-14 h-14 rounded-full border border-(--cp-cyan-border) animate-ping opacity-40 [animation-duration:1.5s]" />
-          <LyptronMark size={50} className="relative z-10 shadow-md" />
+          <LyptronMark className="relative z-10 shadow-md" />
         </div>
         <div className="flex flex-col gap-1">
           <span className="font-display font-bold text-[18px] tracking-tight text-(--cp-text)">Lyptron</span>
@@ -101,8 +101,8 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
 
   // Logged in and authorized — render with admin layout
   return (
-    <EnterpriseAdminLayout>
+    <AdminLayout>
       {children}
-    </EnterpriseAdminLayout>
+    </AdminLayout>
   )
 }

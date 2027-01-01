@@ -16,9 +16,6 @@ export const supabase = createClient(
   supabaseAnonKey || 'placeholder-key'
 )
 
-export const isSupabaseConfigured = () =>
-  supabaseUrl !== '' && supabaseAnonKey !== '' && !supabaseUrl.includes('placeholder')
-
 // ─── Auth Helpers ────────────────────────────────────────────
 
 export async function signInWithPassword(email: string, password: string) {

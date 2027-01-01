@@ -1,0 +1,158 @@
+.hero {
+  --pad: 24px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 120px var(--pad) 56px;
+  color: #F5F2EB;
+  font: 400 18px/1.65 var(--font-body);
+  /* Warm light from above, and the pool where it lands */
+  background:
+    radial-gradient(25% 110px at 50% 65px, rgb(255 230 180 / 0.06), transparent),
+    radial-gradient(min(35%, 550px) 300px at 50% 460px, rgb(255 250 235 / 0.06), rgb(255 248 225 / 0.02) 40%, transparent 70%),
+    #050505;
+}
+.hero::before, .hero::after { content: ""; position: absolute; z-index: -1; pointer-events: none }
+.hero::before {
+  inset: -10% -20% 25%;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 35%, rgb(255 248 230 / 0.07) 45%, rgb(255 250 240 / 0.11) 50%, rgb(255 248 230 / 0.07) 55%, transparent 65%);
+  mask-image: linear-gradient(#000, transparent 95%);
+}
+/* A little grain keeps the dark gradients from showing bands. */
+.hero::after { inset: 0; opacity: 0.018; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.hero :focus-visible { outline: 2px solid #D6B370; outline-offset: 6px; border-radius: 4px }
+.hero button { cursor: pointer }
+
+/* Words */
+.hero h1 { font: 700 clamp(40px, 11.2vw, 60px)/1.02 var(--font-display); letter-spacing: -0.045em; color: #A39E93 }
+.hero h1 a { color: #F5F2EB; text-decoration: underline; text-decoration-thickness: 0.035em; text-underline-offset: 0.13em; text-decoration-color: #F5F2EB40; transition: color 0.5s, text-decoration-color 0.5s }
+.hero h1 a[data-lit="true"] { color: #D6B370; text-decoration-color: #D6B370 }
+.row p { max-width: 27em; margin-top: 36px; color: #DCC79A; text-wrap: pretty }
+.actions { display: flex; align-items: center; gap: 32px; margin-top: 36px; font: 500 17px/1.2 var(--font-display) }
+.actions>a:last-child { padding: 12px 0; text-decoration: underline; text-underline-offset: 0.5em; text-decoration-color: #F5F2EB4d; transition: text-decoration-color 0.2s }
+.actions>a:last-child:hover { text-decoration-color: #F5F2EB }
+.actions>a:last-child:active { color: #D6B370; text-decoration-color: #D6B370 }
+.start { position: relative; overflow: hidden; padding: 17px 28px; border-radius: 99px; background: #F5F2EB; color: #0b0b0c; transition: background 0.2s, transform 0.15s; -webkit-tap-highlight-color: transparent }
+.start:hover { background: #fff }
+.start:active { transform: scale(0.95) }
+.hero .start:focus-visible { border-radius: 99px }
+.start span { position: relative }
+.start i { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: #D6B370; opacity: 0 }
+
+/* Three products on one line. useTurntable() places them; these are the same places for the first paint. */
+.stage {
+  --reach: min(44cqw, 135cqh);
+  position: relative;
+  container-type: size;
+  height: 72vw;
+  margin: 24px calc(var(--pad) * -1) 0;
+  overflow: clip;
+  overflow-clip-margin: 140px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: height 0.6s var(--ease);
+}
+.stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 62% at 50% 100%, #f5e9d01f, transparent); pointer-events: none }
+.stage[data-front="0"] { height: 113vw }
+.item { --w: 74cqw; position: absolute; left: 50%; bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2); transform-origin: 50% 100%; will-change: transform; cursor: pointer }
+.item:first-child { --w: 54cqw; transform: translateX(calc(var(--reach) * -0.866)) scale(0.61); filter: brightness(0.625) }
+.item:nth-child(2) { z-index: 20 }
+.item:nth-child(3) { z-index: 5; transform: translateX(calc(var(--reach) * 0.866)) scale(0.61); filter: brightness(0.625) }
+.product { position: relative; container-type: inline-size }
+.open { position: absolute; inset: 0 }
+
+/* MacBook, straight on, with a metal edge */
+.lid { width: 91%; margin: auto; padding: 1cqw 1cqw 1.2cqw; border: 0.75cqw solid transparent; border-bottom: 0; border-radius: 2.7cqw 2.7cqw 0 0; background: linear-gradient(#08080a, #08080a) padding-box, linear-gradient(125deg, #e3e5e8, #8b8e93 22%, #5b5d62 48%, #8f9297 74%, #d3d5d9) border-box }
+.window { overflow: hidden; border-radius: 1.2cqw 1.2cqw 0.3cqw 0.3cqw; background: #000 }
+.bar { position: relative; display: flex; align-items: center; gap: 0.8cqw; height: 3.3cqw; padding: 0 1.5cqw; background: #26262a; color: #c9c9ce; font: 500 1.45cqw/1 var(--font-display) }
+.bar i { width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: #ff5f57 }
+.bar i:nth-child(2) { background: #febc2e }
+.bar i:nth-child(3) { background: #28c840 }
+.bar b { position: absolute; left: 50%; transform: translateX(-50%); min-width: 30cqw; padding: 0.5cqw 1.4cqw; border-radius: 0.7cqw; background: #ffffff12; font-weight: 500; text-align: center }
+.screen { position: relative; aspect-ratio: 16/10; overflow: hidden }
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.base { position: relative; height: 2.5cqw; border-radius: 0.3cqw 0.3cqw 40% 40%/0.3cqw 0.3cqw 100% 100%; background: linear-gradient(#eceef0, #b9bbc0 14%, #8b8d93 45%, #4d4e53 82%, #2b2c2f) }
+.base::before { content: ""; position: absolute; left: 43%; right: 43%; top: 0; height: 1cqw; border-radius: 0 0 0.8cqw 0.8cqw; background: linear-gradient(90deg, #55565b, #8d8f95 14%, #8d8f95 86%, #55565b) }
+/* Only the keys take the mouse, so the rest of the screen still opens the story. The key under it turns gold. */
+.screen [data-piano] { pointer-events: none }
+.screen [data-piano]>span { pointer-events: auto }
+.screen [data-piano]>span:hover { background: linear-gradient(transparent 50%, #d6b37073) }
+.screen [data-piano]>span[data-black]:hover { background: #d6b3708c }
+
+/* One line, three names, each under its own third */
+.line { position: relative; height: 2px; border-radius: 2px; background: #F5F2EB26; overflow: hidden }
+.line i { position: absolute; inset: 0 auto 0 0; width: 33.34%; border-radius: 2px; background: #D6B370; transform: translateX(100%) }
+.line i+i { left: -100% }
+.names { display: grid; align-items: start; grid-template-columns: repeat(3, 1fr); font: 500 15px/1.35 var(--font-display) }
+.names button { padding: 16px 8px 8px 0; color: #F5F2EB8f; text-align: left; transition: color 0.3s }
+.names b { display: block; color: #F5F2EB94; font: 700 16px/1.3 var(--font-display); letter-spacing: -0.02em; transition: color 0.3s }
+.names span { display: none }
+.names button:hover b, .names [aria-pressed="true"] b { color: #F5F2EB }
+.names [aria-pressed="true"] { color: #F5F2EBc4 }
+.hint { padding-top: 6px; color: #F5F2EBa3; font: 500 16px/1.4 var(--font-display) }
+
+/* Built with */
+.tools { margin-top: 72px; font: 500 15px/1.3 var(--font-display) }
+.tools h2 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.02em }
+.tools ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 12px; margin-top: 28px }
+.tools li { color: #F5F2EB94; transition: color 0.5s }
+.tools img { width: 30px; height: 30px; margin-bottom: 13px; opacity: 0.6; transition: opacity 0.5s }
+.tools img[src$="nextjs.svg"] { border-radius: 50%; box-shadow: 0 0 0 1px #ffffff80 }
+.tools [data-lit="true"] { color: #F5F2EB }
+.tools [data-lit="true"] img { opacity: 1 }
+
+/* The glass label that follows the mouse */
+.label { position: fixed; left: 0; top: 0; z-index: 50; display: none; place-items: center; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: #0b0b0c73; backdrop-filter: blur(8px) saturate(1.3); box-shadow: inset 0 0 0 1px #F5F2EB59, inset 0 1px 6px #ffffff24; font: 500 13px/1 var(--font-display); pointer-events: none; transition: opacity 0.3s, transform 0.4s var(--ease) }
+.label[data-says=""] { opacity: 0; transform: scale(0.4) }
+.label[data-says="Play"] { transform: translateY(-46px) scale(0.8) }
+.label span { grid-area: 1/1; opacity: 0; transition: opacity 0.2s }
+.label[data-says="View"] span:nth-of-type(1), .label[data-says="Open"] span:nth-of-type(2), .label[data-says="Play"] span:nth-of-type(3), .label[data-says="Swipe"] svg { opacity: 1 }
+.label svg { position: absolute; top: 50%; left: 11px; width: 14px; height: 14px; margin-top: -7px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.2s }
+.label svg:last-child { left: auto; right: 11px }
+@media (hover: hover) and (pointer: fine) {
+  .label { display: grid }
+  .stage, .stage * { cursor: none !important }
+}
+
+@media (min-width: 768px) {
+  .hero { --pad: 48px; padding-top: 128px }
+  .hero h1 { font-size: 7.6vw; line-height: 1; text-wrap: balance }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 40px; margin-top: 48px }
+  .row p, .actions { margin-top: 0 }
+  .actions { flex: none }
+  .stage { height: 42vw }
+  .stage[data-front="0"] { height: 64vw }
+  .item { --w: 58cqw }
+  .item:first-child { --w: 30cqw }
+  .names { font-size: 17px }
+  .names button { padding: 16px 16px 6px 0 }
+  .names b { font-size: 20px }
+  .names span { display: block }
+  .tools ul { grid-template-columns: repeat(7, 1fr) }
+}
+/* With a mouse the label says what to try, so the hint is for touch screens. */
+@media (min-width: 768px) and (hover: hover) { .hint { display: none } }
+
+@media (min-width: 1024px) {
+  .hero { --pad: clamp(56px, 8.33vw, 160px); min-height: 100svh; padding-bottom: 48px }
+  .hero h1 { font-size: min(7.2vw, 14svh, 140px) }
+  .row { margin-top: 46px }
+  /* Ends before the phone, which rises between the words and the buttons. */
+  .row p { max-width: min(25em, calc(50vw - var(--pad) - 128px)) }
+  .stage, .stage[data-front="0"] { --reach: min(37.5cqw, 135cqh); height: clamp(300px, calc(100svh - 14.4vw - 360px), max(300px, 32vw)); margin-top: 14px; transition: none }
+  .item { --w: min(68cqw, 136cqh) }
+  .item:first-child { --w: calc((100cqh + 84px) / 2.028) }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .hero { padding-top: 100px }
+  .row { margin-top: 26px }
+  .stage, .stage[data-front="0"] { height: max(290px, calc(72svh - 268px)); margin-top: 4px }
+  .item:first-child { --w: calc((100cqh + 66px) / 2.028) }
+  .names button { padding-top: 8px }
+}
+@media (min-width: 1280px) { .tools ul { grid-template-columns: repeat(13, auto); justify-content: space-between } }
+@media (prefers-reduced-motion: reduce) {
+  .hero, .hero * { transition: none !important }
+}

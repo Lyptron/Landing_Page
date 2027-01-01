@@ -8,26 +8,12 @@ import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { priorityStyle, followupUrgency, qualityColor } from '@/lib/badges'
 import SalaryStepper from '@/components/ui/SalaryStepper'
+import { timeAgo } from '@/lib/dates'
 import { saveFailed } from '@/lib/saveFailed'
+import { LEAD_STAGES as STAGES, PRIORITIES } from '@/lib/options'
+import type { LeadRow } from '@/lib/dbTypes'
 
-const STAGES = ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Negotiation', 'Converted', 'Lost']
 
-const PRIORITIES = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-  { value: 'critical', label: 'Critical' },
-]
-
-function timeAgo(date: string | null) {
-  if (!date) return '-'
-  const diff = Date.now() - new Date(date).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `${hrs}h ago`
-  return `${Math.floor(hrs / 24)}d ago`
-}
 
 const emptyForm = {
   company: '',
@@ -43,7 +29,7 @@ const emptyForm = {
 export default function CRMPipelinePage() {
   const { user } = useAdminAuth()
   const isFounder = user?.role === 'founder'
-  const [leads, setLeads] = useState<any[]>([])
+  const [leads, setLeads] = useState<LeadRow[]>([])
   const [draggedLead, setDraggedLead] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
@@ -52,8 +38,8 @@ export default function CRMPipelinePage() {
   
   const [viewMode, setViewMode] = useState<'kanban' | 'table'>('kanban')
   const [search, setSearch] = useState('')
-  const [selectedLead, setSelectedLead] = useState<any | null>(null)
-  const [editForm, setEditForm] = useState<any>({
+  const [selectedLead, setSelectedLead] = useState<LeadRow | null>(null)
+  const [editForm, setEditForm] = useState({
     company: '',
     contact: '',
     stage: 'New',
@@ -70,7 +56,7 @@ export default function CRMPipelinePage() {
   useEffect(() => {
     async function load() {
       const { data, error } = await fetchLeads()
-      if (!error && data) setLeads(data.map((l: any) => ({ ...l, last_contact_formatted: timeAgo(l.last_contact) })))
+      if (!error && data) setLeads(data)
       setLoading(false)
     }
     load()
@@ -112,10 +98,26 @@ export default function CRMPipelinePage() {
       next_followup_at: form.next_followup_at || undefined,
     })
     if (saveFailed(error, 'add this lead')) { setSaving(false); return }
-    if (data) setLeads([{ ...data, last_contact_formatted: 'now' }, ...leads])
+    if (data) setLeads([data, ...leads])
     setForm(emptyForm)
     setSaving(false)
     setModalOpen(false)
+  }
+
+  const openLead = (lead: LeadRow) => {
+    setSelectedLead(lead)
+    setEditForm({
+      company: lead.company || '',
+      contact: lead.contact || '',
+      stage: lead.stage || 'New',
+      value: String(lead.value || 0),
+      probability: String(lead.probability || 0),
+      source: lead.source || 'Inbound',
+      priority: lead.priority || 'medium',
+      quality_score: String(lead.quality_score || 50),
+      owner: lead.owner || '',
+      next_followup_at: lead.next_followup_at ? new Date(lead.next_followup_at).toISOString().split('T')[0] : '',
+    })
   }
 
   const handleEditSave = async () => {
@@ -135,7 +137,7 @@ export default function CRMPipelinePage() {
     }
     const { error } = await updateLead(selectedLead.id, payload)
     if (saveFailed(error, 'save this lead')) { setDrawerSaving(false); return }
-    setLeads(leads.map(l => l.id === selectedLead.id ? { ...l, ...payload, last_contact_formatted: l.last_contact_formatted } : l))
+    setLeads(leads.map(l => l.id === selectedLead.id ? { ...l, ...payload } : l))
     setSelectedLead({ ...selectedLead, ...payload })
     setDrawerSaving(false)
     setSelectedLead(null) // close drawer on save
@@ -256,21 +258,7 @@ export default function CRMPipelinePage() {
                             key={lead.id}
                             draggable
                             onDragStart={(e) => handleDragStart(e as unknown as React.DragEvent, lead.id)}
-                            onClick={() => {
-                              setSelectedLead(lead)
-                              setEditForm({
-                                company: lead.company || '',
-                                contact: lead.contact || '',
-                                stage: lead.stage || 'New',
-                                value: lead.value || 0,
-                                probability: lead.probability || 0,
-                                source: lead.source || 'Inbound',
-                                priority: lead.priority || 'medium',
-                                quality_score: lead.quality_score || 50,
-                                owner: lead.owner || '',
-                                next_followup_at: lead.next_followup_at ? new Date(lead.next_followup_at).toISOString().split('T')[0] : '',
-                              })
-                            }}
+                            onClick={() => openLead(lead)}
                             className="p-3.5 rounded-xl cursor-grab active:cursor-grabbing hover:border-(--cp-cyan-border) transition-all group relative overflow-hidden"
                             style={{ background: 'var(--cp-surface)', border: '1px solid var(--cp-border-soft)' }}
                             whileHover={{ borderColor: 'var(--cp-cyan-border)' }}
@@ -306,7 +294,7 @@ export default function CRMPipelinePage() {
                                 <button className="w-5 h-5 rounded flex items-center justify-center transition-colors" style={{ color: 'var(--cp-text-faint)' }} onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--cp-cyan)'; e.currentTarget.style.background = 'var(--cp-bg-soft)' }} onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--cp-text-faint)'; e.currentTarget.style.background = 'transparent' }}><Mail className="w-3 h-3" /></button>
                                 <button className="w-5 h-5 rounded flex items-center justify-center transition-colors" style={{ color: 'var(--cp-text-faint)' }} onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--cp-emerald)'; e.currentTarget.style.background = 'var(--cp-bg-soft)' }} onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--cp-text-faint)'; e.currentTarget.style.background = 'transparent' }}><Phone className="w-3 h-3" /></button>
                               </div>
-                              <span className="text-[9px] font-mono" style={{ color: 'var(--cp-text-faint)' }}>{lead.last_contact_formatted}</span>
+                              <span className="text-[9px] font-mono" style={{ color: 'var(--cp-text-faint)' }}>{timeAgo(lead.last_contact)}</span>
                             </div>
                           </motion.div>
                         )
@@ -350,21 +338,7 @@ export default function CRMPipelinePage() {
                       <tr
                         key={lead.id}
                         className="hover:bg-(--cp-surface-strong) transition-colors cursor-pointer"
-                        onClick={() => {
-                          setSelectedLead(lead)
-                          setEditForm({
-                            company: lead.company || '',
-                            contact: lead.contact || '',
-                            stage: lead.stage || 'New',
-                            value: lead.value || 0,
-                            probability: lead.probability || 0,
-                            source: lead.source || 'Inbound',
-                            priority: lead.priority || 'medium',
-                            quality_score: lead.quality_score || 50,
-                            owner: lead.owner || '',
-                            next_followup_at: lead.next_followup_at ? new Date(lead.next_followup_at).toISOString().split('T')[0] : '',
-                          })
-                        }}
+                        onClick={() => openLead(lead)}
                       >
                         <td className="p-3 text-[13px] font-semibold text-(--cp-text)">{lead.company}</td>
                         <td className="p-3 text-[12px] text-(--cp-text-secondary)">{lead.contact}</td>

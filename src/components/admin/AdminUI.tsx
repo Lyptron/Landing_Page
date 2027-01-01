@@ -1,31 +1,6 @@
 'use client'
-import { TextareaHTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes } from 'react'
+import type { TextareaHTMLAttributes } from 'react'
 import type { LucideIcon } from 'lucide-react'
-
-/** Card-input styled text/number/date field, matching the "Unified List Box" form pattern. */
-export function Input({
-  label,
-  required,
-  className = '',
-  ...props
-}: { label?: string; required?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <div className="flex flex-col gap-2">
-      {label && (
-        <label className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--cp-text-muted)' }}>
-          {label} {required && <span style={{ color: 'var(--cp-red)' }}>*</span>}
-        </label>
-      )}
-      <input
-        {...props}
-        className={`w-full px-4 py-2.5 rounded-xl text-[13.5px] outline-none transition-colors ${className}`}
-        style={{ background: 'var(--cp-bg-soft)', border: '1px solid var(--cp-border-soft)', color: 'var(--cp-text)' }}
-        onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--cp-cyan)' }}
-        onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--cp-border-soft)' }}
-      />
-    </div>
-  )
-}
 
 /** Card-input styled textarea. */
 export function Textarea({
@@ -48,32 +23,6 @@ export function Textarea({
         onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--cp-cyan)' }}
         onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--cp-border-soft)' }}
       />
-    </div>
-  )
-}
-
-/** Card-input styled select, light color-scheme. */
-export function Select({
-  label,
-  required,
-  className = '',
-  children,
-  ...props
-}: { label?: string; required?: boolean } & SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <div className="flex flex-col gap-2">
-      {label && (
-        <label className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--cp-text-muted)' }}>
-          {label} {required && <span style={{ color: 'var(--cp-red)' }}>*</span>}
-        </label>
-      )}
-      <select
-        {...props}
-        className={`w-full px-4 py-2.5 rounded-xl text-[13.5px] outline-none transition-colors appearance-none cursor-pointer [&>option]:bg-(--cp-bg-elevated) [&>option]:text-(--cp-text) ${className}`}
-        style={{ background: 'var(--cp-bg-soft)', border: '1px solid var(--cp-border-soft)', color: 'var(--cp-text)' }}
-      >
-        {children}
-      </select>
     </div>
   )
 }

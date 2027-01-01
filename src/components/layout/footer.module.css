@@ -1,0 +1,105 @@
+/* Light blue ending to a black page. The logo keeps its original colours; text is its black and a darker blue
+   that stays readable here (the logo's own blue is too pale for small text). */
+.footer {
+  --pad: 24px;
+  --field: #c4deff;
+  --ink: #0b0b0c;
+  --deep: #0f479c;
+  position: relative;
+  z-index: 40; /* covers the chapter dots, stays under the WhatsApp button and the menu */
+  padding: 64px var(--pad) 104px;
+  background: var(--field);
+  color: var(--deep);
+  font: 400 16px/1.4 var(--font-body);
+}
+.footer a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px }
+.footer address { font-style: normal }
+
+.logo { display: block; width: 160px; height: auto; margin-bottom: 44px; overflow: visible }
+
+/* Services: name, then what you get */
+.services { display: grid; gap: 18px }
+.services a { display: block }
+.services b { font: 500 23px/1.2 var(--font-display); letter-spacing: -0.025em; color: var(--ink); text-decoration: underline 2px transparent; text-underline-offset: 5px; transition: text-decoration-color 0.2s }
+.services span { display: block; margin-top: 3px; text-wrap: balance }
+.services a:hover b { text-decoration-color: var(--ink) }
+
+.rest { display: grid; gap: 44px; margin-top: 60px }
+
+/* Contact */
+.contact a { display: flex; align-items: center; gap: 14px; width: fit-content }
+.contact i { flex: none; display: grid; place-items: center }
+.contact a span { text-decoration: underline 1.5px transparent; text-underline-offset: 5px; transition: text-decoration-color 0.2s }
+.contact a:hover span { text-decoration-color: currentColor }
+.main { padding: 6px 0; font: 500 24px/1.3 var(--font-display); letter-spacing: -0.02em; color: var(--ink) }
+.main i { width: 48px; height: 48px; border-radius: 50%; box-shadow: inset 0 1px 0 #ffffff80, 0 6px 16px -6px #0f479c80 }
+.main svg { width: 22px; height: 22px; fill: currentColor }
+.phone { background: #fdae2b; color: var(--ink) }
+.mail { background: #2986ff; color: #fff }
+.faint { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0.55 }
+.social { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px }
+.social a { gap: 10px; padding: 6px 0 }
+/* WhatsApp and LinkedIn in their own colours */
+.social i { width: 34px; height: 34px; border-radius: 9px; color: #fff }
+.social svg { width: 21px; height: 21px; fill: currentColor }
+.whatsapp { background: #25d366 }
+.linkedin { background: #0a66c2 }
+
+/* Our work and guides */
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; margin-bottom: 12px }
+.heading h2 { font: 700 20px/1.3 var(--font-display); letter-spacing: -0.02em; color: var(--ink) }
+.heading a { padding: 6px 0; text-decoration: underline 1.5px #0f479c59; text-underline-offset: 5px; transition: text-decoration-color 0.2s }
+.heading a:hover { text-decoration-color: currentColor }
+.cards { display: grid; gap: 14px }
+.cards a { display: flex; align-items: center; gap: 16px }
+.cards i { flex: none; width: 88px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--ink); box-shadow: 0 0 0 1px #0b0b0c14, 0 10px 20px -10px #0f479c99 }
+.cards img, .cards i svg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1) }
+.house.house { background: #fff }
+.house img { object-fit: contain; object-position: center }
+.cards span { font-size: 15px; text-wrap: balance }
+.cards b { display: block; margin-bottom: 2px; font: 500 18px/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--ink); text-decoration: underline 1.5px transparent; text-underline-offset: 4px; transition: text-decoration-color 0.2s }
+.cards a:hover b { text-decoration-color: var(--ink) }
+.cards a:hover :is(img, svg) { scale: 1.07 }
+
+.legal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; margin-top: 44px; font-size: 14px }
+.legal a { padding: 8px 0; text-decoration: underline 1px transparent; text-underline-offset: 4px; transition: text-decoration-color 0.2s }
+.legal a:hover { text-decoration-color: currentColor }
+
+@media (min-width: 640px) {
+  .footer { --pad: 48px; padding: 80px var(--pad) 40px }
+  .top { display: grid; grid-template-columns: 1fr minmax(0, 30%); gap: 48px; align-items: center }
+  .logo { order: 2; width: 100%; margin: 0 }
+  .rest { grid-template-columns: 1fr 1fr; gap: 44px 40px }
+  .contact { grid-column: 1 / -1 }
+  .legal { padding-right: 72px } /* clear of the WhatsApp button */
+}
+@media (min-width: 1024px) {
+  .footer { --pad: 120px; padding: 72px var(--pad) 32px }
+  .top { grid-template-columns: 1fr minmax(0, 31%); gap: clamp(40px, 6vw, 120px) }
+  .services { grid: repeat(5, auto) / auto-flow 1fr; gap: clamp(16px, 1.4vw, 30px) 40px }
+  .services b { font-size: clamp(20px, 1.95vw, 34px) }
+  .services span { font-size: clamp(14px, 1.1vw, 18px) }
+  .rest { margin-top: 56px }
+  .legal { margin-top: 36px; padding-right: 0 }
+}
+@media (min-width: 1240px) {
+  .rest { grid-template-columns: 1.05fr 0.95fr 1.25fr; gap: 40px 56px }
+  .contact { grid-column: auto }
+}
+
+/* Track of each dot, followed from the original logo file */
+.logo circle { offset-rotate: 0deg }
+.amber { offset-path: path('M107.5 47.4L170 66Q192.3 79 192.3 107V298Q190.5 314 183 322') }
+.middle { offset-path: path('M105 272V434.5L152 458') }
+.right { offset-path: path('M442 428.5L420 425.7H313Q283 427 258 443') }
+.blue { offset-path: path('M338 507L290 535.5L236 506') }
+@media (prefers-reduced-motion: no-preference) {
+  .logo circle { animation: slide 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cards a:hover :is(img, svg) { scale: none }
+}
+@keyframes slide {
+  0%, 12% { offset-distance: 0% }
+  100% { offset-distance: 100% }
+}

@@ -57,33 +57,10 @@ export default function Cursor() {
     return () => { document.body.style.cursor = 'auto' }
   }, [isDesktop])
 
-  if (!isDesktop || !isVisible) return null
+  if (!isDesktop || !isVisible || cursorState === 'hidden') return null
 
-  // Dimension details based on CursorState
-  let size = 7
-  let color = '#ffffff'
-  let opacity = 1
-
-  switch (cursorState) {
-    case 'hover':
-      size = 16
-      color = '#ffffff'
-      break
-    case 'cta':
-      size = 20
-      color = '#4da6ff'
-      break
-    case 'drag':
-      size = 13
-      color = '#ffffff'
-      opacity = 0.7
-      break
-    case 'default':
-    default:
-      size = 7
-      color = '#ffffff'
-      break
-  }
+  const size = cursorState === 'hover' ? 16 : 7
+  const color = '#ffffff'
 
   const transition = { duration: 0.12, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }
 
@@ -91,6 +68,7 @@ export default function Cursor() {
     <motion.div
       className="fixed top-0 left-0 rounded-full pointer-events-none z-9999"
       style={{
+        viewTransitionName: 'cursor',
         x: springX,
         y: springY,
         width: size,
@@ -100,7 +78,7 @@ export default function Cursor() {
       }}
       animate={{
         backgroundColor: color,
-        opacity: opacity,
+        opacity: 1,
         // Soft glow makes the cursor read brighter over busy/mid-tone areas.
         boxShadow: `0 0 8px ${color}, 0 0 3px ${color}`,
       }}

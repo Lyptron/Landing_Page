@@ -67,11 +67,9 @@ function serverSupabase() {
   })
 }
 
-async function deleteAll(
-  supabase: SupabaseClient,
-  table: string
-) {
-  const { error } = await supabase.from(table).delete().not('id', 'is', null)
+/** Deletes every row, or with `column` only the rows where that column is filled in. */
+async function deleteAll(supabase: SupabaseClient, table: string, column = 'id') {
+  const { error } = await supabase.from(table).delete().not(column, 'is', null)
   if (error) throw new Error(error.message)
 }
 
@@ -127,7 +125,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (action.type === 'reset_all_projects_data') {
-      for (const table of PROJECT_CHILD_TABLES) await deleteAll(supabase, table)
+      // General invoices and site-wide announcements belong to no project, so they stay.
+      for (const table of PROJECT_CHILD_TABLES) await deleteAll(supabase, table, 'project_id')
     }
 
     if (action.type === 'reset_all_leads') {

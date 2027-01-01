@@ -1,5 +1,5 @@
-import { supabase, isSupabaseConfigured } from './supabase'
-import type { ProjectRow } from './db-types'
+import { supabase } from './supabase'
+import type { ProjectRow } from './dbTypes'
 
 /**
  * Edit forms use `undefined` for a blanked optional field, but JSON drops
@@ -24,8 +24,8 @@ export async function fetchProjects() {
 
 // Routes through a SECURITY DEFINER RPC that verifies the access code
 // server-side and returns the project plus every related table the client
-// portal needs — direct SELECT on these tables is admin-only (see
-// supabase-schema.sql PHASE F), so this is the only way the anon key can
+// portal needs — direct SELECT on these tables is admin-only,
+// so this is the only way the anon key can
 // read a client's project data.
 export async function fetchProjectByAccessCode(code: string) {
   const { data, error } = await supabase.rpc('get_client_project_bundle', { p_code: code })
@@ -158,21 +158,9 @@ export async function fetchProjectInvoices(project_id: string) {
     .order('issued_date', { ascending: false })
 }
 
-// ─── Revenue Analytics ──────────────────────────────────────
-export async function fetchRevenueAnalytics() {
-  return supabase.from('revenue_analytics').select('*').order('month', { ascending: true })
-}
-
 // ─── Team Members ───────────────────────────────────────────
 export async function fetchTeamMembers() {
   return supabase.from('team_members').select('*').eq('is_active', true)
-}
-
-export async function fetchProjectTeam(projectId: string) {
-  return supabase
-    .from('project_team')
-    .select('*, team_members(*)')
-    .eq('project_id', projectId)
 }
 
 // ─── Activities ──────────────────────────────────────────────
@@ -193,10 +181,6 @@ export async function insertActivity(data: {
 }
 
 // ─── Approvals ───────────────────────────────────────────────
-export async function fetchApprovals(projectId: string) {
-  return supabase.from('approvals').select('*').eq('project_id', projectId).order('created_at', { ascending: false })
-}
-
 export async function fetchPendingApprovals() {
   return supabase
     .from('approvals')
@@ -207,11 +191,6 @@ export async function fetchPendingApprovals() {
 
 export async function updateApproval(id: string, status: string) {
   return supabase.from('approvals').update({ status }).eq('id', id)
-}
-
-// ─── Deployments ─────────────────────────────────────────────
-export async function fetchDeployments(projectId: string) {
-  return supabase.from('deployments').select('*').eq('project_id', projectId).order('deployed_at', { ascending: false })
 }
 
 // ─── Documents ───────────────────────────────────────────────
@@ -225,20 +204,6 @@ export async function fetchMeetings(projectId: string) {
 }
 
 // ─── Feedback ────────────────────────────────────────────────
-export async function fetchFeedback(projectId: string) {
-  return supabase.from('feedback').select('*').eq('project_id', projectId).order('submitted_at', { ascending: false })
-}
-
-export async function insertFeedback(data: {
-  project_id: string
-  type: string
-  title: string
-  description: string
-  priority?: string
-}) {
-  return supabase.from('feedback').insert(data).select().single()
-}
-
 // Client-portal write. Verifies p_code server-side and resolves
 // project_id there — the caller cannot spoof project_id or bypass the
 // code. See submit_client_feedback SECURITY DEFINER RPC.
@@ -287,25 +252,7 @@ export async function updateClientApproval(args: {
   })
 }
 
-// ─── Gallery ─────────────────────────────────────────────────
-export async function fetchGallery(projectId: string) {
-  return supabase.from('gallery').select('*').eq('project_id', projectId).order('created_at', { ascending: false })
-}
-
 // ─── Announcements ───────────────────────────────────────────
-export async function fetchAnnouncements(projectId: string) {
-  return supabase
-    .from('announcements')
-    .select('*')
-    .eq('is_active', true)
-    .or(`project_id.eq.${projectId},project_id.is.null`)
-    .order('created_at', { ascending: false })
-}
-
-export async function fetchProjectAnnouncements(projectId: string) {
-  return supabase.from('announcements').select('*').eq('project_id', projectId).order('created_at', { ascending: false })
-}
-
 export async function insertAnnouncement(data: {
   project_id: string
   title: string
@@ -344,28 +291,16 @@ export async function deleteProject(id: string) {
   return supabase.from('projects').delete().eq('id', id)
 }
 
-export async function deleteClient(id: string) {
-  return supabase.from('clients').delete().eq('id', id)
-}
-
 export async function deleteLead(id: string) {
   return supabase.from('leads').delete().eq('id', id)
 }
 
 // ─── Milestones CRUD ─────────────────────────────────────────
-export async function fetchMilestones(projectId: string) {
-  return supabase.from('milestones').select('*').eq('project_id', projectId).order('created_at', { ascending: true })
-}
-
 export async function deleteMilestone(id: string) {
   return supabase.from('milestones').delete().eq('id', id)
 }
 
 // ─── Payments CRUD ───────────────────────────────────────────
-export async function fetchPayments(projectId: string) {
-  return supabase.from('payments').select('*').eq('project_id', projectId).order('created_at', { ascending: false })
-}
-
 export async function fetchAllPayments() {
   return supabase
     .from('payments')
@@ -530,7 +465,7 @@ export async function uploadLogo(file: File) {
 export async function uploadGalleryImage(file: File, projectId: string) {
   const { error: validationError, ext } = validateImageUpload(file)
   if (validationError) return { data: null, error: validationError }
-  // projectId comes from a UUID column via useProject / useClientPortalProject;
+  // projectId comes from a UUID column via useProject / useClientProject;
   // reject anything that doesn't look like a UUID as a belt-and-braces guard
   // against path traversal into a sibling project's folder.
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projectId)) {
@@ -750,24 +685,8 @@ export async function deleteAdminUser(id: string) {
   return supabase.from('admin_users').delete().eq('id', id)
 }
 
-// ─── Project Data Reset (Client Portal Settings) ─────────────
-// Deletes every payment/invoice for this project. Used by the
-// "Reset finance" danger action in the client portal.
-export async function resetProjectFinance(projectId: string) {
-  const invoiceResult = await supabase.from('invoices').delete().eq('project_id', projectId)
-  if (invoiceResult.error) return invoiceResult
-  return supabase.from('payments').delete().eq('project_id', projectId)
-}
-
-// Wipes every row tied to this project across all per-project
-// tables. The project row itself stays — only its contents are
-// cleared. Used by the "Reset all data" danger action.
-export async function resetAllProjectData(projectId: string) {
-  return supabase.rpc('reset_project_data', { p_project_id: projectId })
-}
-
 // ─── Client-level reset/delete (admin Clients page) ──────────
-// Resets every payment row tied to any project owned by this
+// Deletes every payment and invoice tied to any project owned by this
 // client. Projects, milestones, documents, etc. are untouched.
 export async function resetClientFinance(clientId: string) {
   const { data: clientProjects, error: projErr } = await supabase
@@ -829,13 +748,7 @@ async function callDangerEndpoint(action: DangerAction): Promise<{ error: unknow
   }
 }
 
-// Hard-deletes the client, every project they own, and every row in any
-// per-project table tied to those projects. Runs client-side under the
-// founder/admin session (RLS gates it): delete the client's projects first —
-// every per-project child table FKs with `on delete cascade`, so Postgres
-// wipes milestones/payments/invoices/approvals/activities/deployments/
-// documents/meetings/feedback/gallery/project_team/announcements
-// automatically — then delete the client row itself.
+// Hard-deletes the client, every project they own, and every row tied to those projects.
 export async function deleteClientCascade(clientId: string): Promise<{ error: unknown }> {
   return callDangerEndpoint({ type: 'delete_client_cascade', clientId })
 }
@@ -863,6 +776,3 @@ export async function resetAllLeads() {
 export async function factoryResetAgency() {
   return callDangerEndpoint({ type: 'factory_reset_agency' })
 }
-
-// ─── Generic helper ──────────────────────────────────────────
-export { isSupabaseConfigured }

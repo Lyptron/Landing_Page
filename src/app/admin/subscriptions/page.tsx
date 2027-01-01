@@ -6,6 +6,10 @@ import { fetchSubscriptions, insertSubscription, updateSubscription, deleteSubsc
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import SalaryStepper from '@/components/ui/SalaryStepper'
 import { saveFailed } from '@/lib/saveFailed'
+import { isRunning, monthlyCost } from '@/lib/money'
+import { daysUntil } from '@/lib/dates'
+import { PRIORITIES as ALL_PRIORITIES } from '@/lib/options'
+import type { ExpenseRow, SubscriptionRow } from '@/lib/dbTypes'
 
 const CATEGORIES = [
   { value: 'ai_tools', label: 'AI Tools' },
@@ -24,11 +28,7 @@ const STATUSES = [
   { value: 'planned', label: 'Planned' },
 ]
 
-const PRIORITIES = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-]
+const PRIORITIES = ALL_PRIORITIES.filter((p) => p.value !== 'critical')
 
 const BILLING_CYCLES = [
   { value: 'monthly', label: 'Monthly' },
@@ -51,12 +51,6 @@ function priorityStyle(priority: string) {
   return 'bg-(--cp-surface) text-(--cp-text-faint) border-(--cp-border-soft)'
 }
 
-function daysUntil(dateStr: string | null) {
-  if (!dateStr) return null
-  const diff = new Date(dateStr).getTime() - Date.now()
-  return Math.ceil(diff / (1000 * 60 * 60 * 24))
-}
-
 const emptyForm = {
   name: '',
   category: 'other',
@@ -71,8 +65,8 @@ const emptyForm = {
 }
 
 export default function SubscriptionPlanningPage() {
-  const [subs, setSubs] = useState<any[]>([])
-  const [expenses, setExpenses] = useState<any[]>([])
+  const [subs, setSubs] = useState<SubscriptionRow[]>([])
+  const [expenses, setExpenses] = useState<ExpenseRow[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -108,9 +102,9 @@ export default function SubscriptionPlanningPage() {
   }, [subs, search, categoryFilter, statusFilter, priorityFilter])
 
   const totals = useMemo(() => {
-    const active = subs.filter(s => s.status === 'active' || s.status === 'expiring')
-    const monthly = active.reduce((acc, s) => acc + (Number(s.monthly_cost) || 0), 0)
-    const yearly = active.reduce((acc, s) => acc + (Number(s.yearly_cost) || 0), 0)
+    const active = subs.filter(isRunning)
+    const monthly = Math.round(active.reduce((acc, s) => acc + monthlyCost(s), 0))
+    const yearly = Math.round(active.reduce((acc, s) => acc + monthlyCost(s) * 12, 0))
     const renewalsSoon = subs.filter(s => {
       const d = daysUntil(s.renewal_date)
       return d !== null && d >= 0 && d <= 30
@@ -124,7 +118,7 @@ export default function SubscriptionPlanningPage() {
     setModalOpen(true)
   }
 
-  function openEditModal(sub: any) {
+  function openEditModal(sub: SubscriptionRow) {
     setEditingId(sub.id)
     setForm({
       name: sub.name || '',

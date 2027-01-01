@@ -1,0 +1,142 @@
+/* The team: one person at a time, lit like a studio portrait.
+   Sizes follow --u, 1% of the section width up to a limit, so the scene scales as one piece. */
+.section {
+  --pad: 24px;
+  --u: min(1cqw, 15.5px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  container-type: inline-size;
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  background: #050505;
+  color: #F5F2EB;
+  font-family: var(--font-display);
+  color-scheme: dark;
+}
+.section button { cursor: pointer }
+.section :focus-visible { outline: 2px solid #D6B370; outline-offset: 4px; border-radius: 4px }
+@media (min-width: 768px) {
+  .section { --pad: 48px }
+}
+@media (min-width: 1024px) {
+  .section { --pad: 120px }
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(58*var(--u) + 68px);
+  padding: 136px var(--pad) 48px;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+/* Back to front: wall, person, mouse light, darkness, text. */
+.wall { position: absolute; inset: 0; z-index: -3; background: url('/images/team/backdrop.webp') 50% 50%/100% 100% }
+/* A pool of light behind the shoulders separates the person from the wall. */
+.wall::after {
+  content: "";
+  position: absolute;
+  left: 69%;
+  top: calc(27*var(--u) + 24px);
+  width: calc(62*var(--u));
+  height: calc(50*var(--u));
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, #b9ab9257, #b9ab9222 50%, transparent);
+}
+.people { position: absolute; inset: 0; z-index: -2; pointer-events: none; transform: translate(calc(var(--px, 0)*14px), calc(var(--py, 0)*7px)) }
+.person { position: absolute; inset: 0; opacity: 0 }
+.person img { position: absolute; left: 69%; top: calc(4.6*var(--u) + 24px); width: auto; max-width: none; height: calc(48*var(--u)); transform: translateX(-50%) }
+.person.on { opacity: 1 }
+.person.on img { animation: settle 6s cubic-bezier(0.16, 1, 0.3, 1) both }
+@keyframes settle { from { scale: 1.035 } to { scale: 1 } }
+.lamp {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle calc(24*var(--u)) at var(--lx, 50%) var(--ly, 50%), #fff3dc, #fff3dc80 36%, transparent);
+}
+@media (hover: hover) {
+  .scene:hover .lamp { opacity: 0.95 }
+}
+/* The lights go down, the person changes, the lights come up. */
+.dark { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: #050505; opacity: 0; transition: opacity 0.8s ease-out }
+.changing .dark { opacity: 1; transition: opacity 0.2s ease-in }
+
+.scene h2 { font: 700 22px/1.3 var(--font-display); letter-spacing: -0.03em }
+.under { margin-top: 4px; font: 500 17px/1.45 var(--font-display); letter-spacing: -0.01em; color: #F5F2EBb0; text-wrap: pretty }
+
+.foot { margin-top: auto; padding-top: 40px }
+.words { display: grid }
+.words>div { grid-area: 1/1; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s }
+.words>.on { visibility: visible; opacity: 1 }
+.changing .words>.on { opacity: 0 }
+/* Lit from the left like the portrait: the light crosses the name each time someone new comes up. */
+.words h3 {
+  width: max-content;
+  margin: 0 0 -0.1em -0.055em;
+  padding: 0 0.08em 0.1em 0;
+  font: 700 calc(13*var(--u))/1.16 var(--font-display);
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  transform: translate(calc(var(--px, 0)*-7px), 0);
+  background: linear-gradient(102deg, #fffdf7 0 34%, #f1ebde 46%, #d6cdbb 50%, #2b2823 66%) 0 0/200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.on h3 { animation: light 1.15s 0.12s cubic-bezier(0.3, 0.1, 0.2, 1) both }
+@keyframes light { from { background-position: 100% 0 } to { background-position: 0 0 } }
+.role { display: none }
+.line { max-width: 25em; min-height: 2.76em; margin-top: 18px; font: 500 calc(8px + 1.02*var(--u))/1.38 var(--font-display); letter-spacing: -0.018em; color: #F5F2EBe0; text-wrap: balance }
+.on .line { animation: rise 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both }
+@keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+
+/* Five roles across the full width. The bar above one fills while that person is on show. */
+.roles { position: relative; margin-top: calc(3*var(--u) + 8px) }
+.roles [role="tablist"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 28px }
+.roles [role="tab"] { position: relative; display: flex; align-items: flex-start; min-height: 56px; padding: 18px 0 14px; text-align: left; font: 500 18px/1.25 var(--font-display); letter-spacing: -0.02em; color: #F5F2EB9c; transition: color 0.35s }
+.roles [role="tab"]::before, .roles [role="tab"]::after { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: #F5F2EB2b }
+.roles [role="tab"]::after { background: #F5F2EB; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.55s var(--ease) }
+.roles [role="tab"]:hover, .roles [aria-selected="true"] { color: #fffdf7 }
+.roles [aria-selected="true"]::after { transform: scaleX(1); transform-origin: 0 50% }
+/* 5s matches STAY in Team.tsx. */
+.auto [aria-selected="true"]::after { animation: fill 5s linear both }
+@keyframes fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.play { position: absolute; right: 0; bottom: calc(100% + 6px); width: 44px; height: 44px; display: grid; place-items: center end; color: #F5F2EBa6; transition: color 0.25s }
+.play:hover { color: #F5F2EB }
+
+@media (max-width: 1023px) {
+  .under { max-width: 36ch }
+  .wall::after, .person img { left: 70% }
+  .line { max-width: 19em }
+  .roles [role="tablist"] { column-gap: 16px }
+  .roles [role="tab"] { font-size: 15px }
+}
+@media (max-width: 767px) {
+  .scene { display: block; min-height: 0; padding: 92px var(--pad) 60px }
+  .wall { background-size: 260% 100% }
+  .wall::after { left: 50%; top: 376px; width: 440px; height: 420px }
+  .person img { left: 50%; top: 152px; height: 425px }
+  .foot { padding-top: 318px }
+  .words h3 { font-size: 20cqw; line-height: 1.14 }
+  .role { display: block; margin-top: 8px; font: 700 21px/1.25 var(--font-display); letter-spacing: -0.03em }
+  .line { max-width: none; min-height: 5.52em; margin-top: 6px; font-size: 18px; text-wrap: pretty }
+  /* Five plain bars to tap. The role already stands under the name. */
+  .roles { margin-top: 10px; padding-right: 48px }
+  .roles [role="tablist"] { column-gap: 8px }
+  .roles [role="tab"] { min-height: 44px; padding: 0 }
+  .roles [role="tab"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .roles [role="tab"]::before, .roles [role="tab"]::after { top: 21px }
+  .play { top: 0; bottom: auto }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section *, .section *::after { animation: none !important; transition: none !important }
+  .play { display: none }
+}

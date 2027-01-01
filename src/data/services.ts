@@ -3,8 +3,6 @@ import { Service } from '../types'
 export const services: Service[] = [
   {
     "id": "mobile-dev",
-    "number": "01",
-    "icon": "📱",
     "name": "Mobile Apps",
     "tagline": "Android and iOS apps, designed and built to ship.",
     "desc": "We use Flutter and React Native to build iOS and Android apps from one shared codebase, keeping development fast and the app native-feeling.",
@@ -39,8 +37,6 @@ export const services: Service[] = [
   },
   {
     "id": "web-apps",
-    "number": "02",
-    "icon": "📊",
     "name": "Web Apps",
     "tagline": "Dashboards, portals and tools your team runs on.",
     "desc": "We build responsive web apps with Next.js and React, with a clean architecture your own team can take over and extend.",
@@ -68,8 +64,6 @@ export const services: Service[] = [
   },
   {
     "id": "web-dev",
-    "number": "03",
-    "icon": "🌐",
     "name": "Websites",
     "tagline": "Fast, clear sites that bring in enquiries.",
     "desc": "We build responsive websites with Next.js and React, set up for quick loading, accessibility and search. That covers company sites, online stores, portfolios and 3D websites.",
@@ -92,7 +86,7 @@ export const services: Service[] = [
         "result": "Live"
       },
       {
-        "name": "A portfolio as sharp as his edits",
+        "name": "N. Madhu Kumar",
         "badge": "Portfolio",
         "desc": "Portfolio for video editor N. Madhu Kumar.",
         "result": "Built on 54 real videos"
@@ -114,8 +108,6 @@ export const services: Service[] = [
   },
   {
     "id": "custom-software",
-    "number": "04",
-    "icon": "🧩",
     "name": "Custom Software",
     "tagline": "Built around how you work.",
     "desc": "Desktop and business software made for a specific job, including offline use.",
@@ -147,8 +139,6 @@ export const services: Service[] = [
   },
   {
     "id": "ai-automation",
-    "number": "05",
-    "icon": "🤖",
     "name": "AI Integration",
     "tagline": "AI assistants, document search and automation inside your product.",
     "desc": "We add custom LLM-powered agents, semantic search and automated pipelines to your existing platform, so your team spends less time on repetitive work.",
@@ -175,8 +165,6 @@ export const services: Service[] = [
   },
   {
     "id": "ui-ux-design",
-    "number": "06",
-    "icon": "🎨",
     "name": "UI/UX Design",
     "tagline": "Every screen designed first.",
     "desc": "We map detailed user journeys and build Figma design systems that carry straight over into code. You approve each screen before development starts.",
@@ -210,8 +198,6 @@ export const services: Service[] = [
   },
   {
     "id": "3d-modelling",
-    "number": "07",
-    "icon": "🧊",
     "name": "3D Modelling",
     "tagline": "Products you can turn in 3D.",
     "desc": "We build 3D models from your 2D drawings and share them as a link anyone can turn, measure and cut open.",
@@ -241,8 +227,6 @@ export const services: Service[] = [
   },
   {
     "id": "cloud-devops",
-    "number": "08",
-    "icon": "☁️",
     "name": "Cloud & Infrastructure",
     "tagline": "Hosting, backups and monitoring that grow with you.",
     "desc": "We set up Dockerized applications, Kubernetes, secure databases and automated CI/CD pipelines, so updates go out smoothly.",
@@ -269,8 +253,6 @@ export const services: Service[] = [
   },
   {
     "id": "marketing",
-    "number": "09",
-    "icon": "📣",
     "name": "Marketing & Growth",
     "tagline": "Video, social, paid ads, SEO and brand.",
     "desc": "We bring your marketing, technical SEO and brand positioning together to build steady lead generation.",

@@ -1,29 +1,18 @@
-import dynamic from 'next/dynamic'
-import { CHAPTER_IDS } from '@/lib/constants'
-import Hero from '@/components/sections/Hero'
+import { CHAPTERS } from '@/lib/constants'
+import Hero from '@/components/sections/hero'
+import { Process, Quote, Services, Team, WhoWeAre, Work } from '@/components/sections/HomeSections'
+import Footer from '@/components/layout/Footer'
 import SectionDivider from '@/components/ui/SectionDivider'
 import ChapterDots from '@/components/layout/ChapterDots'
 import HashScroll from '@/components/layout/HashScroll'
 
-// Server-rendered on purpose: search engines need this content in the HTML, and
-// anchor links (#work, #cta) need real section heights to land in the right
-// place. dynamic() still splits each section into its own chunk.
-const WhoWeAre = dynamic(() => import('@/components/sections/WhoWeAre'))
-const Services = dynamic(() => import('@/components/sections/Services'))
-const Work = dynamic(() => import('@/components/sections/Work'))
-const Team = dynamic(() => import('@/components/sections/Team'))
-const Process = dynamic(() => import('@/components/sections/Process'))
-const Pricing = dynamic(() => import('@/components/sections/Pricing'))
-const CTA = dynamic(() => import('@/components/sections/CTA'))
-const Footer = dynamic(() => import('@/components/layout/Footer'))
-
 export default function Home() {
   return (
-    <main className="relative min-h-screen bg-bg text-[--text-primary] overflow-x-hidden">
+    <main className="relative min-h-screen bg-bg text-(--text-primary) overflow-x-clip">
       <HashScroll />
 
       {/* Chapter Vertical Dots */}
-      <ChapterDots chapterIds={CHAPTER_IDS} />
+      <ChapterDots chapters={CHAPTERS} />
 
       {/* Chapter 1: Hero */}
       <Hero />
@@ -66,17 +55,8 @@ export default function Home() {
 
       <SectionDivider />
 
-      {/* Chapter 7: Pricing */}
-      <div id="pricing">
-        <Pricing />
-      </div>
-
-      <SectionDivider />
-
-      {/* Chapter 8: CTA */}
-      <div id="cta">
-        <CTA />
-      </div>
+      {/* Chapters 7 and 8: Pricing and the contact form (#pricing and #cta are inside) */}
+      <Quote pricing />
 
       {/* Footer */}
       <Footer />

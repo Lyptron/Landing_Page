@@ -25,7 +25,7 @@ export default function FinanceCharts({ data, emptyLabel }: { data: Slice[]; emp
           contentStyle={tooltipContentStyle(theme)}
           labelStyle={tooltipLabelStyle(theme)}
           itemStyle={tooltipItemStyle(theme)}
-          formatter={(v: any) => `₹${Number(v).toLocaleString('en-IN')}`}
+          formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`}
         />
         <Legend
           verticalAlign="bottom"

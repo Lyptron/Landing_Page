@@ -179,7 +179,8 @@ export function createTumbler(canvas: HTMLCanvasElement, still: boolean): Tumble
     if (size.x !== width || size.y !== height) {
       renderer.setSize(width, height, false)
       camera.aspect = width / height
-      camera.position.z = width < height * 1.1 ? 12.5 : 9.8
+      // step back further on tall, narrow canvases so the saucer is not cut off
+      camera.position.z = width < height * 1.1 ? Math.max(12.5, 8 / camera.aspect) : 9.8
       camera.updateProjectionMatrix()
     }
     if (mode === 'idle') turnY += 0.0035

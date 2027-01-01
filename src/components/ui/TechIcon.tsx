@@ -1,24 +1,19 @@
-import React from 'react'
-
 interface TechIconProps {
   name: string
   className?: string
   size?: number
-  showLabel?: boolean
-  labelClassName?: string
 }
 
 /**
- * Normalizes tech name strings (e.g. "Next.js 15" -> "nextjs", "Supabase (Postgres + RLS)" -> "supabase")
+ * Normalizes tech name strings (e.g. "Next.js 15" -> "nextjs", "Node.js" -> "nodejs")
  */
-export function normalizeTechName(name: string): string {
+function normalizeTechName(name: string): string {
   const clean = name.toLowerCase().trim()
   if (clean.includes('next')) return 'nextjs'
   if (clean.includes('react native')) return 'react-native'
   if (clean.includes('react')) return 'react'
   if (clean.includes('typescript') || clean === 'ts') return 'typescript'
   if (clean.includes('tailwind')) return 'tailwind'
-  if (clean.includes('supabase')) return 'supabase'
   if (clean.includes('vercel')) return 'vercel'
   if (clean.includes('three')) return 'threejs'
   if (clean.includes('openai') || clean.includes('gpt')) return 'openai'
@@ -26,7 +21,6 @@ export function normalizeTechName(name: string): string {
   if (clean.includes('fastapi')) return 'fastapi'
   if (clean.includes('langchain')) return 'langchain'
   if (clean.includes('postgres')) return 'postgresql'
-  if (clean.includes('redis')) return 'redis'
   if (clean.includes('node')) return 'nodejs'
   if (clean.includes('figma')) return 'figma'
   if (clean.includes('aws')) return 'aws'
@@ -34,19 +28,8 @@ export function normalizeTechName(name: string): string {
   if (clean.includes('kubernetes')) return 'kubernetes'
   if (clean.includes('terraform')) return 'terraform'
   if (clean.includes('expo')) return 'expo'
-  if (clean.includes('graphql')) return 'graphql'
   if (clean.includes('pinecone')) return 'pinecone'
-  if (clean.includes('swift')) return 'swift'
-  if (clean.includes('kotlin')) return 'kotlin'
-  if (clean.includes('firebase')) return 'firebase'
-  if (clean.includes('github')) return 'github'
-  if (clean.includes('datadog')) return 'datadog'
-  if (clean.includes('framer') || clean.includes('motion')) return 'framer'
-  if (clean.includes('gsap')) return 'gsap'
   if (clean.includes('seo') || clean.includes('semrush') || clean.includes('ahrefs')) return 'seo'
-  if (clean.includes('notion')) return 'notion'
-  if (clean.includes('google')) return 'google'
-  if (clean.includes('fly.io') || clean.includes('fly')) return 'flyio'
   return clean
 }
 
@@ -54,8 +37,6 @@ export default function TechIcon({
   name,
   className = '',
   size = 16,
-  showLabel = false,
-  labelClassName = '',
 }: TechIconProps) {
   const key = normalizeTechName(name)
 
@@ -180,28 +161,6 @@ export default function TechIcon({
               clipRule="evenodd"
               d="M27 0c-7.2 0-11.7 3.6-13.5 10.8 2.7-3.6 5.85-4.95 9.45-4.05 2.054.513 3.522 2.004 5.147 3.653C30.744 13.09 33.808 16.2 40.5 16.2c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C36.756 3.11 33.692 0 27 0zM13.5 16.2C6.3 16.2 1.8 19.8 0 27c2.7-3.6 5.85-4.95 9.45-4.05 2.054.514 3.522 2.004 5.147 3.653C17.244 29.29 20.308 32.4 27 32.4c7.2 0 11.7-3.6 13.5-10.8-2.7 3.6-5.85 4.95-9.45 4.05-2.054-.513-3.522-2.004-5.147-3.653C23.256 19.31 20.192 16.2 13.5 16.2z"
               fill="#38BDF8"
-            />
-          </svg>
-        )
-
-      case 'supabase':
-        return (
-          <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className={className}
-            aria-hidden="true"
-          >
-            <path
-              d="M12.1386 2.3838C12.3392 2.1158 12.7663 2.22272 12.8093 2.55171L14.2818 13.8213C14.3312 14.1998 13.9877 14.4984 13.6231 14.3941L4.85199 11.8841C4.52488 11.7905 4.41775 11.3636 4.68536 11.1629L12.1386 2.3838Z"
-              fill="#3ECF8E"
-            />
-            <path
-              d="M11.8614 21.6162C11.6608 21.8842 11.2337 21.7773 11.1907 21.4483L9.71822 10.1787C9.66879 9.80016 10.0123 9.50156 10.3769 9.60589L19.148 12.1159C19.4751 12.2095 19.5822 12.6364 19.3146 12.8371L11.8614 21.6162Z"
-              fill="#3ECF8E"
             />
           </svg>
         )
@@ -373,27 +332,6 @@ export default function TechIcon({
           </svg>
         )
 
-      case 'redis':
-        return (
-          <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className={className}
-            aria-hidden="true"
-          >
-            <path
-              d="M21.5 8.5L12 3 2.5 8.5 12 14l9.5-5.5zM2.5 15.5L12 21l9.5-5.5M2.5 12L12 17.5l9.5-5.5"
-              stroke="#DC382D"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )
-
       case 'nodejs':
         return (
           <svg
@@ -504,31 +442,6 @@ export default function TechIcon({
           </svg>
         )
 
-      case 'graphql':
-        return (
-          <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className={className}
-            aria-hidden="true"
-          >
-            <path
-              d="M12 2l8.66 5v10L12 22l-8.66-5V7L12 2z"
-              stroke="#E10098"
-              strokeWidth="1.8"
-            />
-            <circle cx="12" cy="2" r="2" fill="#E10098" />
-            <circle cx="20.66" cy="7" r="2" fill="#E10098" />
-            <circle cx="20.66" cy="17" r="2" fill="#E10098" />
-            <circle cx="12" cy="22" r="2" fill="#E10098" />
-            <circle cx="3.34" cy="17" r="2" fill="#E10098" />
-            <circle cx="3.34" cy="7" r="2" fill="#E10098" />
-          </svg>
-        )
-
       case 'expo':
         return (
           <svg
@@ -564,22 +477,6 @@ export default function TechIcon({
           </svg>
         )
 
-      case 'framer':
-      case 'gsap':
-        return (
-          <svg
-            width={size}
-            height={size}
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-            className={className}
-            aria-hidden="true"
-          >
-            <path d="M4 0h16v8h-8zM4 8h8l8 8H4zM4 16h8v8z" />
-          </svg>
-        )
-
       case 'seo':
         return (
           <svg
@@ -610,17 +507,6 @@ export default function TechIcon({
           />
         )
     }
-  }
-
-  if (showLabel) {
-    return (
-      <span className="inline-flex items-center gap-1.5 align-middle">
-        {renderIcon()}
-        <span className={labelClassName || 'font-mono text-[11px] text-white/60'}>
-          {name}
-        </span>
-      </span>
-    )
   }
 
   return renderIcon()

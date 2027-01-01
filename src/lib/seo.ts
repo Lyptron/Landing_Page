@@ -41,3 +41,21 @@ export function breadcrumbJsonLd(name: string, path: string) {
     ],
   }
 }
+
+export function serviceJsonLd({ name, description, path, areaServed = 'Worldwide' }: { name: string; description: string; path: string; areaServed?: string }) {
+  return {
+    '@type': 'Service',
+    name,
+    provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
+    areaServed,
+    description,
+    url: `${SITE_URL}${path}`,
+  }
+}
+
+export function faqJsonLd(faqs: { q: string; a: string }[]) {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  }
+}

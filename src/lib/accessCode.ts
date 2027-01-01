@@ -39,12 +39,6 @@ export function newAccessCode(): string {
 }
 
 /**
- * Normalize a user-typed code (custom code entered by admin, or the
- * client's login input). Uppercase, strip everything not in the
- * alphabet, cap length. Preserves nothing decorative — the client
- * login flow does the same thing before comparing.
- */
-/**
  * Codes are stored either as generated (`K7QP-R9XM`) or without the dash (when
  * an admin typed or edited one), and people type them both ways. Returns the
  * spellings worth trying at login, exactly-as-typed first.
@@ -55,9 +49,19 @@ export function accessCodeVariants(input: string): string[] {
   return [...new Set([typed, plain, `${plain.slice(0, 4)}-${plain.slice(4)}`])].filter((c) => c.length > 1)
 }
 
+/**
+ * Cleans a code as an admin types it. Every field that takes one must show the
+ * cleaned value: clients log in with what the admin saw.
+ */
 export function normalizeAccessCode(input: string): string {
   return input
     .toUpperCase()
     .replace(new RegExp(`[^${ALPHABET}]`, 'g'), '')
     .slice(0, 24)
+}
+
+/** Why a hand-typed code can't be used. Null when it can, or when it is empty and a random one will be made. */
+export function accessCodeProblem(input: string): string | null {
+  const { length } = normalizeAccessCode(input)
+  return length && length < CODE_BYTES ? `Use at least ${CODE_BYTES} letters and numbers, or leave it empty for a random code.` : null
 }

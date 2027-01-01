@@ -1,16 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-// Shared detector so non-hook code (LenisProvider, LivePreviewFrame) can use
-// the exact same criteria. A device counts as low-perf when it's small,
-// touch-only, short on CPU/memory, or the user prefers reduced motion.
+// A device counts as low-perf when it's small, touch-only, short on CPU/memory, or the user prefers reduced motion.
 //
 // The memory/core thresholds are deliberately generous (≤4 rather than ≤2):
 // a 4GB-RAM laptop with a dual/quad-core CPU and integrated graphics cannot
-// composite live iframes + JS smooth-scroll + large blur layers at 60fps.
+// draw the 3D scenes and large blur layers at 60fps.
 // navigator.deviceMemory / hardwareConcurrency only exist on Chromium —
 // missing values are treated as "fine".
-export function isLowPerfDevice(): boolean {
+function isLowPerfDevice(): boolean {
   if (typeof window === 'undefined') return false
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -25,7 +23,7 @@ export function isLowPerfDevice(): boolean {
 }
 
 // Hook wrapper — components use this to skip expensive effects (Three.js
-// canvases, heavy blur filters, infinite animations, live iframe embeds)
+// canvases, heavy blur filters, infinite animations)
 // on old phones, slow tablets, and low-spec laptops.
 export function useLowPerfMode() {
   const [low, setLow] = useState(false)

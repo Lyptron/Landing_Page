@@ -5,18 +5,18 @@ import { scrollToSection } from '@/lib/scrollToSection'
 import { useChapterProgress } from '@/hooks/useChapterProgress'
 
 interface ChapterDotsProps {
-  chapterIds: readonly { readonly id: string; readonly name: string }[]
+  chapters: readonly { readonly id: string; readonly name: string }[]
 }
 
-export default function ChapterDots({ chapterIds }: ChapterDotsProps) {
+export default function ChapterDots({ chapters }: ChapterDotsProps) {
   const { setCursorState } = useCursor()
   // Stable identity, or the observers get rebuilt on every render.
-  const chapterIdsArray = useMemo(() => chapterIds.map((c) => c.id), [chapterIds])
-  const activeChapter = useChapterProgress(chapterIdsArray)
+  const chapterIds = useMemo(() => chapters.map((c) => c.id), [chapters])
+  const activeChapter = useChapterProgress(chapterIds)
 
   return (
-    <div className="fixed right-2 top-1/2 -translate-y-1/2 z-100 hidden md:flex flex-col gap-4 pointer-events-auto">
-      {chapterIds.map((chapter) => {
+    <div className="fixed right-2 top-1/2 -translate-y-1/2 z-35 hidden md:flex flex-col gap-4 pointer-events-auto">
+      {chapters.map((chapter) => {
         const isActive = activeChapter === chapter.id
         return (
           <button
@@ -28,7 +28,7 @@ export default function ChapterDots({ chapterIds }: ChapterDotsProps) {
             aria-label={`Scroll to ${chapter.name}`}
           >
             {/* Tooltip on the left of the dot */}
-            <span className="absolute right-8 py-1 px-2.5 rounded bg-surface border border-white/10 text-[9px] font-mono text-[--text-secondary] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap uppercase tracking-wider">
+            <span className="absolute right-8 py-1 px-2.5 rounded bg-surface border border-white/10 text-[9px] font-mono text-(--text-secondary) opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap uppercase tracking-wider">
               {chapter.name}
             </span>
 

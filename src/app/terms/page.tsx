@@ -1,7 +1,7 @@
 import LegalPageBody from '@/components/sections/LegalPageBody'
 import { pageMetadata } from '@/lib/seo'
 
-const LAST_UPDATED = 'July 2, 2026'
+const LAST_UPDATED = 'December 31, 2026'
 
 export const metadata = pageMetadata({
   title: 'Terms of Service',
@@ -43,7 +43,7 @@ const sections = [
   {
     heading: 'Fees and payment',
     paragraphs: [
-      'Project fees are set out in the applicable proposal or agreement. Unless otherwise agreed, we invoice on a milestone basis — typically 50% at project commencement and 50% upon delivery, or as defined per project.',
+      'Project fees are set out in the applicable proposal or agreement. Unless otherwise agreed, we invoice on a milestone basis — typically in three payments of 30%, 40% and 30%, or as defined per project.',
       'Invoices are due within 14 days of the invoice date unless a different payment schedule has been agreed in writing. Late payments may incur interest at a rate of 1.5% per month on the outstanding balance from the due date.',
       'If a client fails to make payment within 30 days of the due date, we reserve the right to pause or terminate the engagement, withhold deliverables until payment is received, and recover reasonable costs incurred in collecting the overdue amount.',
       'All fees are quoted exclusive of applicable taxes unless stated otherwise. You are responsible for any taxes, duties, or levies imposed by your jurisdiction on the services you receive.',

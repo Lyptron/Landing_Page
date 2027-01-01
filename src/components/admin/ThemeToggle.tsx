@@ -3,7 +3,8 @@ import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Sun, Moon, SunMoon, type LucideIcon } from 'lucide-react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { useThemeMode, type ThemeMode } from '@/hooks/useThemeMode'
+import { useThemeMode } from '@/lib/theme/ThemeProvider'
+import type { ThemeMode } from '@/lib/theme/resolveTheme'
 
 const NEXT_MODE: Record<ThemeMode, ThemeMode> = { auto: 'light', light: 'dark', dark: 'auto' }
 const MODE_ICON: Record<ThemeMode, LucideIcon> = { auto: SunMoon, light: Sun, dark: Moon }

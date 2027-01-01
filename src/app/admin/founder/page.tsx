@@ -5,8 +5,7 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   AlertTriangle, CheckCircle2, XCircle, Clock, ArrowRight, Plus, Trash2,
-  Megaphone, Target, CreditCard, Briefcase, Rocket, Users2, ShieldCheck,
-} from 'lucide-react'
+  Megaphone, Target, CreditCard, Briefcase, Rocket, Users2, ShieldCheck, type LucideIcon } from 'lucide-react'
 import {
   fetchProjects, fetchInvoices, fetchAllPayments, fetchSubscriptions,
   fetchCampaigns, fetchLeads, fetchPendingApprovals, updateApproval,
@@ -14,6 +13,9 @@ import {
 } from '@/lib/db'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { saveFailed } from '@/lib/saveFailed'
+import { isOverdue, isRunning, moneyIn, monthlyCost, monthlyMoney } from '@/lib/money'
+import { daysUntil } from '@/lib/dates'
+import type { ApprovalRow, CampaignRow, InvoiceRow, LeadRow, PaymentRow, ProjectRow, RoadmapItemRow, SubscriptionRow } from '@/lib/dbTypes'
 
 const RevenueChart = dynamic(() => import('./RevenueChart'), {
   ssr: false,
@@ -31,11 +33,6 @@ const ROADMAP_STATUSES = [
   { value: 'done', label: 'Done' },
 ]
 
-function daysUntil(dateStr: string | null) {
-  if (!dateStr) return null
-  return Math.ceil((new Date(dateStr).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-}
-
 function roadmapStatusStyle(status: string) {
   if (status === 'done') return 'bg-(--cp-emerald-soft) text-(--cp-emerald) border-(--cp-emerald-border)'
   if (status === 'in_progress') return 'bg-(--cp-cyan-soft) text-(--cp-cyan) border-(--cp-cyan-border)'
@@ -45,14 +42,14 @@ function roadmapStatusStyle(status: string) {
 const emptyRoadmapForm = { type: 'roadmap', title: '', description: '', status: 'planned', target_quarter: '', department: '' }
 
 export default function FounderHub() {
-  const [projects, setProjects] = useState<any[]>([])
-  const [invoices, setInvoices] = useState<any[]>([])
-  const [payments, setPayments] = useState<any[]>([])
-  const [subscriptions, setSubscriptions] = useState<any[]>([])
-  const [campaigns, setCampaigns] = useState<any[]>([])
-  const [leads, setLeads] = useState<any[]>([])
-  const [approvals, setApprovals] = useState<any[]>([])
-  const [roadmapItems, setRoadmapItems] = useState<any[]>([])
+  const [projects, setProjects] = useState<ProjectRow[]>([])
+  const [invoices, setInvoices] = useState<InvoiceRow[]>([])
+  const [payments, setPayments] = useState<PaymentRow[]>([])
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRow[]>([])
+  const [campaigns, setCampaigns] = useState<CampaignRow[]>([])
+  const [leads, setLeads] = useState<LeadRow[]>([])
+  const [approvals, setApprovals] = useState<ApprovalRow[]>([])
+  const [roadmapItems, setRoadmapItems] = useState<RoadmapItemRow[]>([])
   const [loading, setLoading] = useState(true)
 
   const [roadmapModalOpen, setRoadmapModalOpen] = useState(false)
@@ -78,71 +75,11 @@ export default function FounderHub() {
     load()
   }, [])
 
-  const finances = useMemo(() => {
-    let total = 0
-    let received = 0
-    let outstanding = 0
-
-    payments.forEach((p: any) => {
-      const amt = Number(p.amount) || 0
-      total += amt
-      if (p.status === 'paid') received += amt
-      else outstanding += amt
-    })
-
-    invoices.forEach((inv: any) => {
-      const amt = Number(inv.amount) || 0
-      total += amt
-      if (inv.status === 'Paid') received += amt
-      else outstanding += amt
-    })
-
-    return { total, received, outstanding }
-  }, [payments, invoices])
-
-  const dynamicRevenueData = useMemo(() => {
-    const months: { key: string; name: string }[] = []
-    const now = new Date()
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-      const year = d.getFullYear()
-      const month = String(d.getMonth() + 1).padStart(2, '0')
-      months.push({
-        key: `${year}-${month}`,
-        name: d.toLocaleDateString('en-US', { month: 'short' })
-      })
-    }
-
-    return months.map(({ key, name }) => {
-      let monthlyRevenue = 0
-      invoices.forEach(inv => {
-        if (inv.status === 'Paid') {
-          const dateStr = inv.paid_date || inv.issued_date || inv.created_at
-          if (dateStr && dateStr.startsWith(key)) {
-            monthlyRevenue += Number(inv.amount) || 0
-          }
-        }
-      })
-      payments.forEach(p => {
-        if (p.status === 'paid') {
-          const dateStr = p.paid_at || p.created_at
-          if (dateStr && dateStr.startsWith(key)) {
-            monthlyRevenue += Number(p.amount) || 0
-          }
-        }
-      })
-
-      return {
-        name,
-        revenue: monthlyRevenue,
-      }
-    })
-  }, [invoices, payments])
-
-  const chartData = dynamicRevenueData
+  const finances = useMemo(() => moneyIn(invoices, payments), [payments, invoices])
+  const chartData = useMemo(() => monthlyMoney({ invoices, payments }, 6), [invoices, payments])
 
   // ── Alerts ──
-  const overdueInvoices = useMemo(() => invoices.filter(i => i.status === 'Overdue'), [invoices])
+  const overdueInvoices = useMemo(() => invoices.filter(i => isOverdue(i)), [invoices])
   const atRiskProjects = useMemo(() => projects.filter(p => p.health === 'at-risk' || p.health === 'delayed'), [projects])
   const expiringSubs = useMemo(() => subscriptions.filter(s => {
     const d = daysUntil(s.renewal_date)
@@ -150,26 +87,25 @@ export default function FounderHub() {
   }), [subscriptions])
 
   const alerts = useMemo(() => {
-    const items: { icon: any; text: string; tone: string }[] = []
+    const items: { icon: LucideIcon; text: string; tone: string }[] = []
     overdueInvoices.forEach(i => items.push({ icon: AlertTriangle, tone: 'text-(--cp-red)', text: `Invoice ${i.invoice_number || i.id?.slice(0, 8)} for ${i.client_name} is overdue (₹${(i.amount || 0).toLocaleString('en-IN')})` }))
     atRiskProjects.forEach(p => items.push({ icon: AlertTriangle, tone: 'text-(--cp-amber)', text: `Project "${p.name}" is ${p.health === 'delayed' ? 'delayed' : 'at risk'}` }))
-    expiringSubs.forEach(s => items.push({ icon: Clock, tone: 'text-(--cp-cyan)', text: `${s.name} renews in ${daysUntil(s.renewal_date)}d (₹${Number(s.monthly_cost || 0).toLocaleString('en-IN')}/mo)` }))
+    expiringSubs.forEach(s => items.push({ icon: Clock, tone: 'text-(--cp-cyan)', text: `${s.name} renews in ${daysUntil(s.renewal_date)}d (₹${Math.round(monthlyCost(s)).toLocaleString('en-IN')}/mo)` }))
     return items
   }, [overdueInvoices, atRiskProjects, expiringSubs])
 
   // ── Department performance ──
   const onTrackCount = projects.filter(p => p.health === 'on-track' || !p.health).length
   const activeCampaigns = campaigns.filter(c => c.status === 'active').length
-  // CRM pipeline migrated 'Won' → 'Converted' (see Phase B in
-   // supabase-schema.sql). Match both for backwards compatibility
+  // CRM pipeline migrated 'Won' → 'Converted' in the
+  // database. Match both for backwards compatibility
   // until any pre-migration rows have aged out.
   const wonLeads = leads.filter(l => l.stage === 'Converted' || l.stage === 'Won').length
 
   // ── Subscription snapshot ──
   const subTotals = useMemo(() => {
-    const active = subscriptions.filter(s => s.status === 'active' || s.status === 'expiring')
     return {
-      monthly: active.reduce((acc, s) => acc + (Number(s.monthly_cost) || 0), 0),
+      monthly: Math.round(subscriptions.filter(isRunning).reduce((acc, s) => acc + monthlyCost(s), 0)),
       renewalsSoon: expiringSubs.length,
     }
   }, [subscriptions, expiringSubs])
@@ -211,7 +147,7 @@ export default function FounderHub() {
     setRoadmapModalOpen(false)
   }
 
-  async function cycleRoadmapStatus(item: any) {
+  async function cycleRoadmapStatus(item: RoadmapItemRow) {
     const next = item.status === 'planned' ? 'in_progress' : item.status === 'in_progress' ? 'done' : 'planned'
     setRoadmapItems(roadmapItems.map(r => r.id === item.id ? { ...r, status: next } : r))
     const { error } = await updateRoadmapItem(item.id, { status: next })

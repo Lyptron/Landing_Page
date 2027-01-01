@@ -1,5 +1,5 @@
-const ADMIN_HOST = 'admin.lyptron.com'
-const CLIENT_HOST = 'client.lyptron.com'
+export const ADMIN_HOST = 'admin.lyptron.com'
+export const CLIENT_HOST = 'client.lyptron.com'
 
 /**
  * usePathname() reflects the browser-visible URL, which on admin.lyptron.com /
@@ -19,4 +19,10 @@ export function toLogicalPathname(pathname: string | null | undefined): string {
     return p === '/' ? '/client' : `/client${p}`
   }
   return p
+}
+
+/** True in the admin and client portals, which leave out the public site's nav, chat button and analytics. */
+export function isPortalPath(pathname: string | null | undefined): boolean {
+  const path = toLogicalPathname(pathname)
+  return path.startsWith('/admin') || path.startsWith('/client')
 }

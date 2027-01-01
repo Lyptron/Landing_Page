@@ -4,7 +4,9 @@ import { CheckCircle2, Plus, Trash2 } from 'lucide-react'
 import { insertMilestone, updateMilestone, deleteMilestone } from '@/lib/db'
 import Modal, { ModalInput } from '@/components/ui/Modal'
 import { useProject } from '@/lib/AdminProjectContext'
+import type { MilestoneRow } from '@/lib/dbTypes'
 import { saveFailed } from '@/lib/saveFailed'
+import { optimistic } from '@/lib/optimistic'
 
 export default function ProjectTimelinePage() {
   const { projectId, milestones, setMilestones } = useProject()
@@ -23,6 +25,22 @@ export default function ProjectTimelinePage() {
     setModalOpen(false)
   }
 
+  async function toggleStatus(m: MilestoneRow) {
+    const status = m.status === 'completed' ? 'upcoming' : 'completed'
+    await optimistic(
+      setMilestones,
+      prev => prev.map(x => x.id === m.id ? { ...x, status } : x),
+      () => updateMilestone(m.id, { status }),
+      'change this milestone',
+    )
+  }
+
+  async function handleDelete(id: string) {
+    const { error } = await deleteMilestone(id)
+    if (saveFailed(error, 'delete this milestone')) return
+    setMilestones(prev => prev.filter(x => x.id !== id))
+  }
+
   return (
     <div className="cp-card p-5">
       <div className="flex items-center justify-between mb-4">
@@ -34,18 +52,14 @@ export default function ProjectTimelinePage() {
           <div key={m.id} className="flex items-center justify-between p-3 rounded-xl bg-(--cp-bg-soft) border border-(--cp-border-soft)">
             <div className="flex items-center gap-2.5">
               <button
-                onClick={async () => {
-                  const ns = m.status === 'completed' ? 'upcoming' : 'completed'
-                  setMilestones(milestones.map(x => x.id === m.id ? { ...x, status: ns } : x))
-                  await updateMilestone(m.id, { status: ns })
-                }}
+                onClick={() => toggleStatus(m)}
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors cursor-pointer ${m.status === 'completed' ? 'border-(--cp-emerald) bg-(--cp-emerald-soft)' : 'border-(--cp-border-strong) hover:border-(--cp-text-muted)'}`}
               >
                 {m.status === 'completed' && <CheckCircle2 className="w-3 h-3 text-(--cp-emerald)" />}
               </button>
               <span className={`text-[13px] ${m.status === 'completed' ? 'text-(--cp-text-faint) line-through' : 'text-(--cp-text)'}`}>{m.name || m.title}</span>
             </div>
-            <button onClick={async () => { await deleteMilestone(m.id); setMilestones(milestones.filter(x => x.id !== m.id)) }} className="p-1.5 text-(--cp-text-faint) hover:text-(--cp-red) transition-colors cursor-pointer">
+            <button onClick={() => handleDelete(m.id)} aria-label="Delete milestone" className="p-1.5 text-(--cp-text-faint) hover:text-(--cp-red) transition-colors cursor-pointer">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>

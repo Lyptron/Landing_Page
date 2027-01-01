@@ -1,0 +1,209 @@
+/* Pricing and the contact form share one paper quote: services go on the front, the form is on the back.
+   Everything on the paper is sized in em from its container's width, so the sheet scales as one piece. */
+.section {
+  --pad: 24px;
+  --top: 72px;
+  --ink: #1b1a17;
+  --ivory: #F5F2EB;
+  --dot: #2985ff;
+  --logo: url('/images/logo-black.png');
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  display: grid;
+  padding: var(--top) var(--pad) 72px;
+  background: #050505;
+  color: var(--ivory);
+  font: 400 16px/1.6 var(--font-body);
+  color-scheme: dark;
+}
+.section button { cursor: pointer; text-align: left }
+.section button:disabled { cursor: default }
+.section :focus-visible { outline: 2px solid #D6B370; outline-offset: 6px; border-radius: 4px }
+.section h2 { font: 700 clamp(38px, 5vw, 72px)/1 var(--font-display); letter-spacing: -0.04em; text-wrap: balance }
+.section h2:focus { outline: 0 }
+.section .choose h2 { font-size: clamp(38px, 4.15vw, 60px) }
+.lead { font-size: 19px; line-height: 1.55; color: #F5F2EBcc; max-width: 40ch; margin-top: 28px; text-wrap: pretty; overflow-wrap: anywhere }
+
+/* Empty boxes that carry the page's #pricing and #cta links, placed so each heading lands below the menu. */
+.pricingAnchor, .formAnchor { grid-column: 1; pointer-events: none }
+.pricingAnchor { grid-row: 1 / 3; margin-top: calc(-1 * var(--top)) }
+.formAnchor { grid-row: 3 / 5; margin-top: 16px }
+
+/* Ticking services */
+.services { margin-top: 56px; min-width: 0 }
+.services legend { font: 700 22px/1.3 var(--font-display); letter-spacing: -0.02em; margin-bottom: 18px }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px }
+.option { display: flex; align-items: center; gap: 12px; min-height: 48px; width: 100%; font: 500 16px/1.2 var(--font-display); letter-spacing: -0.01em; color: #F5F2EBcc; transition: color 0.2s }
+.option i { width: 20px; height: 20px; flex: none; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #F5F2EB80; display: grid; place-items: center; transition: background 0.2s, box-shadow 0.2s }
+.option svg { width: 14px; height: 14px; fill: none; stroke: #0b0a08; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 0.3s }
+.option[aria-pressed=true] { color: #fff }
+.option[aria-pressed=true] i { background: var(--ivory); box-shadow: none }
+.option[aria-pressed=true] svg { stroke-dashoffset: 0 }
+@media (hover:hover) {
+  .option:not(:disabled):hover { color: #fff }
+  .option:not(:disabled, [aria-pressed=true]):hover i { box-shadow: inset 0 0 0 1.5px var(--ivory) }
+}
+.flying { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; transform-origin: 0 0; font: 500 18px/1.2 var(--font-display); white-space: nowrap }
+.go { display: inline-block; margin-top: 44px; font: 500 17px/1 var(--font-display); color: #0b0a08; background: var(--ivory); border-radius: 99px; padding: 18px 28px; transition: background 0.2s, scale 0.15s }
+.go:hover { background: #fff }
+.go:active { scale: 0.98 }
+
+/* What happens next */
+.talk { scroll-margin-top: 88px }
+.steps { margin-top: 52px; display: grid; gap: 28px }
+.steps li { display: grid; grid-template-columns: 44px 1fr; align-items: baseline; font: 700 23px/1.3 var(--font-display); letter-spacing: -0.025em }
+.steps i { font-style: normal; font-weight: 500; color: #F5F2EB99; font-variant-numeric: tabular-nums }
+.steps span { display: block; font: 400 17px/1.5 var(--font-body); letter-spacing: 0; color: #F5F2EBb8; margin-top: 2px }
+.note { margin-top: 44px; color: #F5F2EBb8 }
+.note a, .change { color: var(--ivory); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #F5F2EB73; white-space: nowrap }
+.change { display: block; padding: 12px 0 }
+@media (hover:hover) { .note a:hover, .change:hover { text-decoration-color: currentColor } }
+.talk .services { margin-top: 20px }
+
+/* The paper */
+.face { container-type: inline-size }
+.paper {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 1.86;
+  padding: 2.6em 2.2em 2.2em;
+  font-size: 3.7cqw;
+  color: var(--ink);
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, transparent 49.7%, #0000000f 49.95%, #ffffff8c 50.15%, transparent 51.2%),
+    linear-gradient(172deg, transparent 50%, #00000012),
+    radial-gradient(120% 80% at 18% 0, #fffdf8, #f3efe6 55%, #e6e0d3);
+}
+/* The logo, very faint, in the paper itself */
+.paper::before { content: ""; position: absolute; z-index: -1; width: 31em; aspect-ratio: 472 / 580; right: -7.5em; top: 11em; background: var(--logo) 0 0 / 100% 100% no-repeat; opacity: 0.04; pointer-events: none }
+/* Paper grain */
+.paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E") }
+.top { display: flex; justify-content: space-between; align-items: center }
+.brand { display: flex; align-items: center; gap: 0.65em; font: 700 1.7em/1 var(--font-display); letter-spacing: 0.03em }
+.brand::before { content: ""; height: 2.05em; aspect-ratio: 472 / 580; background: var(--logo) 0 0 / 100% 100% no-repeat }
+.brand b { color: var(--dot) }
+.side { font: 500 1.05em/1 var(--font-display); color: #1b1a17b3 }
+.who { margin-top: 1.1em; font: 700 2.7em/1.1 var(--font-display); letter-spacing: -0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.08em }
+.blank { color: #1b1a1773 }
+
+/* Main lines end in a dot, like the lines in the logo */
+.lines, .for { position: relative }
+.lines::before, .for::after { content: ""; position: absolute; right: 0; border-radius: 50%; background: var(--dot) }
+.lines::before { top: -0.45em; width: 0.76em; height: 0.76em }
+.for::after { bottom: -0.37em; width: 0.585em; height: 0.585em }
+
+.lines { flex: 1; min-height: 0; margin-top: 1.4em; border-top: 0.14em solid var(--ink); padding-top: 0.5em }
+.line { display: grid; grid-template-columns: 1fr auto; gap: 0 1.5em; padding: 0.62em 0; border-bottom: 1px solid #1b1a1724 }
+.line b { font: 700 1.22em/1.3 var(--font-display); letter-spacing: -0.015em }
+.line i { font: 500 1em/1.6 var(--font-display); color: #1b1a17c4 }
+.line p { grid-column: 1 / -1; line-height: 1.45; color: #1b1a17b8 }
+.preview { opacity: 0.36 }
+.added { animation: write 0.65s cubic-bezier(0.4, 0, 0.2, 1) backwards }
+.many { padding-top: 0.2em }
+.many .line { padding: 0.2em 0 }
+.many .line p { display: none }
+@keyframes write { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+.none { font-size: 1.15em; color: #1b1a17a6; padding-top: 0.6em }
+.terms { display: grid; grid-template-columns: auto 1fr; gap: 0.45em 0.8em; line-height: 1.4; border-top: 0.14em solid var(--ink); padding-top: 1em }
+.terms dt { font: 500 1em/1.4 var(--font-display); color: #1b1a17b3 }
+.terms dd { text-align: right; font-weight: 500 }
+.terms .price { font: 700 1.15em/1.2 var(--font-display); letter-spacing: -0.02em; color: var(--ink) }
+.stamp {
+  position: absolute;
+  right: 1.7em;
+  bottom: 8.4em;
+  font: 700 1.75em/1.05 var(--font-display);
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: #7d4f12;
+  border: 0.13em solid;
+  border-radius: 0.28em;
+  padding: 0.4em 0.6em 0.45em;
+  transform: rotate(-9deg);
+  opacity: 0.84;
+  mix-blend-mode: multiply;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.9'/%3E%3C/filter%3E%3Crect width='200' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Lands once the sheet has turned back to the front */
+  animation: stamp 0.38s 0.95s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+.stamp small { display: block; font: 500 0.56em/1.2 var(--font-display); margin-top: 0.25em }
+@keyframes stamp { from { transform: rotate(-15deg) scale(1.9); opacity: 0 } 60% { opacity: 0.9 } }
+
+/* The form, on the back */
+.back .paper { aspect-ratio: auto; min-height: 47em }
+.for { margin-top: 1.25em; padding-bottom: 1em; border-bottom: 0.14em solid var(--ink); font: 700 1.3em/1.3 var(--font-display); letter-spacing: -0.02em }
+.form { flex: 1; display: flex; flex-direction: column; gap: 1.55em; margin-top: 1.7em; position: relative; z-index: 1 }
+.form:has(.error) { gap: 1em; margin-top: 1.3em }
+.field label { display: block; font: 500 1.05em/1.3 var(--font-display); color: #1b1a17c4 }
+/* At least 16px, or iPhones zoom in on the field */
+.field input, .field textarea { display: block; width: 100%; background: none; border: 0; border-bottom: 1px solid #1b1a1773; border-radius: 0; padding: 0.25em 0 0.35em; font: 500 max(16px, 1.5em)/1.35 var(--font-display); letter-spacing: -0.02em; color: var(--ink); caret-color: var(--ink); resize: none; color-scheme: light; transition: border-color 0.2s, box-shadow 0.2s }
+.field textarea { height: calc(2.7em + 0.6em + 1px); background: linear-gradient(#1b1a1740, #1b1a1740) 0 calc(1.35em + 0.32em) / 100% 1px no-repeat }
+.section .field :is(input, textarea):focus { outline: 0; border-radius: 0; border-color: var(--ink); box-shadow: 0 1px var(--ink) }
+.field:focus-within label { color: var(--ink) }
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s }
+.field [aria-invalid=true] { border-color: #a3260f }
+.error { font: 500 1em/1.4 var(--font-display); color: #a3260f; margin-top: 0.35em }
+.error a { text-decoration: underline; text-underline-offset: 2px }
+.section .send { margin-top: auto; width: 100%; text-align: center; background: var(--ink); color: #F8F5EE; border-radius: 99px; font: 500 max(16px, 1.25em)/1 var(--font-display); padding: 1.15em; transition: background 0.2s, scale 0.15s }
+.send:hover { background: #000 }
+.send:active { scale: 0.985 }
+.send:disabled { opacity: 0.7 }
+.section .paper :focus-visible { outline-color: #7d4f12; outline-offset: 3px }
+.section .send:focus-visible { border-radius: 99px }
+
+/* Phones and tablets: two separate sheets, in reading order */
+@media (max-width:1023px) {
+  .stage, .lift, .rotor { display: contents }
+  .under { display: none }
+  .choose { grid-area: 1 / 1 }
+  .front { grid-area: 2 / 1; margin-top: 64px; transform: rotate(1.2deg) }
+  .talk { grid-area: 3 / 1; margin-top: 104px }
+  .back { grid-area: 4 / 1; margin-top: 56px }
+  .face { width: 100%; max-width: 480px; filter: drop-shadow(0 24px 30px #000) }
+  .sent .back { display: none }
+  .sent .front { grid-row: 4; margin-top: 56px }
+  .formOnly .talk { margin-top: 0 }
+  .formOnly:not(.sent) .front { display: none }
+}
+@media (min-width:600px) and (max-width:1023px) {
+  .options { grid-template-columns: repeat(3, 1fr) }
+  .paper { font-size: 2.85cqw; aspect-ratio: 1 / 1.36 }
+}
+@media (min-width:768px) {
+  .section { --pad: 48px; --top: 128px; padding-bottom: 128px }
+}
+/* Side by side: the sheet stays in view and turns over when the form is reached */
+@media (min-width:1024px) {
+  .section { --pad: 64px; --top: clamp(100px, 14vh, 128px); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 48px }
+  .pricingAnchor { grid-row: 1 }
+  .formAnchor { grid-row: 2; margin-top: 72px }
+  .choose { grid-area: 1 / 1; min-height: calc(100vh - 100px) }
+  .talk { grid-area: 2 / 1; padding-top: 200px; min-height: calc(100vh + 60px) }
+  .formOnly .talk { grid-row: 1 / 3; padding-top: 0; min-height: 0 }
+  .stage { grid-area: 1 / 2 / 3 / 3; position: sticky; top: 104px; align-self: start; justify-self: end; width: min(100%, max(380px, calc((100vh - 230px) / 1.36))) }
+  .stage::before { content: ""; position: absolute; inset: -18% -30%; background: radial-gradient(50% 50%, #fff3da14, transparent); pointer-events: none }
+  .lift { position: relative; aspect-ratio: 1 / 1.36; perspective: 1900px; filter: drop-shadow(0 2px 1px #0009) drop-shadow(0 34px 40px #000) }
+  .under { position: absolute; inset: 0; background: #cfcabd; transform: rotate(-0.6deg) translate(-3px, 5px); border-radius: 2px }
+  .rotor { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotate(1.3deg); transition: transform 1.05s cubic-bezier(0.6, 0, 0.2, 1) }
+  .turned .rotor { transform: rotateY(180deg) }
+  .face { position: absolute; inset: 0; backface-visibility: hidden }
+  .back { transform: rotateY(180deg) }
+  .face .paper { height: 100%; min-height: 0; aspect-ratio: auto; font-size: 2.85cqw; padding: 3em 3em 2.5em }
+  .terms { column-gap: 1.6em; font-size: 1.05em }
+  .terms .price { font-size: 1.3em }
+}
+@media (min-width:1241px) {
+  .options { grid-template-columns: 1.25fr 1.1fr 1fr; gap: 8px 12px }
+  .option { font-size: 18px; white-space: nowrap }
+}
+@media (min-width:1360px) {
+  .section { --pad: 120px; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); column-gap: clamp(56px, 7vw, 130px) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .section *, .section *::before, .section *::after { transition: none !important; animation: none !important }
+}

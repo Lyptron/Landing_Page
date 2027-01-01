@@ -7,6 +7,7 @@ import { useAdminAuth } from '@/lib/AdminAuthContext'
 import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { saveFailed } from '@/lib/saveFailed'
+import type { CampaignRow, MarketingTaskRow } from '@/lib/dbTypes'
 
 const CHANNELS = ['Social Media', 'Email', 'SEO', 'Paid Ads', 'Content', 'Events', 'Referral', 'Other']
 const CAMPAIGN_STATUSES = ['planning', 'active', 'paused', 'completed', 'archived']
@@ -49,8 +50,8 @@ export default function CampaignsPage() {
   const { user } = useAdminAuth()
   const isFounder = user?.role === 'founder'
   const [tab, setTab] = useState<'campaigns' | 'calendar'>('campaigns')
-  const [campaigns, setCampaigns] = useState<any[]>([])
-  const [tasks, setTasks] = useState<any[]>([])
+  const [campaigns, setCampaigns] = useState<CampaignRow[]>([])
+  const [tasks, setTasks] = useState<MarketingTaskRow[]>([])
   const [loading, setLoading] = useState(true)
 
   const [campaignModalOpen, setCampaignModalOpen] = useState(false)
@@ -78,7 +79,7 @@ export default function CampaignsPage() {
   const totalBudget = campaigns.reduce((acc, c) => acc + (c.budget || 0), 0)
 
   // ── Campaign actions ──
-  const cycleCampaignStatus = async (campaign: any) => {
+  const cycleCampaignStatus = async (campaign: CampaignRow) => {
     const status = nextStatus(CAMPAIGN_STATUSES, campaign.status)
     const snapshot = campaigns
     setCampaigns(campaigns.map(c => c.id === campaign.id ? { ...c, status } : c))
@@ -114,7 +115,7 @@ export default function CampaignsPage() {
   }
 
   // ── Content calendar actions ──
-  const cycleTaskStatus = async (task: any) => {
+  const cycleTaskStatus = async (task: MarketingTaskRow) => {
     const status = nextStatus(TASK_STATUSES, task.status)
     const snapshot = tasks
     setTasks(tasks.map(t => t.id === task.id ? { ...t, status } : t))

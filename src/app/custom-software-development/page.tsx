@@ -1,13 +1,16 @@
 import { services } from '@/data/services'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = services.find((s) => s.id === 'custom-software')!
 
+const PATH = '/custom-software-development'
+const DESCRIPTION = 'Lyptron builds desktop and business software around how you already work, for Windows and Mac, including offline use. Scope and price agreed in writing.'
+
 export const metadata = pageMetadata({
   title: 'Custom Software Development in Bengaluru',
-  description: 'Lyptron builds desktop and business software around how you already work, for Windows and Mac, including offline use. Scope and price agreed in writing.',
-  path: '/custom-software-development',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -29,34 +32,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('Custom Software Development', '/custom-software-development'),
-    {
-      '@type': 'Service',
-      name: 'Custom Software Development',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/custom-software-development`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function CustomSoftwareDevelopmentPage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="Custom Software Development" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="Custom Software Development" description={DESCRIPTION} faqs={faqs} />
 }

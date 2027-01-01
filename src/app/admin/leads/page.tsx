@@ -2,22 +2,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Search, Plus, Pencil, Trash2, Users, Gauge, Clock, ShieldAlert, Inbox } from 'lucide-react'
-import type { InquiryRow } from '@/lib/db-types'
 import { fetchInquiries, fetchLeads, insertLead, updateLead, deleteLead } from '@/lib/db'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { priorityStyle, followupUrgency, qualityColor, slaRiskStyle } from '@/lib/badges'
 import { saveFailed } from '@/lib/saveFailed'
+import { LEAD_STAGES as STAGES, PRIORITIES } from '@/lib/options'
+import type { InquiryRow, LeadRow } from '@/lib/dbTypes'
 
-const STAGES = ['New', 'Contacted', 'Qualified', 'Proposal Sent', 'Negotiation', 'Converted', 'Lost']
 const SOURCES = ['Inbound', 'Referral', 'Website', 'LinkedIn']
-const PRIORITIES = [
-  { value: 'low', label: 'Low' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'high', label: 'High' },
-  { value: 'critical', label: 'Critical' },
-]
 
 const emptyForm = {
   company: '', contact: '', stage: 'New', source: SOURCES[0], owner: '', priority: 'medium',
@@ -27,7 +21,7 @@ const emptyForm = {
 export default function LeadsPage() {
   const { user } = useAdminAuth()
   const isFounder = user?.role === 'founder'
-  const [leads, setLeads] = useState<any[]>([])
+  const [leads, setLeads] = useState<LeadRow[]>([])
   const [loading, setLoading] = useState(true)
   const [inquiries, setInquiries] = useState<InquiryRow[]>([])
   const [inquiryError, setInquiryError] = useState<string | null>(null)
@@ -56,7 +50,7 @@ export default function LeadsPage() {
     load()
   }, [])
 
-  const owners = useMemo(() => Array.from(new Set(leads.map(l => l.owner).filter(Boolean))), [leads])
+  const owners = useMemo(() => [...new Set(leads.flatMap(l => l.owner || []))], [leads])
 
   const filtered = leads.filter(l => {
     if (search && !`${l.company} ${l.contact}`.toLowerCase().includes(search.toLowerCase())) return false
@@ -83,7 +77,7 @@ export default function LeadsPage() {
     setModalOpen(true)
   }
 
-  function openEditModal(lead: any) {
+  function openEditModal(lead: LeadRow) {
     setEditingId(lead.id)
     setForm({
       company: lead.company || '',

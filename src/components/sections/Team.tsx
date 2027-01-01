@@ -1,85 +1,165 @@
 'use client'
-import { useState, useCallback } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { m, useReducedMotion, useSpring, useTransform, type MotionStyle } from 'framer-motion'
+import { Pause, Play } from 'lucide-react'
+import Image from 'next/image'
 import { team } from '@/data/team'
-import { TeamMember } from '@/types'
-import TeamCard from './TeamCard'
-import TeamModal from './TeamModal'
+import s from './team/team.module.css'
+
+/** How long each person stays, in milliseconds. The bar in team.module.css fills in the same time. */
+const STAY = 5000
+/** How long the lights take to go down before the person changes. */
+const LIGHTS_DOWN = 210
+const SWIPE = 40
+const SOFT = { stiffness: 60, damping: 18 }
+
+const wrap = (i: number) => (i + team.length) % team.length
 
 export default function Team() {
-  const [hoveredId,      setHoveredId]      = useState<string | null>(null)
-  const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null)
+  const still = useReducedMotion()
+  const scene = useRef<HTMLDivElement>(null)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const swipeFrom = useRef<number | null>(null)
 
-  const handleHoverStart = useCallback((id: string)  => setHoveredId(id),   [])
-  const handleHoverEnd   = useCallback(()            => setHoveredId(null), [])
-  const handleCardClick  = useCallback((m: TeamMember) => setSelectedMember(m), [])
-  const handleModalClose = useCallback(() => setSelectedMember(null), [])
+  // `at` is who was chosen. `shown` is who is on stage, and follows once the lights are down.
+  const [at, setAt] = useState(0)
+  const [shown, setShown] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  const [held, setHeld] = useState(false)
+  const [seen, setSeen] = useState(false)
+  const auto = playing && seen && !held && !still
+
+  useEffect(() => {
+    if (at === shown) return
+    const id = setTimeout(() => setShown(at), still ? 0 : LIGHTS_DOWN)
+    return () => clearTimeout(id)
+  }, [at, shown, still])
+
+  useEffect(() => {
+    if (!auto) return
+    const id = setTimeout(() => setAt(wrap(at + 1)), STAY)
+    return () => clearTimeout(id)
+  }, [auto, at])
+
+  useEffect(() => {
+    if (!scene.current) return
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.4 })
+    observer.observe(scene.current)
+    return () => observer.disconnect()
+  }, [])
+
+  // Where the mouse is in the scene, from 0 to 1. The lamp and the slight depth follow it softly.
+  const x = useSpring(0.5, SOFT)
+  const y = useSpring(0.5, SOFT)
+  const light = {
+    '--lx': useTransform(x, (v) => `${v * 100}%`),
+    '--ly': useTransform(y, (v) => `${v * 100}%`),
+    '--px': useTransform(x, (v) => 1 - 2 * v),
+    '--py': useTransform(y, (v) => 1 - 2 * v),
+  } as MotionStyle
+
+  const choose = (i: number) => {
+    setPlaying(false)
+    setAt(wrap(i))
+  }
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || still) return
+    const box = e.currentTarget.getBoundingClientRect()
+    x.set((e.clientX - box.left) / box.width)
+    y.set((e.clientY - box.top) / box.height)
+  }
+
+  const onUp = (e: PointerEvent) => {
+    const moved = swipeFrom.current === null ? 0 : e.clientX - swipeFrom.current
+    swipeFrom.current = null
+    if (Math.abs(moved) > SWIPE) choose(at - Math.sign(moved))
+  }
+
+  const onKey = (e: KeyboardEvent) => {
+    const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: team.length - 1 }[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    choose(next)
+    tabs.current[wrap(next)]?.focus()
+  }
 
   return (
-    <section
-      className="relative w-full py-20 md:py-28 select-none overflow-hidden z-10"
-      style={{ background: '#050505' }}
-    >
-      {/* Ambient top light */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,250,240,0.025) 0%, transparent 60%)',
-        }}
-      />
-
-      {/* ── Header ── */}
-      <div className="relative z-10 px-6 md:px-12 lg:px-20 xl:px-28 mb-16 md:mb-20">
-        <div
-          className="h-px w-full mb-10"
-          style={{ background: 'linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04) 60%, transparent)' }}
-        />
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div>
-            <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-white/62 block mb-5">
-              The Team
-            </span>
-            <h2
-              className="font-display font-bold text-white/90 tracking-[-0.04em] leading-[0.95]"
-              style={{ fontSize: 'clamp(32px, 5.5vw, 72px)' }}
-            >
-              The people behind<br className="hidden md:block" /> the work
-            </h2>
-          </div>
-          <p className="font-body text-[15px] text-white/62 max-w-xs leading-[1.8] md:text-right">
-            The leads you&apos;ll deal with, each backed by junior developers and interns.
-          </p>
-        </div>
-      </div>
-
-      {/* ── 5-card spotlight grid ── */}
-      <div className="relative z-10 px-6 md:px-12 lg:px-20 xl:px-28">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 md:gap-5">
-          {team.map((member, i) => (
-            <TeamCard
-              key={member.id}
-              member={member}
-              index={i}
-              dimmed={hoveredId !== null && hoveredId !== member.id}
-              onHoverStart={() => handleHoverStart(member.id)}
-              onHoverEnd={handleHoverEnd}
-              onClick={() => handleCardClick(member)}
-            />
+    <section className={s.section}>
+      <m.div
+        ref={scene}
+        className={`${s.scene} ${at === shown ? '' : s.changing}`}
+        style={light}
+        onPointerMove={onMove}
+        onPointerDown={(e) => { swipeFrom.current = (e.target as Element).closest('button') ? null : e.clientX }}
+        onPointerUp={onUp}
+        onPointerCancel={() => { swipeFrom.current = null }}
+      >
+        <div className={s.wall} />
+        <div className={s.people}>
+          {team.map(({ id, name, image }, i) => (
+            <div key={id} className={`${s.person} ${i === shown ? s.on : ''}`} aria-hidden={i !== shown}>
+              <Image src={image} alt={name} width={1194} height={1185} sizes="(max-width: 767px) 444px, (max-width: 1550px) 49vw, 750px" draggable={false} />
+            </div>
           ))}
         </div>
+        <div className={s.lamp} />
+        <div className={s.dark} />
 
-      </div>
+        <h2>The people behind the work</h2>
+        <p className={s.under}>The leads you’ll deal with, each backed by junior developers and interns.</p>
 
-      {/* Modal */}
-      <AnimatePresence>
-        {selectedMember && (
-          <TeamModal
-            member={selectedMember}
-            index={team.findIndex(m => m.id === selectedMember.id)}
-            onClose={handleModalClose}
-          />
-        )}
-      </AnimatePresence>
+        <div className={s.foot}>
+          <div className={s.words}>
+            {team.map(({ id, firstName, role, line }, i) => (
+              <div key={id} id={`member-${id}`} role="tabpanel" aria-labelledby={`member-tab-${id}`} className={i === shown ? s.on : ''}>
+                <h3>{firstName}</h3>
+                <p className={s.role}>{role}</p>
+                <p className={s.line}>{line}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Pointing at a role shows that person and holds the show until the mouse leaves. */}
+          <div
+            className={`${s.roles} ${auto ? s.auto : ''}`}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+            onPointerLeave={() => setHeld(false)}
+          >
+            <div role="tablist" aria-label="Team" onKeyDown={onKey}>
+              {team.map(({ id, name, role }, i) => (
+                <button
+                  key={id}
+                  ref={(el) => { tabs.current[i] = el }}
+                  type="button"
+                  role="tab"
+                  id={`member-tab-${id}`}
+                  data-open={`member-${id}`}
+                  aria-controls={`member-${id}`}
+                  aria-selected={i === at}
+                  aria-label={`${role}, ${name}`}
+                  tabIndex={i === at ? 0 : -1}
+                  onPointerEnter={(e) => e.pointerType === 'mouse' && setAt(i)}
+                  onClick={() => choose(i)}
+                >
+                  <span>{role}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={s.play}
+              aria-label={playing ? 'Pause' : 'Play'}
+              onClick={() => {
+                if (!playing) setAt(wrap(at + 1))
+                setPlaying(!playing)
+              }}
+            >
+              {playing ? <Pause size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </m.div>
     </section>
   )
 }

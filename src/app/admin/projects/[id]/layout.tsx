@@ -23,7 +23,7 @@ import type {
   FeedbackRow,
   TeamMemberRow,
   AssignedTeamMember,
-} from '@/lib/db-types'
+} from '@/lib/dbTypes'
 import { saveFailed } from '@/lib/saveFailed'
 
 const TABS = (id: string) => [
@@ -62,6 +62,8 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
   const [status, setStatus] = useState('starting')
   const [stage, setStage] = useState('Backlog')
   const [progress, setProgress] = useState(0)
+  const [health, setHealth] = useState('on-track')
+  const [dueDate, setDueDate] = useState('')
   const [accessCode, setAccessCode] = useState<string | null>(null)
 
   // Related data lists
@@ -102,6 +104,8 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
     setStatus(data.status || 'starting')
     setStage(data.stage || 'Backlog')
     setProgress(data.progress || 0)
+    setHealth(data.health || 'on-track')
+    setDueDate(data.due_date?.slice(0, 10) || '')
     setAccessCode(data.access_code || null)
 
     setMilestones(data.milestones || [])
@@ -147,9 +151,11 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
       status,
       stage,
       progress,
+      health,
+      due_date: dueDate || null,
     })
     if (error) {
-      setSaveError('Save failed. Check console.')
+      setSaveError(`Save failed: ${error.message}`)
       console.error('Save error:', error)
     } else {
       setSaved(true)
@@ -201,6 +207,10 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
         setStage,
         progress,
         setProgress,
+        health,
+        setHealth,
+        dueDate,
+        setDueDate,
         accessCode,
         setAccessCode,
         saveProject,

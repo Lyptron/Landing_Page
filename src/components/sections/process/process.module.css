@@ -77,6 +77,8 @@
 .section .pen { position: relative; text-align: left; cursor: crosshair; touch-action: none; user-select: none }
 .pen::before { content: ""; position: absolute; inset: -1em -0.6em -0.4em }
 .pen:hover svg { border-bottom-color: #1a1815 }
+/* Signing is a long press, and the pen line is measured against this box. */
+.pen:active { scale: none; opacity: 1 }
 
 /* The floor plan */
 .table { transition: transform 0.8s var(--ease) }
@@ -120,9 +122,9 @@
 .times>* { padding: 0.78em 0; border-radius: 0.78em; color: #FFF4DCb8; transition: background 0.25s, color 0.25s }
 .times button:hover { color: #fff }
 .times .chosen, .times .chosen:hover { background: #F5F2EB; color: #0b0b0c }
-.book { display: block; width: 100%; background: #F5F2EB; color: #0b0b0c; border-radius: 1.05em; font: 700 1.08em/3em var(--font-display); text-align: center; transition: transform 0.15s, background 0.2s }
+.book { display: block; width: 100%; background: #F5F2EB; color: #0b0b0c; border-radius: 1.05em; font: 700 1.08em/3em var(--font-display); text-align: center; transition: scale 0.15s, background 0.2s }
 button.book:hover { background: #fff }
-button.book:active, .pressed { transform: scale(0.95) }
+button.book:active, .pressed { scale: 0.95 }
 .section .book:disabled { background: #F5F2EB2e; color: #F5F2EBb8; cursor: default }
 
 /* Build */

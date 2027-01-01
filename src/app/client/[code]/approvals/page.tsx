@@ -4,12 +4,13 @@ import { motion } from 'framer-motion'
 import { CheckSquare, XCircle, CheckCircle2, AlertCircle, ClipboardCheck } from 'lucide-react'
 import { updateClientApproval } from '@/lib/db'
 import { PageHeader, EmptyState, Loading, SectionLabel, Badge, type PortalTone } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
+import type { ApprovalRow } from '@/lib/dbTypes'
 
 export default function ApprovalsPage() {
-  const { project, loading, code } = useClientPortalProject()
+  const { project, loading, code } = useClientProject()
   const resource = project?.approvals
-  const [approvals, setApprovals] = useState<any[]>([])
+  const [approvals, setApprovals] = useState<ApprovalRow[]>([])
   const [actionError, setActionError] = useState<string | null>(null)
 
   // Hydrate local list so optimistic updates from handleApproval persist.

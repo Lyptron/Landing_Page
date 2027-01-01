@@ -9,39 +9,43 @@ import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { useChartTheme } from '@/lib/theme/chartTheme'
 import SalaryStepper from '@/components/ui/SalaryStepper'
 import { saveFailed } from '@/lib/saveFailed'
+import { optimistic } from '@/lib/optimistic'
+import { dayInIndia, isOverdue, monthlyMoney } from '@/lib/money'
+import { EXPENSE_CATEGORIES } from '@/lib/options'
+import type { ExpenseRow, InvoiceRow, PaymentRow, ProjectRow, SubscriptionRow, TeamMemberRow } from '@/lib/dbTypes'
 
 const MrrChart = dynamic(() => import('./MrrChart'), {
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 })
 
-const EXPENSE_CATEGORIES = [
-  { value: 'tools', label: 'Tools & Software' },
-  { value: 'salaries', label: 'Salaries' },
-  { value: 'marketing', label: 'Marketing & Ads' },
-  { value: 'operations', label: 'Operations' },
-  { value: 'other', label: 'Other' },
-]
+const TABS = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'invoices', label: 'Invoices' },
+  { value: 'expenses', label: 'Expenses' },
+  { value: 'payroll', label: 'Team Payroll' },
+] as const
 
 export default function FinanceHubPage() {
-  const [payments, setPayments] = useState<any[]>([])
-  const [invoices, setInvoices] = useState<any[]>([])
-  const [expenses, setExpenses] = useState<any[]>([])
+  const [payments, setPayments] = useState<PaymentRow[]>([])
+  const [invoices, setInvoices] = useState<InvoiceRow[]>([])
+  const [expenses, setExpenses] = useState<ExpenseRow[]>([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [formNumber, setFormNumber] = useState('')
   const [formClient, setFormClient] = useState('')
   const [formReason, setFormReason] = useState('')
   const [formAmount, setFormAmount] = useState('')
+  const [formDueDate, setFormDueDate] = useState('')
   const [saving, setSaving] = useState(false)
 
   const [expenseModalOpen, setExpenseModalOpen] = useState(false)
   const [expForm, setExpForm] = useState({ label: '', category: 'other', amount: '', expense_date: '', subscription_id: '', notes: '' })
   const [savingExpense, setSavingExpense] = useState(false)
 
-  const [teamMembers, setTeamMembers] = useState<any[]>([])
-  const [subscriptions, setSubscriptions] = useState<any[]>([])
-  const [projects, setProjects] = useState<any[]>([])
+  const [teamMembers, setTeamMembers] = useState<TeamMemberRow[]>([])
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRow[]>([])
+  const [projects, setProjects] = useState<ProjectRow[]>([])
   const [formProjectId, setFormProjectId] = useState('')
 
   // In-app confirmation (replaces native confirm()).
@@ -90,6 +94,7 @@ export default function FinanceHubPage() {
       status: 'Pending',
       reason: formReason || undefined,
       project_id: formProjectId || undefined,
+      due_date: formDueDate || undefined,
     })
     setSaving(false)
     if (error) {
@@ -98,7 +103,7 @@ export default function FinanceHubPage() {
       return
     }
     if (data) setInvoices([data, ...invoices])
-    setFormNumber(''); setFormClient(''); setFormReason(''); setFormAmount(''); setFormProjectId(''); setModalOpen(false)
+    setFormNumber(''); setFormClient(''); setFormReason(''); setFormAmount(''); setFormDueDate(''); setFormProjectId(''); setModalOpen(false)
   }
 
   const addExpense = async () => {
@@ -126,15 +131,13 @@ export default function FinanceHubPage() {
 
   const toggleInvoicePaid = async (id: string, current: string) => {
     const next = current === 'Paid' ? 'Pending' : 'Paid'
-    const patch: Record<string, unknown> = { status: next }
-    if (next === 'Paid') patch.paid_date = new Date().toISOString().slice(0, 10)
-    else patch.paid_date = null
-    setInvoices(prev => prev.map(inv => inv.id === id ? { ...inv, ...patch } : inv))
-    const { error } = await updateInvoice(id, patch)
-    if (error) {
-      console.error('[updateInvoice]', error)
-      setInvoices(prev => prev.map(inv => inv.id === id ? { ...inv, status: current, paid_date: current === 'Paid' ? inv.paid_date : null } : inv))
-    }
+    const patch = { status: next, paid_date: next === 'Paid' ? dayInIndia() : null }
+    await optimistic(
+      setInvoices,
+      prev => prev.map(inv => inv.id === id ? { ...inv, ...patch } : inv),
+      () => updateInvoice(id, patch),
+      'change this invoice',
+    )
   }
 
   const removeInvoice = (id: string, number: string) => {
@@ -173,65 +176,11 @@ export default function FinanceHubPage() {
     if (saveFailed(error, 'save this salary')) setTeamMembers(snapshot)
   }
 
-  const dynamicMrrData = useMemo(() => {
-    const months: { key: string; name: string }[] = []
-    const now = new Date()
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-      const year = d.getFullYear()
-      const month = String(d.getMonth() + 1).padStart(2, '0')
-      months.push({
-        key: `${year}-${month}`,
-        name: d.toLocaleDateString('en-US', { month: 'short' })
-      })
-    }
-
-    const totalPayroll = teamMembers.reduce((acc, m) => acc + (Number(m.monthly_salary) || 0), 0)
-    const totalSubsCost = subscriptions
-      .filter(s => s.status === 'active' || s.status === 'expiring')
-      .reduce((acc, s) => {
-        const cost = Number(s.monthly_cost) || 0
-        if (s.billing_cycle === 'yearly') {
-          return acc + (Number(s.yearly_cost) || 0) / 12
-        }
-        return acc + cost
-      }, 0)
-
-    const baselineExpenses = totalPayroll + totalSubsCost
-
-    return months.map(({ key, name }) => {
-      let monthlyRevenue = 0
-      invoices.forEach(inv => {
-        if (inv.status === 'Paid') {
-          const dateStr = inv.paid_date || inv.issued_date || inv.created_at
-          if (dateStr && dateStr.startsWith(key)) {
-            monthlyRevenue += Number(inv.amount) || 0
-          }
-        }
-      })
-      payments.forEach(p => {
-        if (p.status === 'paid') {
-          const dateStr = p.paid_at || p.created_at
-          if (dateStr && dateStr.startsWith(key)) {
-            monthlyRevenue += Number(p.amount) || 0
-          }
-        }
-      })
-
-      let monthlyLoggedExpenses = 0
-      expenses.forEach(e => {
-        if (e.expense_date && e.expense_date.startsWith(key)) {
-          monthlyLoggedExpenses += Number(e.amount) || 0
-        }
-      })
-
-      return {
-        name,
-        mrr: monthlyRevenue,
-        expenses: monthlyLoggedExpenses + baselineExpenses,
-      }
-    })
-  }, [invoices, payments, expenses, teamMembers, subscriptions])
+  const dynamicMrrData = useMemo(
+    () => monthlyMoney({ invoices, payments, expenses, members: teamMembers, subscriptions }, 6)
+      .map(({ name, revenue, expenses }) => ({ name, mrr: revenue, expenses })),
+    [invoices, payments, expenses, teamMembers, subscriptions],
+  )
 
   const unifiedInvoices = useMemo(() => {
     const mappedInvoices = invoices.map(inv => ({
@@ -239,7 +188,7 @@ export default function FinanceHubPage() {
       invoice_number: inv.invoice_number || `INV-${inv.id?.slice(0, 8).toUpperCase()}`,
       client_name: inv.client_name,
       amount: Number(inv.amount) || 0,
-      status: inv.status,
+      status: isOverdue(inv) ? 'Overdue' : inv.status,
       issued_date: inv.issued_date || inv.created_at?.split('T')[0] || '-',
       reason: inv.reason || 'General Invoice',
       projectName: inv.projects?.name || null,
@@ -252,7 +201,7 @@ export default function FinanceHubPage() {
       const displayName = clientCompany ? `${clientCompany} (${projName})` : projName
       let status = 'Pending'
       if (p.status === 'paid') status = 'Paid'
-      else if (p.status === 'overdue') status = 'Overdue'
+      else if (isOverdue(p)) status = 'Overdue'
 
       const dateStr = p.paid_at || p.created_at
       const issued_date = dateStr ? dateStr.split('T')[0] : '-'
@@ -285,7 +234,7 @@ export default function FinanceHubPage() {
     if (s === 'Overdue') return 'bg-(--cp-red-soft) text-(--cp-red) border-(--cp-red-border)'
     return 'bg-(--cp-amber-soft) text-(--cp-amber) border-(--cp-amber-border)'
   }
-  const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'expenses' | 'payroll'>('overview')
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]['value']>('overview')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'salary-desc' | 'salary-asc' | 'name-asc'>('salary-desc')
 
@@ -357,17 +306,12 @@ export default function FinanceHubPage() {
 
       {/* Tab Navigation */}
       <div className="flex items-center gap-1.5 border-b border-(--cp-border-soft) mb-6 overflow-x-auto pb-px no-scrollbar">
-        {[
-          { value: 'overview', label: 'Overview' },
-          { value: 'invoices', label: 'Invoices' },
-          { value: 'expenses', label: 'Expenses' },
-          { value: 'payroll', label: 'Team Payroll' },
-        ].map((tab) => {
+        {TABS.map((tab) => {
           const isActive = activeTab === tab.value
           return (
             <button
               key={tab.value}
-              onClick={() => setActiveTab(tab.value as any)}
+              onClick={() => setActiveTab(tab.value)}
               className={`px-4 py-2 text-[12.5px] font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                 isActive
                   ? 'border-(--cp-cyan) text-(--cp-cyan)'
@@ -623,7 +567,7 @@ export default function FinanceHubPage() {
                 </span>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                   className="bg-(--cp-bg) border border-(--cp-border-soft) text-[11.5px] text-(--cp-text-secondary) px-3 py-1 rounded-lg outline-none cursor-pointer focus:border-(--cp-cyan-border)"
                 >
                   <option value="salary-desc">Highest Compensation</option>
@@ -763,6 +707,7 @@ export default function FinanceHubPage() {
             )}
           </div>
           <SalaryStepper label="Amount (₹)" value={formAmount} onChange={setFormAmount} placeholder="50000" required />
+          <ModalInput label="Due Date" value={formDueDate} onChange={setFormDueDate} type="date" />
           {invoiceError && (
             <p className="text-[11px] text-(--cp-red) font-medium">DB error: {invoiceError}</p>
           )}

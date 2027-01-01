@@ -1,13 +1,16 @@
 import { services } from '@/data/services'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = services.find((s) => s.id === 'cloud-devops')!
 
+const PATH = '/cloud-infrastructure'
+const DESCRIPTION = 'Lyptron builds resilient, auto-scaling cloud infrastructure with Docker, Kubernetes, and Terraform — wired to zero-downtime CI/CD pipelines.'
+
 export const metadata = pageMetadata({
   title: 'Cloud & DevOps Services — AWS, Docker',
-  description: 'Lyptron builds resilient, auto-scaling cloud infrastructure with Docker, Kubernetes, and Terraform — wired to zero-downtime CI/CD pipelines.',
-  path: '/cloud-infrastructure',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -25,34 +28,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('Cloud Infrastructure & DevOps', '/cloud-infrastructure'),
-    {
-      '@type': 'Service',
-      name: 'Cloud Infrastructure & DevOps Services',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/cloud-infrastructure`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function CloudInfrastructurePage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="Cloud Infrastructure &amp; DevOps" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="Cloud Infrastructure &amp; DevOps" serviceName="Cloud Infrastructure &amp; DevOps Services" description={DESCRIPTION} faqs={faqs} />
 }

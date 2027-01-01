@@ -1,13 +1,16 @@
 import { seoServiceContent } from '@/data/seoServiceContent'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = seoServiceContent
 
+const PATH = '/seo-services'
+const DESCRIPTION = 'Lyptron runs technical SEO audits, on-page optimization, and content strategy to get your site indexed, ranked, and converting on Google.'
+
 export const metadata = pageMetadata({
   title: 'SEO Services in Bengaluru — Technical Audits',
-  description: 'Lyptron runs technical SEO audits, on-page optimization, and content strategy to get your site indexed, ranked, and converting on Google.',
-  path: '/seo-services',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -25,34 +28,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('SEO Services', '/seo-services'),
-    {
-      '@type': 'Service',
-      name: 'SEO Services',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/seo-services`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function SeoServicesPage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="SEO Services" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="SEO Services" description={DESCRIPTION} faqs={faqs} />
 }

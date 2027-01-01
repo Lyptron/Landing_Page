@@ -8,7 +8,7 @@ import { Service } from '@/types'
 import { workMedia } from '@/data/projects'
 import Footer from '../layout/Footer'
 import TechIcon from '../ui/TechIcon'
-import CTA from './CTA'
+import Quote from './Quote'
 import type { ProjectType } from '@/lib/contact'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -19,7 +19,7 @@ interface ServicePageBodyProps { service: Service; heading: string; faqs: FAQ[] 
 const CONTACT_TYPE: Record<string, ProjectType> = {
   'mobile-dev': 'mobile',
   'web-dev': 'web',
-  'web-apps': 'web',
+  'web-apps': 'webapp',
   'custom-software': 'software',
   '3d-modelling': '3d',
   'ai-automation': 'ai',
@@ -43,7 +43,7 @@ function FaqItem({ faq, index }: { faq: FAQ; index: number }) {
     >
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-start justify-between py-6 text-left gap-10 group"
+        className="w-full flex items-start justify-between py-6 text-left gap-10 group active:scale-[0.99]"
         aria-expanded={open}
       >
         <span className="font-display font-semibold text-[15px] md:text-[16px] leading-snug text-white/74 group-hover:text-white/95 transition-colors duration-200">
@@ -388,7 +388,7 @@ export default function ServicePageBody({ service, heading, faqs }: ServicePageB
 
         {/* ── CONTACT FORM ─────────────────────────────────────────────── */}
         <div id="cta" className="border-t border-white/6">
-          <CTA defaultType={CONTACT_TYPE[service.id]} />
+          <Quote defaultType={CONTACT_TYPE[service.id]} />
         </div>
 
       </main>

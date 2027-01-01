@@ -202,7 +202,7 @@ export default function Process() {
 
           <div className={s.phases} role="group" aria-label="Phases">
             {processSteps.map(({ title }, i) => (
-              <button key={title} type="button" className={i <= at ? s.reached : ''} aria-current={i === at ? 'step' : undefined} onClick={() => startAt(i)}>
+              <button key={title} data-open={`stage-${i}`} type="button" className={i <= at ? s.reached : ''} aria-current={i === at ? 'step' : undefined} onClick={() => startAt(i)}>
                 {title}
               </button>
             ))}

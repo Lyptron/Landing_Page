@@ -1,16 +1,16 @@
 'use client'
 import { motion } from 'framer-motion'
-import { Download, ExternalLink, FileImage, FileCode2, FileType2, PackageOpen } from 'lucide-react'
+import { Download, ExternalLink, FileImage, FileCode2, FileType2, PackageOpen, type LucideIcon } from 'lucide-react'
 import { PageHeader, EmptyState, Loading } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
 import { safeHttpUrl } from '@/lib/safeUrl'
 
-const ICON_MAP: Record<string, any> = { design: FileImage, code: FileCode2, document: FileType2 }
+const ICON_MAP: Record<string, LucideIcon> = { design: FileImage, code: FileCode2, document: FileType2 }
 
 export default function DeliverablesPage() {
-  const { project, loading } = useClientPortalProject()
+  const { project, loading } = useClientProject()
   const documents = project?.documents ?? []
-  const filtered = documents.filter((d: any) => d.category === 'deliverable' || d.is_deliverable)
+  const filtered = documents.filter((d) => d.category === 'deliverable' || d.is_deliverable)
   const deliverables = filtered.length > 0 ? filtered : documents
 
   if (loading) return <Loading />

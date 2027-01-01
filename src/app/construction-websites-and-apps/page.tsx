@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import ArticlePage from '@/components/sections/ArticlePage'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import { breadcrumbJsonLd, pageMetadata, serviceJsonLd } from '@/lib/seo'
 
 const PATH = '/construction-websites-and-apps'
+const DESCRIPTION = 'Lyptron builds websites and site management apps for builders, contractors and civil engineers in Karnataka. See Nirmaan and Manidhay, both built by us.'
 
 export const metadata = pageMetadata({
   title: 'Websites & Apps for Construction Companies',
-  description: 'Lyptron builds websites and site management apps for builders, contractors and civil engineers in Karnataka. See Nirmaan and Manidhay, both built by us.',
+  description: DESCRIPTION,
   path: PATH,
 })
 
@@ -14,14 +15,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     breadcrumbJsonLd('Construction', PATH),
-    {
-      '@type': 'Service',
-      name: 'Websites and apps for construction companies',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'IN',
-      description: metadata.description,
-      url: `${SITE_URL}${PATH}`,
-    },
+    serviceJsonLd({ name: 'Websites and apps for construction companies', description: DESCRIPTION, path: PATH, areaServed: 'IN' }),
   ],
 }
 

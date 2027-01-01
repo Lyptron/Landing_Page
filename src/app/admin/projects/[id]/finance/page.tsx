@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react'
 import dynamic from 'next/dynamic'
 import { Plus, Trash2, Save } from 'lucide-react'
 import {
@@ -10,18 +10,14 @@ import {
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import SalaryStepper from '@/components/ui/SalaryStepper'
 import { useProject } from '@/lib/AdminProjectContext'
+import type { PaymentRow } from '@/lib/dbTypes'
 import { useAdminAuth } from '@/lib/AdminAuthContext'
 import { saveFailed } from '@/lib/saveFailed'
+import { optimistic } from '@/lib/optimistic'
+import { dayInIndia, isOverdue, moneyIn } from '@/lib/money'
+import { EXPENSE_CATEGORIES } from '@/lib/options'
 
 const FinanceCharts = dynamic(() => import('./FinanceCharts'), { ssr: false })
-
-const EXPENSE_CATEGORIES = [
-  { value: 'tools', label: 'Tools & Software' },
-  { value: 'salaries', label: 'Salaries' },
-  { value: 'marketing', label: 'Marketing & Ads' },
-  { value: 'operations', label: 'Operations' },
-  { value: 'other', label: 'Other' },
-]
 
 type Founder = { id: string; name?: string; initials?: string; accent_color?: string }
 type Expense = {
@@ -39,6 +35,7 @@ type Invoice = {
   amount: number
   status: string
   issued_date?: string
+  due_date?: string | null
   paid_date?: string | null
   reason?: string
 }
@@ -49,7 +46,7 @@ export default function ProjectFinancePage() {
   const isFounder = user?.role === 'founder'
 
   const founders: Founder[] = useMemo(
-    () => (allTeamMembers || []).filter((m: any) => m.role === 'founder'),
+    () => (allTeamMembers || []).filter(m => m.role === 'founder'),
     [allTeamMembers],
   )
 
@@ -102,14 +99,13 @@ export default function ProjectFinancePage() {
 
   async function toggleInvoicePaid(inv: Invoice) {
     const next = inv.status === 'Paid' ? 'Pending' : 'Paid'
-    const patch: Record<string, unknown> = { status: next }
-    patch.paid_date = next === 'Paid' ? new Date().toISOString().slice(0, 10) : null
-    setInvoices(prev => prev.map(i => i.id === inv.id ? { ...i, ...(patch as Partial<Invoice>) } : i))
-    const { error } = await updateInvoice(inv.id, patch)
-    if (error) {
-      console.error('[updateInvoice]', error)
-      setInvoices(prev => prev.map(i => i.id === inv.id ? { ...i, status: inv.status, paid_date: inv.paid_date } : i))
-    }
+    const patch = { status: next, paid_date: next === 'Paid' ? dayInIndia() : null }
+    await optimistic(
+      setInvoices,
+      prev => prev.map(i => i.id === inv.id ? { ...i, ...patch } : i),
+      () => updateInvoice(inv.id, patch),
+      'change this invoice',
+    )
   }
 
   // ── Expenses ─────────────────────────────────────────────────
@@ -174,10 +170,7 @@ export default function ProjectFinancePage() {
 
   // ── Chart data ───────────────────────────────────────────────
   const total = Number(totalAmount) || 0
-  const received = useMemo(
-    () => invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + Number(i.amount || 0), 0),
-    [invoices],
-  )
+  const received = useMemo(() => moneyIn(invoices, payments).received, [invoices, payments])
   const remaining = Math.max(0, total - received)
 
   // Revenue pie is driven by RECEIVED money — what's actually in the pool.
@@ -299,7 +292,7 @@ export default function ProjectFinancePage() {
           <h3 className="text-[13px] font-bold text-(--cp-text-secondary) mb-1">Revenue Split</h3>
           <p className="text-[11px] text-(--cp-text-faint) mb-3">₹{received.toLocaleString('en-IN')} received of ₹{total.toLocaleString('en-IN')} — divided by split %.</p>
           <div className="h-[240px]">
-            <FinanceCharts data={revenueSlices} emptyLabel="Mark an invoice as Paid to see the split." />
+            <FinanceCharts data={revenueSlices} emptyLabel="Mark an invoice or payment as paid to see the split." />
           </div>
         </div>
         <div className="cp-card p-5">
@@ -318,7 +311,7 @@ export default function ProjectFinancePage() {
             <h3 className="text-[13px] font-bold text-(--cp-text-secondary)">Invoices for this project</h3>
             <p className="text-[11px] text-(--cp-text-faint) mt-0.5">Toggle status to move an invoice between Pending and Paid.</p>
           </div>
-          <span className="text-[10px] font-mono text-(--cp-text-faint)">{invoices.length} · ₹{received.toLocaleString('en-IN')} received</span>
+          <span className="text-[10px] font-mono text-(--cp-text-faint)">{invoices.length} · ₹{moneyIn(invoices, []).received.toLocaleString('en-IN')} received</span>
         </div>
         <div className="flex flex-col gap-2">
           {invoices.length === 0 ? (
@@ -336,12 +329,13 @@ export default function ProjectFinancePage() {
                       : 'bg-(--cp-amber-soft) border-(--cp-amber-border) text-(--cp-amber)'
                   } ${isFounder ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
                 >
-                  {inv.status}
+                  {isOverdue(inv) ? 'Overdue' : inv.status}
                 </button>
                 <div>
                   <div className="text-[12px] font-medium text-(--cp-text)">{inv.invoice_number}</div>
                   <div className="text-[10px] text-(--cp-text-faint)">
                     Issued {inv.issued_date}
+                    {inv.due_date && <> · Due {inv.due_date}</>}
                     {inv.paid_date && <> · Paid {inv.paid_date}</>}
                     {inv.reason && <> · {inv.reason}</>}
                   </div>
@@ -490,8 +484,8 @@ function FounderTab({ active, onClick, label, color }: { active: boolean; onClic
 }
 
 function PaymentMilestones({ payments, setPayments, projectId, canEdit }: {
-  payments: any[]
-  setPayments: (u: any) => void
+  payments: PaymentRow[]
+  setPayments: Dispatch<SetStateAction<PaymentRow[]>>
   projectId: string
   canEdit: boolean
 }) {
@@ -502,17 +496,29 @@ function PaymentMilestones({ payments, setPayments, projectId, canEdit }: {
   async function handleAdd() {
     if (!formAmount) return
     setSaving(true)
-    const { data } = await insertPayment({ amount: Number(formAmount), status: 'pending', project_id: projectId })
-    if (data) setPayments((prev: any[]) => [...prev, data])
+    const { data, error } = await insertPayment({ amount: Number(formAmount), status: 'pending', project_id: projectId })
+    if (saveFailed(error, 'add this payment')) { setSaving(false); return }
+    if (data) setPayments(prev => [...prev, data])
     setFormAmount('')
     setSaving(false)
     setModalOpen(false)
   }
 
-  async function toggleStatus(p: any) {
-    const ns = p.status === 'paid' ? 'pending' : 'paid'
-    setPayments(payments.map((x: any) => x.id === p.id ? { ...x, status: ns } : x))
-    await updatePayment(p.id, { status: ns })
+  async function toggleStatus(p: PaymentRow) {
+    const patch = p.status === 'paid' ? { status: 'pending', paid_at: null } : { status: 'paid', paid_at: new Date().toISOString() }
+    await optimistic(
+      setPayments,
+      prev => prev.map(x => x.id === p.id ? { ...x, ...patch } : x),
+      () => updatePayment(p.id, patch),
+      'change this payment',
+    )
+  }
+
+  async function handleDelete(p: PaymentRow) {
+    if (!confirm(`Delete this ₹${Number(p.amount || 0).toLocaleString('en-IN')} payment? This cannot be undone.`)) return
+    const { error } = await deletePayment(p.id)
+    if (saveFailed(error, 'delete this payment')) return
+    setPayments(prev => prev.filter(x => x.id !== p.id))
   }
 
   return (
@@ -522,7 +528,7 @@ function PaymentMilestones({ payments, setPayments, projectId, canEdit }: {
         <span className="text-[10px] font-mono text-(--cp-text-faint)">{payments.length} total</span>
       </div>
       <div className="flex flex-col gap-2">
-        {payments.map((p: any) => (
+        {payments.map(p => (
           <div key={p.id} className="flex items-center justify-between p-3 rounded-xl bg-(--cp-bg-soft) border border-(--cp-border-soft)">
             <div className="flex items-center gap-3">
               <button
@@ -540,7 +546,8 @@ function PaymentMilestones({ payments, setPayments, projectId, canEdit }: {
             </div>
             {canEdit && (
               <button
-                onClick={async () => { await deletePayment(p.id); setPayments(payments.filter((x: any) => x.id !== p.id)) }}
+                onClick={() => handleDelete(p)}
+                aria-label="Delete payment"
                 className="p-1.5 text-(--cp-text-faint) hover:text-(--cp-red) transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />

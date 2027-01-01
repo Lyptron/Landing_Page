@@ -17,7 +17,7 @@ const DEFAULT_LOGO_LIGHT = '/images/logo-light.gif'
 const MARK_WIDTH = 31
 const MARK_HEIGHT = 38
 
-export function LyptronMark({ className = '' }: { size?: number; className?: string }) {
+export function LyptronMark({ className = '' }: { className?: string }) {
   const src = useLogoUrl()
   // The default mark has a pre-rendered light-mode variant (white lines ->
   // black) swapped via the dark: variant. An admin-uploaded custom logo is
@@ -94,19 +94,17 @@ export function LyptronWordmark({
 
 /** Combined mark + wordmark, ready to drop into headers, sidebars, and login screens. */
 export function LyptronLogo({
-  size = 42,
   textClassName = 'text-[16.5px]',
   subtitle,
   className = '',
 }: {
-  size?: number
   textClassName?: string
   subtitle?: string
   className?: string
 }) {
   return (
     <div className={`flex items-center gap-2.5 min-w-0 ${className}`}>
-      <LyptronMark size={size} />
+      <LyptronMark />
       <LyptronWordmark textClassName={textClassName} subtitle={subtitle} />
     </div>
   )

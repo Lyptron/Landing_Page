@@ -1,13 +1,16 @@
 import { services } from '@/data/services'
-import ServicePageBody from '@/components/sections/ServicePageBody'
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo'
+import ServicePage from '@/components/sections/ServicePage'
+import { pageMetadata } from '@/lib/seo'
 
 const service = services.find((s) => s.id === 'web-dev')!
 
+const PATH = '/web-development'
+const DESCRIPTION = 'Lyptron builds fast websites with Next.js and React for companies, online stores and portfolios, set up for quick loading, accessibility and search.'
+
 export const metadata = pageMetadata({
   title: 'Website Development in Bengaluru',
-  description: 'Lyptron builds fast websites with Next.js and React for companies, online stores and portfolios, set up for quick loading, accessibility and search.',
-  path: '/web-development',
+  description: DESCRIPTION,
+  path: PATH,
 })
 
 const faqs = [
@@ -25,34 +28,6 @@ const faqs = [
   },
 ]
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbJsonLd('Web Development Services', '/web-development'),
-    {
-      '@type': 'Service',
-      name: 'Web Development Services',
-      provider: { '@type': 'Organization', name: 'Lyptron', url: SITE_URL },
-      areaServed: 'Worldwide',
-      description: metadata.description,
-      url: `${SITE_URL}/web-development`,
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    },
-  ],
-}
-
 export default function WebDevelopmentPage() {
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <ServicePageBody service={service} heading="Web Development Services" faqs={faqs} />
-    </>
-  )
+  return <ServicePage service={service} path={PATH} heading="Web Development Services" description={DESCRIPTION} faqs={faqs} />
 }

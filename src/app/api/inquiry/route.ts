@@ -29,32 +29,36 @@ export async function POST(request: NextRequest) {
   // Honeypot: people never see this field. Look successful so bots move on.
   if (field('website', 10)) return NextResponse.json({ ok: true })
 
-  const firstName = field('firstName', 100)
-  const lastName = field('lastName', 100)
+  const name = field('name', 100)
   const email = field('email', 200)
   const phone = field('phone', 40)
   const details = field('description', 5000)
-  const projectType = PROJECT_TYPES.find((t) => t.value === input.type)
-  if (!firstName || !projectType || !EMAIL_REGEX.test(email)) {
-    return NextResponse.json({ error: 'Please check your name, email and project type.' }, { status: 400 })
+  // An empty list is fine: the visitor isn't sure yet. Unknown services are not.
+  const types: unknown[] | null = Array.isArray(input.types) ? input.types : null
+  const chosen = PROJECT_TYPES.filter((t) => types?.includes(t.value))
+  if (!name || !types || chosen.length !== types.length || !EMAIL_REGEX.test(email)) {
+    return NextResponse.json({ error: 'Please check your name, email and services.' }, { status: 400 })
   }
 
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim()
   if (ip && isRateLimited(ip)) return NextResponse.json({ error: 'Too many enquiries. Please try again later.' }, { status: 429 })
 
-  // Phone and the exact service go in the description, so this needs no new
+  const [firstName, ...otherNames] = name.split(/\s+/)
+  const services = chosen.map((t) => t.label).join(', ')
+
+  // Phone and the services go in the description, so this needs no new
   // database columns.
   const description = [
     ...(phone ? [`Phone: ${phone}`] : []),
-    ...(projectType.stored !== projectType.value ? [`Service: ${projectType.label}`] : []),
+    ...(services ? [`Services: ${services}`] : []),
     ...(details ? [details] : []),
   ].join('\n')
 
   const { error } = await supabase.from('inquiries').insert([{
     first_name: firstName,
-    last_name: lastName,
+    last_name: otherNames.join(' '),
     email,
-    project_type: projectType.stored,
+    project_type: chosen[0]?.stored ?? 'other',
     description: description || null,
   }])
   if (error) {
@@ -63,6 +67,6 @@ export async function POST(request: NextRequest) {
   }
 
   // Runs after the reply, so a slow or failing alert never affects the visitor.
-  after(() => sendWhatsAppAlert({ name: `${firstName} ${lastName}`, service: projectType.label, phone, email }))
+  after(() => sendWhatsAppAlert({ name, service: services || 'Not sure yet', phone, email }))
   return NextResponse.json({ ok: true })
 }

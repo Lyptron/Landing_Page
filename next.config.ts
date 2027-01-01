@@ -13,24 +13,23 @@ const CSP_REPORT_ONLY = [
   "worker-src 'self' blob:",
 ].join('; ')
 
+// Uploaded logos and gallery pictures come from whichever database this build uses.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'mncgkghalmkfnunznett.supabase.co',
-        pathname: '/storage/v1/object/public/**',
-      },
-    ],
+    remotePatterns: supabaseUrl
+      ? [{ hostname: new URL(supabaseUrl).hostname, pathname: '/storage/v1/object/public/**' }]
+      : [],
   },
   compiler: {
     // Keep errors and warnings: admin screens tell people to check the console.
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error', 'warn'] } : false,
   },
   experimental: {
-    optimizePackageImports: ['framer-motion', 'lucide-react', 'recharts', 'gsap', '@react-three/drei'],
+    optimizePackageImports: ['framer-motion', 'lucide-react', 'recharts'],
   },
   async headers() {
     return [

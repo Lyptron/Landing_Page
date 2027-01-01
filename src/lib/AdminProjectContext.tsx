@@ -15,7 +15,7 @@ import type {
   PaymentRow,
   ProjectRow,
   TeamMemberRow,
-} from '@/lib/db-types'
+} from '@/lib/dbTypes'
 
 export interface ProjectContextType {
   project: ProjectRow | null
@@ -32,6 +32,10 @@ export interface ProjectContextType {
   setStatus: (s: string) => void
   stage: string
   setStage: (s: string) => void
+  health: string
+  setHealth: (h: string) => void
+  dueDate: string
+  setDueDate: (d: string) => void
   progress: number
   setProgress: (p: number) => void
   accessCode: string | null

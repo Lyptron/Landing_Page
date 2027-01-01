@@ -8,8 +8,10 @@ import { useAdminAuth } from '@/lib/AdminAuthContext'
 import RestrictedValue from '@/components/ui/RestrictedValue'
 import Modal, { ModalInput } from '@/components/ui/Modal'
 import { saveFailed } from '@/lib/saveFailed'
+import { dayInIndia } from '@/lib/money'
+import { PROJECT_STAGES as ONBOARDING_STAGES } from '@/lib/options'
+import type { ActivityRow, ClientRow, DocumentRow, MeetingRow, ProjectRow } from '@/lib/dbTypes'
 
-const ONBOARDING_STAGES = ['Backlog', 'Design', 'Development', 'Review', 'Completed']
 
 function TierPill({ tier }: { tier: string | null | undefined }) {
   const s = clientTierStyle(tier)
@@ -48,12 +50,12 @@ function OnboardingStepper({ stage, progress }: { stage: string; progress: numbe
 export default function ClientsPage() {
   const { user } = useAdminAuth()
   const isFounder = user?.role === 'founder'
-  const [clients, setClients] = useState<any[]>([])
-  const [projects, setProjects] = useState<any[]>([])
-  const [selectedClient, setSelectedClient] = useState<any | null>(null)
-  const [documents, setDocuments] = useState<any[]>([])
-  const [meetings, setMeetings] = useState<any[]>([])
-  const [activities, setActivities] = useState<any[]>([])
+  const [clients, setClients] = useState<ClientRow[]>([])
+  const [projects, setProjects] = useState<ProjectRow[]>([])
+  const [selectedClient, setSelectedClient] = useState<ClientRow | null>(null)
+  const [documents, setDocuments] = useState<DocumentRow[]>([])
+  const [meetings, setMeetings] = useState<MeetingRow[]>([])
+  const [activities, setActivities] = useState<ActivityRow[]>([])
   const [detailLoading, setDetailLoading] = useState(false)
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
@@ -120,7 +122,7 @@ export default function ClientsPage() {
     const id = selectedClient.id
     const { error } = await updateClient(id, { status })
     if (saveFailed(error, 'change the client status')) return
-    setSelectedClient((prev: any) => (prev ? { ...prev, status } : prev))
+    setSelectedClient((prev) => (prev ? { ...prev, status } : prev))
     setClients((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)))
   }
 
@@ -408,7 +410,7 @@ export default function ClientsPage() {
                           <p className="truncate" style={{ color: 'var(--cp-text-secondary)' }}>{m.title}</p>
                           <p className="text-[10px] mt-0.5" style={{ color: 'var(--cp-text-faint)' }}>{m.meeting_date ? new Date(m.meeting_date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}{m.meeting_time ? ` · ${m.meeting_time}` : ''}</p>
                         </div>
-                        <span className={`shrink-0 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-widest border ${m.type === 'past' ? 'bg-(--cp-bg-soft) text-(--cp-text-faint) border-(--cp-border)' : 'bg-(--cp-cyan-soft) text-(--cp-cyan) border-(--cp-cyan-border)'}`}>{m.type === 'past' ? 'Past' : 'Upcoming'}</span>
+                        <span className={`shrink-0 px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-widest border ${m.meeting_date.slice(0, 10) < dayInIndia() ? 'bg-(--cp-bg-soft) text-(--cp-text-faint) border-(--cp-border)' : 'bg-(--cp-cyan-soft) text-(--cp-cyan) border-(--cp-cyan-border)'}`}>{m.meeting_date.slice(0, 10) < dayInIndia() ? 'Past' : 'Upcoming'}</span>
                       </div>
                     ))}
                   </div>
@@ -515,7 +517,7 @@ export default function ClientsPage() {
               ? 'This removes the client, every project they own, and every payment, document, meeting, milestone, and activity attached to those projects. This cannot be undone.'
               : dangerAction === 'data'
               ? 'This clears payments, milestones, approvals, documents, meetings, feedback, gallery items, deployments, announcements, and activity for every project this client owns. The client and their projects stay. This cannot be undone.'
-              : 'This deletes every payment row across every project this client owns. The client, projects, and all other data stay. This cannot be undone.'
+              : 'This deletes every payment and every invoice across every project this client owns. The client, projects, and all other data stay. This cannot be undone.'
           const ctaLabel =
             dangerAction === 'delete' ? 'Delete client' :
             dangerAction === 'data' ? 'Reset all data' :

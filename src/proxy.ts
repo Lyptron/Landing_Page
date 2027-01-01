@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { ADMIN_HOST, CLIENT_HOST } from '@/lib/portalPath'
 
-const ADMIN_HOST = 'admin.lyptron.com'
-const CLIENT_HOST = 'client.lyptron.com'
 const MAIN_HOSTS = ['lyptron.com', 'www.lyptron.com']
 
 /** Static assets and framework internals should never be prefix-rewritten. */

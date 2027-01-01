@@ -4,12 +4,13 @@ import {
   FileText, Key, Megaphone, CheckCircle2, Copy, Trash2, Mail, LucideIcon
 } from 'lucide-react'
 import { generateAccessCode, removeAccessCode, insertAnnouncement, updateAnnouncement, deleteAnnouncement } from '@/lib/db'
-import { newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
+import { accessCodeProblem, newAccessCode, normalizeAccessCode } from '@/lib/accessCode'
 import Modal, { ModalInput, ModalSelect } from '@/components/ui/Modal'
 import { ListBox, ListRow, Textarea, IconButton } from '@/components/admin/AdminUI'
 import { Badge } from '@/components/portal/PortalUI'
 import { useProject } from '@/lib/AdminProjectContext'
 import { saveFailed } from '@/lib/saveFailed'
+import { PROJECT_HEALTH, PROJECT_STAGES } from '@/lib/options'
 
 const ANNOUNCEMENT_TONES = [
   { value: 'info', label: 'Info' },
@@ -113,6 +114,10 @@ export default function ProjectOverviewPage() {
     setStage,
     progress,
     setProgress,
+    health,
+    setHealth,
+    dueDate,
+    setDueDate,
     accessCode,
     setAccessCode,
     announcements,
@@ -127,6 +132,7 @@ export default function ProjectOverviewPage() {
 
   // Access Code functions
   async function handleGenerateCode() {
+    if (saveFailed(accessCodeProblem(customCode), 'use this code')) return
     const custom = normalizeAccessCode(customCode)
     const code = custom || newAccessCode()
     const { error } = await generateAccessCode(projectId, code)
@@ -202,13 +208,24 @@ export default function ProjectOverviewPage() {
               className="px-3 py-2.5 rounded-xl text-[13px] outline-none [&>option]:bg-(--cp-bg-elevated) [&>option]:text-(--cp-text)"
               style={{ background: 'var(--cp-bg-soft)', border: '1px solid var(--cp-border)', color: 'var(--cp-text)' }}
             >
-              <option value="Backlog">Backlog</option>
-              <option value="Design">Design</option>
-              <option value="Development">Development</option>
-              <option value="Review">Review</option>
-              <option value="Completed">Completed</option>
+              {PROJECT_STAGES.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="project-health" className="text-[9px] font-mono uppercase tracking-[0.15em]" style={{ color: 'var(--cp-text-faint)' }}>Health (your client sees this)</label>
+            <select
+              id="project-health"
+              value={health}
+              onChange={e => setHealth(e.target.value)}
+              className="px-3 py-2.5 rounded-xl text-[13px] outline-none [&>option]:bg-(--cp-bg-elevated) [&>option]:text-(--cp-text)"
+              style={{ background: 'var(--cp-bg-soft)', border: '1px solid var(--cp-border)', color: 'var(--cp-text)' }}
+            >
+              {PROJECT_HEALTH.map(h => <option key={h.value} value={h.value}>{h.label}</option>)}
+            </select>
+          </div>
+
+          <Field label="Due Date" value={dueDate} onChange={setDueDate} type="date" />
 
           <div className="flex flex-col gap-1.5 md:col-span-2">
             <label className="text-[9px] font-mono uppercase tracking-[0.15em]" style={{ color: 'var(--cp-text-faint)' }}>

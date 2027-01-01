@@ -2,11 +2,11 @@
 import { motion } from 'framer-motion'
 import { Mail, UsersRound } from 'lucide-react'
 import { PageHeader, EmptyState, Loading } from '@/components/portal/PortalUI'
-import { useClientPortalProject } from '@/hooks/useClientPortalProject'
+import { useClientProject } from '@/lib/ClientProjectContext'
 
 export default function TeamPage() {
-  const { project, loading } = useClientPortalProject()
-  const team = (project?.project_team ?? []).map((pt: any) => pt.team_members)
+  const { project, loading } = useClientProject()
+  const team = (project?.project_team ?? []).flatMap((pt) => pt.team_members ?? [])
 
   if (loading) return <Loading />
 
